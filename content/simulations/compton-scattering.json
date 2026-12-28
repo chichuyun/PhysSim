@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "compton-scattering",
   "model_id": "compton-scattering",
-  "title": "康普顿散射(波长差—散射角与反冲电子)",
+  "title": "康普顿散射",
   "chapter_id": 0,
   "chapter": "绪论",
   "track": "parallel",

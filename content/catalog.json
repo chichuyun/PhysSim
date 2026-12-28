@@ -41,7 +41,7 @@
         },
         {
           "id": "blackbody-planck",
-          "title": "黑体辐射与普朗克公式(温度、峰值与总辐出度)",
+          "title": "黑体辐射与普朗克公式",
           "engine": "谱方法",
           "level": "标准",
           "knowledge_points": "黑体辐射与普朗克量子假设",
@@ -52,7 +52,7 @@
         },
         {
           "id": "photoelectric-effect",
-          "title": "光电效应与光子(遏止电压、红限与光强)",
+          "title": "光电效应与光子",
           "engine": "矩阵与线性系统",
           "level": "标准",
           "knowledge_points": "光电效应与光子",
@@ -63,7 +63,7 @@
         },
         {
           "id": "compton-scattering",
-          "title": "康普顿散射(波长差—散射角与反冲电子)",
+          "title": "康普顿散射",
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "康普顿散射与光子动量",
@@ -118,7 +118,7 @@
       "topics": [
         {
           "id": "newton-inertial-frame",
-          "title": "牛顿第一定律与惯性参考系(车厢与转盘演示)",
+          "title": "牛顿第一定律与惯性参考系",
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "牛顿第一定律与惯性参考系",
@@ -701,7 +701,7 @@
       "topics": [
         {
           "id": "lorentz-transforms",
-          "title": "洛伦兹变换、尺缩效应与时间膨胀(μ子与飞船)",
+          "title": "洛伦兹变换、尺缩效应与时间膨胀",
           "engine": "矩阵与线性系统",
           "level": "标准",
           "knowledge_points": "洛伦兹变换、时间膨胀与长度收缩",
@@ -712,7 +712,7 @@
         },
         {
           "id": "relativistic-accelerator",
-          "title": "相对论动力学与质能关系(粒子加速器)",
+          "title": "相对论动力学与质能关系",
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "相对论动量、能量与质能关系",
@@ -734,7 +734,7 @@
         },
         {
           "id": "bohr-hydrogen",
-          "title": "玻尔氢原子模型与光谱跃迁(巴尔末系与里德伯常数)",
+          "title": "玻尔氢原子模型与光谱跃迁",
           "engine": "矩阵与线性系统",
           "level": "标准",
           "knowledge_points": "玻尔氢原子模型与能级跃迁",
@@ -745,7 +745,7 @@
         },
         {
           "id": "debroglie-electron",
-          "title": "德布罗意波与电子衍射(戴维孙–革末实验)",
+          "title": "德布罗意波与电子衍射",
           "engine": "谱方法",
           "level": "标准",
           "knowledge_points": "德布罗意波与电子衍射",
@@ -756,7 +756,7 @@
         },
         {
           "id": "uncertainty-slit",
-          "title": "不确定性原理与单缝衍射(位置—动量、能量—时间)",
+          "title": "不确定性原理与单缝衍射",
           "engine": "谱方法",
           "level": "标准",
           "knowledge_points": "不确定性原理与波包",

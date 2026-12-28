@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { splitInlineMath } from "../lib/viz/inlineMath";
+  import { normalizeMixedText, splitInlineMath } from "../lib/viz/inlineMath";
   import Tex from "./Tex.svelte";
 
   let { text, refresh = 0 }: { text: string; refresh?: unknown } = $props();
@@ -18,7 +18,7 @@
     weight = cs.fontWeight || "400";
   });
 
-  const parts = $derived(splitInlineMath(text ?? ""));
+  const parts = $derived(splitInlineMath(normalizeMixedText(text ?? "")));
 </script>
 
 <span class="mixed-tex" bind:this={host}>{#each parts as part}{#if part.math}<Tex tex={part.value} {size} {weight} {refresh} />{:else}{part.value}{/if}{/each}</span>

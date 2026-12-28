@@ -71,7 +71,26 @@ export function blackbodyCavityAdapter(raw: AnyAdapter): AnyAdapter {
     drawMath(ctx, `T_{\\mathrm{peak}}\\ \\text{由 Wien 位移定律给出}`, ix + 12, iy + 120, { size: 13, color: T.body });
     drawMath(ctx, `\\text{小孔：同时是入射口与出射口}`, ix + 12, iy + 142, { size: 13, color: T.body });
     text(ctx, T, "黑体腔：光从右侧小孔射入，经 5 次反射被腔壁吸收；腔壁再向外均匀辐射", cx, H - 15, 13, T.body, "center");
-  } };
+  },
+    charts(res: any, state: any, T: any) {
+        const wl: number[] = res.wavelength_nm, planck: number[] = res.spectral_exitance_w_m2_per_nm, rj: number[] = res.rayleigh_jeans_w_m2_per_nm;
+        const peak = res.peak_wavelength_nm, xmin = Math.max(wl[0], peak * 0.25), xmax = Math.min(wl[wl.length - 1], peak * 3.2);
+        const keep = wl.map((x: number, i: number) => ({ x, p: planck[i], r: rj[i] })).filter((q: any) => q.x >= xmin && q.x <= xmax);
+        const xs = keep.map((q: any) => q.x), pp = keep.map((q: any) => q.p), rr = keep.map((q: any) => q.r);
+        const wien = xs.map((x: number, i: number) => { const u = 1.438776877e7 / (x * res.temperature_k); return pp[i] * (1 - Math.exp(-u)); });
+        // Deterministic photon-wavelength sampling from the Planck law on the displayed band.
+        const cdf: number[] = []; let area = 0; for (let i = 0; i < xs.length; i++) { const dx = i ? xs[i] - xs[i - 1] : 0; area += (pp[i] + (i ? pp[i - 1] : pp[i])) * .5 * dx; cdf.push(area); }
+        const sampled: number[] = []; let seed = 123456789; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; const totalSamples = 360;
+        for (let k = 0; k < totalSamples; k++) { const target = rnd() * area; let lo = 0, hi = cdf.length - 1; while (lo < hi) { const md = (lo + hi) >> 1; if (cdf[md] < target) lo = md + 1; else hi = md; } sampled.push(xs[lo]); }
+        const NB = 34, bw = (xmax - xmin) / NB, bins = Array.from({ length: NB }, (_, j) => xmin + (j + .5) * bw), counts = new Array(NB).fill(0);
+        const shown = Math.max(2, Math.floor(totalSamples * Math.max(0, Math.min(1, state?.frac ?? 1))));
+        for (let k = 0; k < shown; k++) counts[Math.min(NB - 1, Math.max(0, Math.floor((sampled[k] - xmin) / bw)))]++;
+        const maxC = Math.max(1, ...counts); const hist = counts.map((c: number) => c / maxC);
+        const norm = (a: number[]) => { const m = Math.max(...a) || 1; return a.map((v) => v / m); };
+        const mk = (title: string, ref: number[], lab: string): any => ({ title, hint: `采样点 ${shown}/${totalSamples} · 归一化峰值`, series: [{ x: xs, y: norm(ref), color: T.external, width: 1.8, label: lab, dash: true }, { x: bins, y: hist, color: T.speed, width: 1.25, points: true, label: "光子采样分布" }], opts: { xLabel: "\\lambda\\,/\\,\\mathrm{nm}", yLabel: "\\text{归一化强度}", legend: true, xMin: xmin, xMax: xmax, yMin: 0, yMax: 1.12 } });
+        return [mk("Wien 分布对照", wien, "Wien 参考"), mk("Rayleigh–Jeans 分布对照", rr, "Rayleigh–Jeans 参考"), mk("普朗克分布与采样", pp, "Planck 参考")];
+      },
+  };
 }
 
 /** Photoelectric effect: continuous photons striking a metal, emitted photoelectrons, and an energy / cutoff-frequency inset. */

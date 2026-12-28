@@ -67,9 +67,8 @@ def main() -> int:
     for o in order:
         path = manifest_paths[o["id"]]
         m = json.loads(path.read_text(encoding="utf-8"))
-        if m["title"] != o["title"]:
-            print(f"title mismatch for {o['id']}", file=sys.stderr)
-            return 1
+        # teaching_order.csv is the title authority; keep manifests in sync with edits there.
+        m["title"] = o["title"]
         cid = int(o["chapter_id"])
         m["chapter_id"] = cid
         m["chapter"] = chapter_names[cid]

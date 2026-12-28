@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "blackbody-planck",
   "model_id": "blackbody-planck",
-  "title": "黑体辐射与普朗克公式(温度、峰值与总辐出度)",
+  "title": "黑体辐射与普朗克公式",
   "chapter_id": 0,
   "chapter": "绪论",
   "track": "parallel",

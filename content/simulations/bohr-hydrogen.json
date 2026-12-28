@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "bohr-hydrogen",
   "model_id": "bohr-hydrogen",
-  "title": "玻尔氢原子模型与光谱跃迁(巴尔末系与里德伯常数)",
+  "title": "玻尔氢原子模型与光谱跃迁",
   "chapter_id": 7,
   "chapter": "近代物理",
   "track": "parallel",

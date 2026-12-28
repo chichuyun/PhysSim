@@ -51,7 +51,7 @@ def blackbody():
  a=rows("blackbody_spectrum.csv");w=col(a,"wavelength_nm");fig,ax=plt.subplots(figsize=(6.2,3.1));ax.plot(w,col(a,"planck"),color=G,lw=1.8,label="普朗克公式");ax.plot(w,col(a,"rayleigh_jeans"),color=O,lw=1.4,ls="--",label="Rayleigh-Jeans 紫外灾难");ax.set_xlabel(r"$\lambda$ / nm");ax.set_ylabel("单色辐出度 / (W m$^{-2}$ nm$^{-1}$)");ax.set_title("5800 K 黑体辐射谱：普朗克公式消除紫外发散");ax.legend(frameon=False,fontsize=10);style(ax);save(fig,"blackbody-planck","rf_spectrum")
  a=rows("blackbody_temperatures.csv");fig,ax=plt.subplots(figsize=(6.2,3.1));
  for T,c in [(3000.0,B),(5800.0,O),(9000.0,R)]:
-  q=[r for r in a if abs(float(r["temperature_k"])-T)<.1];ax.plot([float(r["wavelength_nm"]) for r in q],[float(r["spectral_exitance"]) for r in q],color=c,lw=1.7,label=f"T={T:.0f} K")
+  q=[r for r in a if abs(float(r["temperature_k"])-T)<.1];ax.plot([float(r["wavelength_nm"]) for r in q],[float(r["spectral_exitance"]) for r in q],color=c,lw=1.7,label=rf"$T={T:.0f}\,\mathrm{{K}}$")
  ax.set_xlim(100,3000);ax.set_xlabel(r"$\lambda$ / nm");ax.set_ylabel("单色辐出度");ax.set_title("温度升高：峰值向短波移动且总辐出度迅速增大");ax.legend(frameon=False,fontsize=10);style(ax);save(fig,"blackbody-planck","rf_temperatures")
 def photoelectric():
  a=rows("photoelectric_iv.csv");plot("photoelectric-effect","rf_iv","光电效应饱和光电流与遏止电压：理想化 I–V 曲线","电压 / V","光电流 / nA",[(col(a,"voltage_v"),col(a,"current_na"),B,"光电流",False)])

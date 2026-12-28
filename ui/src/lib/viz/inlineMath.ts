@@ -62,3 +62,19 @@ export function texToPlain(tex: string): string {
   s = s.replace(/\^([0-9])/g, (_, d: string) => SUP_DIGITS[Number(d)]);
   return s.replace(/\s+/g, " ").trim();
 }
+
+/**
+ * Normalise user-facing prose without touching existing TeX segments:
+ *  - scientific notation `1.2e-3` becomes inline LaTeX `1.2\times10^{-3}`;
+ *  - raw ASCII formula runs containing =, ^, _, ≤ or ≥ are wrapped in `$...$`.
+ * This is intentionally conservative; ordinary words without operators are untouched.
+ */
+export function normalizeMixedText(text: string): string {
+  const first = splitInlineMath(text).map((p) => p.math ? `$${p.value}$` : p.value.replace(/(?<![A-Za-z0-9_.])([+-]?\d+(?:\.\d+)?)e([+-]?\d+)(?![A-Za-z0-9_])/gi, (_m, a: string, b: string) => `$${a}\\times10^{${Number(b)}}$`)).join("");
+  const wrap = (s: string) => s.replace(/[A-Za-z0-9Α-ωΔδλσγηφθμαβτνχψω²³⁰¹⁴₀₁₂₃₄₅₆₇₈₉()\[\]{}.\+\-−·×/^_=<>≤≥, ]+/g, (run) => {
+    const t = run.trim();
+    if (!/[=^_≤≥]/.test(t) || !/[A-Za-zΑ-ωΔδλσγηφθμαβτνχψω]/.test(t)) return run;
+    return run.replace(t, `$${t}$`);
+  });
+  return splitInlineMath(first).map((p) => p.math ? `$${p.value}$` : wrap(p.value)).join("");
+}

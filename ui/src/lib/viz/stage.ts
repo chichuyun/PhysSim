@@ -30,7 +30,7 @@ export interface ViewAdapter<R = unknown> {
   /** Seconds for the full play-through of the cursor time, if the model is an animation. */
   duration?: number;
   draw(ctx: CanvasRenderingContext2D, W: number, H: number, res: R, state: StageState, T: VizTheme): void;
-  charts(res: R, state: StageState, T: VizTheme): [ChartSpec, ChartSpec];
+  charts(res: R, state: StageState, T: VizTheme): [ChartSpec, ChartSpec, ChartSpec?];
   readouts(res: R, state: StageState): ReadoutSpec[];
   /** Cursor readout label shown next to the timeline (e.g. "t = 2.4 s"). */
   cursorLabel?(res: R, frac: number): string;

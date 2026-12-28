@@ -34,6 +34,7 @@
   let stageCanvas: HTMLCanvasElement;
   let chartA: HTMLCanvasElement;
   let chartB: HTMLCanvasElement;
+  let chartC: HTMLCanvasElement | undefined;
   let ghostCanvas: HTMLCanvasElement | null = null;
   let T: VizTheme;
 
@@ -61,8 +62,8 @@
   );
   let errorMsg = $state<string | null>(null);
   let status = $state("正在计算…");
-  let chartTitles = $state<[string, string]>(["", ""]);
-  let chartHints = $state<[string, string]>(["", ""]);
+  let chartTitles = $state<[string, string, string]>(["", "", ""]);
+  let chartHints = $state<[string, string, string]>(["", "", ""]);
 
   let raf = 0;
   let lastTs: number | null = null;
@@ -166,11 +167,12 @@
 
   function drawCharts() {
     if (!adapter || !result || !T) return;
-    const [a, b] = adapter.charts(result, { frac: bus.cursor, mode }, T);
-    chartTitles = [a.title, b.title];
-    chartHints = [a.hint ?? "", b.hint ?? ""];
+    const [a, b, c] = adapter.charts(result, { frac: bus.cursor, mode }, T);
+    chartTitles = [a.title, b.title, c?.title ?? ""];
+    chartHints = [a.hint ?? "", b.hint ?? "", c?.hint ?? ""];
     drawLineChart(chartA, a.series, a.opts);
     drawLineChart(chartB, b.series, b.opts);
+    if (c && chartC) drawLineChart(chartC, c.series, c.opts);
   }
 
   function loop(ts: number) {
@@ -321,7 +323,7 @@
       </div>
     </div>
 
-    <div class="chart-row">
+    <div class="chart-row" class:three={!!chartTitles[2]}>
       <div class="chart-card">
         <div class="chart-title"><b><MixedTex text={chartTitles[0]} /></b><span><MixedTex text={chartHints[0]} /></span></div>
         <div class="chart-canvas"><canvas bind:this={chartA}></canvas></div>
@@ -330,6 +332,12 @@
         <div class="chart-title"><b><MixedTex text={chartTitles[1]} /></b><span><MixedTex text={chartHints[1]} /></span></div>
         <div class="chart-canvas"><canvas bind:this={chartB}></canvas></div>
       </div>
+      {#if chartTitles[2]}
+        <div class="chart-card">
+          <div class="chart-title"><b><MixedTex text={chartTitles[2]} /></b><span><MixedTex text={chartHints[2]} /></span></div>
+          <div class="chart-canvas"><canvas bind:this={chartC}></canvas></div>
+        </div>
+      {/if}
     </div>
   </div>
 {/if}

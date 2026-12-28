@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "newton-inertial-frame",
   "model_id": "inertial-frames-demo",
-  "title": "牛顿第一定律与惯性参考系(车厢与转盘演示)",
+  "title": "牛顿第一定律与惯性参考系",
   "chapter_id": 1,
   "chapter": "力学基础",
   "track": "main",
