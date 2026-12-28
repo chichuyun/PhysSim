@@ -18,12 +18,54 @@ export const cyclotronAdapter: ViewAdapter<CyclotronResult> = {
     }
     const xmin = Math.min(...r.x_mm, ...r.y_mm, 0) * 1.1, xmax = Math.max(...r.x_mm, ...r.y_mm, 0) * 1.1 || 1;
     if (s.mode === "helix") {
-      const zmax = Math.max(...r.z_mm.map(Math.abs), 1) * 1.1;
-      grid(ctx, box, T, 4, 4, ticks(xmin, xmax, 4), ticks(-zmax, zmax, 4)); axisLabels(ctx, W, H, T, "\\text{横向 }x\\,or\\,y\\,/\\,mm", "z\\,/\\,mm");
-      const px = (v: number) => box.l + ((v - xmin) / (xmax - xmin)) * box.w, py = (v: number) => box.t + (1 - (v + zmax) / (2 * zmax)) * box.h;
-      const xp: Array<[number, number]> = [], yp: Array<[number, number]> = [];
-      for (let i = 0; i <= idx; i++) { xp.push([px(r.x_mm[i]), py(r.z_mm[i])]); yp.push([px(r.y_mm[i]), py(r.z_mm[i])]); }
-      polyline(ctx, xp, T.speed, 1.3); polyline(ctx, yp, T.external, 1.3); if (xp.length) dot(ctx, xp[xp.length - 1][0], xp[xp.length - 1][1], 4, T.external, T.paper);
+      // True three-dimensional view: rotate the lab axes around z, tilt the
+      // floor toward the camera, then project (x,y,z) to the canvas. A faint
+      // floor circle and a vertical drop line expose the depth of the helix.
+      const zlo = Math.min(...r.z_mm), zhi = Math.max(...r.z_mm);
+      const zspan = Math.max(zhi - zlo, 1e-9);
+      const rad = Math.max(...r.x_mm.map(Math.abs), ...r.y_mm.map(Math.abs), r.radius_mm, 1e-6) * 1.12;
+      const az = -0.62, el = 0.38, ca = Math.cos(az), sa = Math.sin(az), ce = Math.cos(el), se = Math.sin(el);
+      // Lay the tall 100 mm helix along a diagonal (camera roll ~73°) so a true
+      // five-turn trajectory uses the wide landscape canvas without distorting z.
+      const roll = 1.28, cro = Math.cos(roll), sro = Math.sin(roll);
+      const raw = (x: number, y: number, z: number): [number, number] => { const u = x * ca - y * sa, v = -(z - zlo) * ce + (x * sa + y * ca) * se; return [u * cro - v * sro, u * sro + v * cro]; };
+      let rx0 = Infinity, rx1 = -Infinity, ry0 = Infinity, ry1 = -Infinity;
+      const rawPts: Array<[number, number]> = [];
+      for (let i = 0; i < r.x_mm.length; i++) { const q = raw(r.x_mm[i], r.y_mm[i], r.z_mm[i]); rawPts.push(q); rx0 = Math.min(rx0, q[0]); rx1 = Math.max(rx1, q[0]); ry0 = Math.min(ry0, q[1]); ry1 = Math.max(ry1, q[1]); }
+      for (let a = 0; a < 360; a += 30) { const q = raw(rad * Math.cos(a * Math.PI / 180), rad * Math.sin(a * Math.PI / 180), zlo); rx0 = Math.min(rx0, q[0]); rx1 = Math.max(rx1, q[0]); ry0 = Math.min(ry0, q[1]); ry1 = Math.max(ry1, q[1]); }
+      const scale = Math.min((W - 112) / Math.max(1e-9, rx1 - rx0), (H - 84) / Math.max(1e-9, ry1 - ry0));
+      const ox = W / 2 - ((rx0 + rx1) / 2) * scale, oy = H / 2 + 6 - ((ry0 + ry1) / 2) * scale;
+      const project = (x: number, y: number, z: number): [number, number] => { const q = raw(x, y, z); return [ox + q[0] * scale, oy + q[1] * scale]; };
+      // Tilted floor grid: ring + spokes + horizontal axes.
+      const ring: Array<[number, number]> = [];
+      for (let a = 0; a <= 360; a += 4) { const th = a * Math.PI / 180; ring.push(project(rad * Math.cos(th), rad * Math.sin(th), zlo)); }
+      polyline(ctx, ring, T.muted, 1.0, { alpha: 0.55, dash: [3, 4] });
+      for (let a = 0; a < 360; a += 45) { const th = a * Math.PI / 180; polyline(ctx, [[ox, project(0, 0, zlo)[1]], project(rad * Math.cos(th), rad * Math.sin(th), zlo)], T.muted, 0.8, { alpha: 0.28 }); }
+      const fx0 = project(-rad, 0, zlo), fx1 = project(rad, 0, zlo), fy0 = project(0, -rad, zlo), fy1 = project(0, rad, zlo), fz0 = project(0, 0, zlo), fz1 = project(0, 0, zhi + zspan * 0.10);
+      polyline(ctx, [fx0, fx1], T.muted, 1.2, { alpha: 0.8 }); polyline(ctx, [fy0, fy1], T.muted, 1.2, { alpha: 0.8 }); polyline(ctx, [fz0, fz1], T.muted, 1.2, { alpha: 0.8 });
+      drawMath(ctx, "x", fx1[0] + 5, fx1[1], { size: 13, color: T.muted });
+      drawMath(ctx, "y", fy1[0] + 5, fy1[1], { size: 13, color: T.muted });
+      drawMath(ctx, "z", fz1[0] + 6, fz1[1], { size: 13, color: T.muted });
+      // Full helix as a faint depth guide, plus its projection on the floor.
+      polyline(ctx, rawPts.map((q, i) => project(r.x_mm[i], r.y_mm[i], r.z_mm[i])), T.speed, 1.25, { alpha: 0.22, dash: [4, 4] });
+      const shadowAll = rawPts.map((_, i) => project(r.x_mm[i], r.y_mm[i], zlo));
+      polyline(ctx, shadowAll, T.energy, 1.1, { alpha: 0.34 });
+      // Bright traveled part of the helix, thicker and nearer to the camera.
+      const travelled: Array<[number, number]> = [];
+      for (let i = 0; i <= idx; i++) travelled.push(project(r.x_mm[i], r.y_mm[i], r.z_mm[i]));
+      polyline(ctx, travelled, T.speed, 3.0);
+      const shadowTravelled: Array<[number, number]> = [];
+      for (let i = 0; i <= idx; i++) shadowTravelled.push(project(r.x_mm[i], r.y_mm[i], zlo));
+      polyline(ctx, shadowTravelled, T.energy, 1.8, { alpha: 0.7 });
+      if (travelled.length) {
+        const cur = travelled[travelled.length - 1], floor = shadowTravelled[shadowTravelled.length - 1];
+        polyline(ctx, [floor, cur], T.external, 1.2, { alpha: 0.7, dash: [3, 3] });
+        dot(ctx, floor[0], floor[1], 4.3, T.external, T.paper);
+        dot(ctx, cur[0], cur[1], 6.4, T.external, T.paper);
+        // A short comet tail shows the instantaneous direction of motion.
+        for (let k = 1; k <= Math.min(8, travelled.length - 1); k++) { const p = travelled[travelled.length - 1 - k]; dot(ctx, p[0], p[1], 4.6 - k * 0.38, T.external); }
+      }
+      drawMath(ctx, `\\text{三维螺旋 }(x,y,z):\\ x=${r.x_mm[idx].toFixed(2)},\\ y=${r.y_mm[idx].toFixed(2)},\\ z=${r.z_mm[idx].toFixed(2)}\\ \\mathrm{mm}`, 16, H - 8, { size: 13, color: T.body });
     } else {
       const ymax = Math.max(...r.y_mm.map(Math.abs), r.radius_mm) * 1.2 || 1;
       grid(ctx, box, T, 4, 4, ticks(-Math.max(Math.abs(xmin), Math.abs(xmax)), Math.max(Math.abs(xmin), Math.abs(xmax)), 4), ticks(-ymax, ymax, 4));

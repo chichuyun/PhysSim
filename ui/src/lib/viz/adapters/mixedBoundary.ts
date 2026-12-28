@@ -3,6 +3,7 @@ import type { MixedBoundaryResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, dot, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
@@ -11,7 +12,7 @@ function mix(t: number): string {
   const rgb = x < 0.5 ? a.map((v, i) => Math.round(v + (b[i] - v) * (x * 2))) : b.map((v, i) => Math.round(v + (c[i] - v) * ((x - 0.5) * 2)));
   return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
 }
-export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = {
+export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = withReveal({
   duration: 2.0, defaultMode: "profile",
   modes: [{ id: "profile", label: "电势剖面" }, { id: "potential", label: "二维电势" }, { id: "walk", label: "随机游走" }],
   run: (p) => runModel("mixed", { voltage_v: p.voltage_v, eps_lower: p.eps_lower, eps_upper: p.eps_upper, interface_fraction: p.interface_fraction, walkers: p.walkers, max_steps: p.max_steps }),
@@ -79,4 +80,4 @@ export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = {
     ];
   },
   cursorLabel: (res) => `$N=${res.walkers},\\quad \\text{FD 迭代 }${res.fd_iterations}$`,
-};
+});

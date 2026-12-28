@@ -3,10 +3,11 @@ import type { MeanFreePathResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, dot, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
-export const meanFreePathAdapter: ViewAdapter<MeanFreePathResult> = {
+export const meanFreePathAdapter: ViewAdapter<MeanFreePathResult> = withReveal({
   duration: 4.0, defaultMode: "distribution",
   modes: [{ id: "distribution", label: "相对速率" }, { id: "pressure", label: "压强标度" }],
   run: (p) => runModel("mfp", { diameter_nm: p.diameter_nm, pressure_kpa: p.pressure_kpa, temp_k: p.temp_k, molar_mass_g: p.molar_mass_g, samples: p.samples }),
@@ -57,4 +58,4 @@ export const meanFreePathAdapter: ViewAdapter<MeanFreePathResult> = {
     ];
   },
   cursorLabel: (res) => `$p = ${res.pressure_kpa.toFixed(3)}\\ \\mathrm{kPa}$`,
-};
+});

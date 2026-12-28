@@ -3,10 +3,11 @@ import type { DipoleResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, dot, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
-export const dipoleAdapter: ViewAdapter<DipoleResult> = {
+export const dipoleAdapter: ViewAdapter<DipoleResult> = withReveal({
   duration: 2.0, defaultMode: "lines",
   modes: [{ id: "lines", label: "场线追踪" }, { id: "flux", label: "高斯通量" }],
   run: (p) => runModel("dipole", { charge_nc: p.charge_nc, separation_mm: p.separation_mm, n_lines: p.n_lines, line_steps: p.line_steps, gauss_samples: p.gauss_samples }),
@@ -72,4 +73,4 @@ export const dipoleAdapter: ViewAdapter<DipoleResult> = {
     ];
   },
   cursorLabel: (res, frac) => `$\\text{高斯球 }R=${(res.scan_radii_mm[Math.min(res.scan_radii_mm.length - 1, Math.floor(frac * (res.scan_radii_mm.length - 1))) ]).toFixed(2)}\\ \\mathrm{mm}$`,
-};
+});

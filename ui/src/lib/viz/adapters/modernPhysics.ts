@@ -1,5 +1,6 @@
 import { runModel, type ModelKind, type ModelParamsMap } from "../../models";
 import { axisLabels, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 const tt=(lo:number,hi:number,n:number)=>Array.from({length:n+1},(_,i)=>niceTick(lo+((hi-lo)*i)/n));
 function bounds(a:number[]){let mn=Math.min(...a),mx=Math.max(...a);if(!Number.isFinite(mn)||!Number.isFinite(mx)||mn===mx){mn-=1;mx+=1;}const d=(mx-mn)*.08;return[mn-d,mx+d];}
 type Series={x:number[];y:number[];color:string;label?:string};
@@ -9,7 +10,7 @@ function drawSeries(ctx:any,W:number,H:number,T:any,series:Series[],xl:string,yl
  for(const s of series){const pts:Array<[number,number]>=(s.x as number[]).map((v,i):[number,number]|null=>Number.isFinite(v)&&Number.isFinite(s.y[i])?[b.l+(v-x0)/(x1-x0)*b.w,b.t+(1-(s.y[i]-y0)/(y1-y0))*b.h]:null).filter((v):v is[number,number]=>v!==null);if(pts.length>1)polyline(ctx,pts,s.color,1.8);else if(pts.length===1){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(pts[0][0],pts[0][1],4,0,7);ctx.fill();}}
 }
 function makeAdapter<K extends ModelKind>(kind:K,keys:(keyof ModelParamsMap[K])[],modes:[string,string][],series:(r:any,mode:string,T:any)=>Series[],labels:[string,string],axes:[string,string,string,string],readouts:(r:any)=>any[]):ViewAdapter<any>{
- return {duration:3,defaultMode:modes[0][0],modes:modes.map(([id,label])=>({id,label})),run:(p:any)=>{const q:Record<string,any>={};for(const k of keys)q[k as string]=p[k as string];return runModel(kind,q as ModelParamsMap[K]);},draw(ctx,W,H,r,s,T){const ss=series(r,s.mode,T);drawSeries(ctx,W,H,T,ss,axes[0],axes[1],ss[0]?.label??labels[0]);},charts(r,_s,T){const out=[0,1].map(i=>({title:labels[i],series:series(r,modes[i][0],T).map(q=>({x:q.x,y:q.y,color:q.color,width:1.6,label:q.label??""})),opts:{xLabel:axes[2],yLabel:axes[3],legend:false}}));return out as [any,any];},readouts};
+ return withReveal({duration:3,defaultMode:modes[0][0],modes:modes.map(([id,label])=>({id,label})),run:(p:any)=>{const q:Record<string,any>={};for(const k of keys)q[k as string]=p[k as string];return runModel(kind,q as ModelParamsMap[K]);},draw(ctx,W,H,r,s,T){const ss=series(r,s.mode,T);drawSeries(ctx,W,H,T,ss,axes[0],axes[1],ss[0]?.label??labels[0]);},charts(r,_s,T){const out=[0,1].map(i=>({title:labels[i],series:series(r,modes[i][0],T).map(q=>({x:q.x,y:q.y,color:q.color,width:1.6,label:q.label??""})),opts:{xLabel:axes[2],yLabel:axes[3],legend:false}}));return out as [any,any];},readouts});
 }
 const ro=(label:string,value:string,unit="",accent=false)=>({label,value,unit,accent});
 export const sech2Adapter=makeAdapter("sech2",["energy_ev","barrier_ev","barrier_width_nm","packet_width_nm","x_span_nm","duration_fs"],[["wave","波包分裂"],["scan","透射/反射"]],

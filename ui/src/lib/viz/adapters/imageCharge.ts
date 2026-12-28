@@ -3,10 +3,11 @@ import type { ImageChargeResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, dot, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
-export const imageChargeAdapter: ViewAdapter<ImageChargeResult> = {
+export const imageChargeAdapter: ViewAdapter<ImageChargeResult> = withReveal({
   duration: 2.0, defaultMode: "lines",
   modes: [{ id: "lines", label: "镜像场线" }, { id: "surface", label: "感应电荷" }, { id: "force", label: "镜像力" }],
   run: (p) => runModel("image", { charge_nc: p.charge_nc, height_mm: p.height_mm, domain_mm: p.domain_mm, n_lines: p.n_lines, line_steps: p.line_steps, surface_points: p.surface_points }),
@@ -71,4 +72,4 @@ export const imageChargeAdapter: ViewAdapter<ImageChargeResult> = {
     ];
   },
   cursorLabel: (res) => `$q=${res.charge_nc.toFixed(1)}\\,\\mathrm{nC},\\ d=${res.height_mm.toFixed(1)}\\,\\mathrm{mm}$`,
-};
+});

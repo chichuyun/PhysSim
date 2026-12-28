@@ -3,8 +3,9 @@ import type { EddyResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 const ticks = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
-export const eddyCurrentAdapter: ViewAdapter<EddyResult> = {
+export const eddyCurrentAdapter: ViewAdapter<EddyResult> = withReveal({
   duration: 3, defaultMode: "excitation",
   modes: [{ id: "excitation", label: "RL 励磁" }, { id: "diffusion", label: "磁扩散" }, { id: "loss", label: "涡流损耗" }],
   run: (p) => runModel("eddy", { voltage_v: p.voltage_v, turns: p.turns, resistance_ohm: p.resistance_ohm, inductance_h: p.inductance_h, gap_mm: p.gap_mm, sigma_ms_m: p.sigma_ms_m, thickness_mm: p.thickness_mm, frequency_hz: p.frequency_hz }),
@@ -43,4 +44,4 @@ export const eddyCurrentAdapter: ViewAdapter<EddyResult> = {
     return [{ label: "稳态电流", value: r.current_ss_a.toFixed(3), unit: "A", accent: true }, { label: "时间常数 τ", value: (r.time_constant_s * 1e3).toFixed(2), unit: "ms" }, { label: "趋肤深度 δ", value: r.skin_depth_mm.toFixed(3), unit: "mm" }, { label: "中心屏蔽因子", value: r.shielding_factor.toFixed(4), unit: "" }, { label: "中心相位滞后", value: r.phase_lag_center_deg.toFixed(2), unit: "°" }, { label: "单位面积损耗", value: sciLabel(r.power_per_area_w_m2, 2), unit: "W/m²" }];
   },
   cursorLabel: (r, f) => `$t = ${(r.time_constant_s * 5 * f * 1e3).toFixed(1)}\\ \\mathrm{ms}$`,
-};
+});

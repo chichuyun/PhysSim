@@ -26,6 +26,8 @@
     "central-force-orbit",
     "driven-pendulum-chaos",
     "mercury-precession",
+    "otto-cycle-integration",
+    "carnot-refrigerator",
   ]);
 
   let stageWrap: HTMLDivElement;

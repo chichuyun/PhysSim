@@ -9,6 +9,19 @@ function ticks(lo: number, hi: number, n: number): string[] {
 function bounds(a: number[], pad = 0.08): [number, number] {
   let mn = Math.min(...a), mx = Math.max(...a); const d = Math.max(1e-12, mx - mn) * pad; return [mn - d, mx + d];
 }
+/** A compact, near-portrait frame for closed cycles: full-width axes made p–V/T–S loops look squashed. */
+function cycleBox(W: number, H: number) {
+  const l = 66, t = 34, r = 24, b = 42, ratio = 1.5;
+  const aw = Math.max(20, W - l - r), ah = Math.max(20, H - t - b);
+  const w = Math.min(aw, ah * ratio), h = Math.min(ah, w / ratio);
+  return { l: l + (aw - w) / 2, t: t + (ah - h) / 2, r, b, w, h };
+}
+function drawCycleKey(ctx: CanvasRenderingContext2D, x: number, y: number, T: ReturnType<typeof import("../theme").getTheme>, cols: string[], items: string[]) {
+  ctx.save(); ctx.font = `13px ${T.fontSong}`; ctx.textBaseline = "middle"; ctx.fillStyle = T.body;
+  ctx.fillText("循环过程", x, y - 26);
+  items.forEach((label, i) => { const yy = y + i * 28; ctx.strokeStyle = cols[i]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + 24, yy); ctx.stroke(); ctx.fillStyle = T.body; ctx.fillText(label, x + 32, yy); });
+  ctx.restore();
+}
 function strokes(res: OttoResult, xs: number[], ys: number[], box: ReturnType<typeof plotBox>, xmin: number, xmax: number, ymin: number, ymax: number) {
   const px = (v: number) => box.l + ((v - xmin) / (xmax - xmin)) * box.w;
   const py = (v: number) => box.t + (1 - (v - ymin) / (ymax - ymin)) * box.h;
@@ -37,27 +50,33 @@ export const ottoAdapter: ViewAdapter<OttoResult> = {
       }
       return;
     }
+    const cycle = cycleBox(W, H);
+    const bx = cycle;
     const n = res.stroke_len;
     const path: Array<[number, number]> = [];
     if (state.mode === "ts") {
       const [xmin, xmax] = bounds(res.ts_s), [ymin, ymax] = bounds(res.ts_t);
-      grid(ctx, box, T, 4, 4, ticks(xmin, xmax, 4), ticks(ymin, ymax, 4));
+      grid(ctx, bx, T, 4, 4, ticks(xmin, xmax, 4), ticks(ymin, ymax, 4));
       axisLabels(ctx, W, H, T, "S\\,/\\,(\\mathrm{J\\,mol^{-1}K^{-1}})", "T\\,/\\,\\mathrm{K}");
       for (let k = 0; k < 4; k++) {
-        const pts = strokes(res, res.ts_s.slice(k * n, (k + 1) * n), res.ts_t.slice(k * n, (k + 1) * n), box, xmin, xmax, ymin, ymax);
+        const pts = strokes(res, res.ts_s.slice(k * n, (k + 1) * n), res.ts_t.slice(k * n, (k + 1) * n), bx, xmin, xmax, ymin, ymax);
         polyline(ctx, pts, cols[k], 2.3); path.push(...pts);
       }
     } else {
       const vs = res.pv_v.map((v) => v * 1000);
       const [xmin, xmax] = bounds(vs), [ymin0, ymax] = bounds(res.pv_p);
       const ymin = Math.max(0, ymin0);
-      grid(ctx, box, T, 4, 4, ticks(xmin, xmax, 4), ticks(ymin, ymax, 4));
+      grid(ctx, bx, T, 4, 4, ticks(xmin, xmax, 4), ticks(ymin, ymax, 4));
       axisLabels(ctx, W, H, T, "V\\,/\\,(\\mathrm{L/mol})", "p\\,/\\,\\mathrm{kPa}");
       for (let k = 0; k < 4; k++) {
-        const pts = strokes(res, vs.slice(k * n, (k + 1) * n), res.pv_p.slice(k * n, (k + 1) * n), box, xmin, xmax, ymin, ymax);
+        const pts = strokes(res, vs.slice(k * n, (k + 1) * n), res.pv_p.slice(k * n, (k + 1) * n), bx, xmin, xmax, ymin, ymax);
         polyline(ctx, pts, cols[k], 2.3); path.push(...pts);
       }
     }
+    const keyX = bx.l + bx.w + 30;
+    if (W - keyX >= 170) drawCycleKey(ctx, keyX, bx.t + 52, T, cols, ["1→2 等熵压缩", "2→3 等容吸热", "3→4 等熵膨胀", "4→1 等容放热"]);
+    // Number the four corner states at the beginning of each coloured stroke.
+    for (let k = 0; k < 4; k++) { const pt = path[k * n]; if (pt) { dot(ctx, pt[0], pt[1], 8, T.paper, T.border); ctx.save(); ctx.fillStyle = T.body; ctx.font = `bold 11px ${T.fontLatin}`; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(String(k + 1), pt[0], pt[1] + 0.5); ctx.restore(); } }
     const cur = path[Math.min(path.length - 1, Math.floor(state.frac * (path.length - 1)))];
     if (cur) dot(ctx, cur[0], cur[1], 5.5, T.ink, T.paper);
     drawMath(ctx, `\\eta=${(res.efficiency_numeric * 100).toFixed(2)}%`, 16, 18, { size: 15, color: T.body });

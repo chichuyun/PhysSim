@@ -1,4 +1,5 @@
 import type { ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 import { assistAdapter } from "./assist";
 import { beatsAdapter } from "./beats";
 import { bounceAdapter } from "./bounce";
@@ -33,7 +34,7 @@ import { rocketAdapter } from "./rocket";
 import { rotationAdapter } from "./rotation";
 import { frameBrakingAdapter } from "./frameBraking";
 import { cyclotronAdapter } from "./cyclotron";
-import { multiSlitAdapter, jonesAdapter, diffractionAdapter, fresnelAdapter, whiteAdapter, thinFilmAdapter, newtonAdapter, gratingAdapter, fdtdAdapter } from "./waveOptics";
+import { multiSlitAdapter as rawMultiSlitAdapter, jonesAdapter as rawJonesAdapter, diffractionAdapter as rawDiffractionAdapter, fresnelAdapter as rawFresnelAdapter, whiteAdapter as rawWhiteAdapter, thinFilmAdapter as rawThinFilmAdapter, newtonAdapter as rawNewtonAdapter, gratingAdapter as rawGratingAdapter, fdtdAdapter } from "./waveOptics";
 import { sech2Adapter, lensingAdapter, openqAdapter, lorentzAdapter, reldynAdapter, blackbodyAdapter, photoelectricAdapter, comptonAdapter, bohrAdapter, debroglieAdapter, uncertaintyAdapter, wellAdapter, spinAdapter } from "./modernPhysics";
 import { thermalAdapter } from "./thermal";
 import { variableForceAdapter } from "./variableForce";
@@ -78,15 +79,15 @@ const MAP: Record<string, ViewAdapter<unknown>> = {
   "magnetic-mirror": magneticMirrorAdapter as ViewAdapter<unknown>,
   "conductor-frame-braking": frameBrakingAdapter as ViewAdapter<unknown>,
   "eddy-em-electromagnet": eddyCurrentAdapter as ViewAdapter<unknown>,
-  "multi-slit-interference": multiSlitAdapter as ViewAdapter<unknown>,
-  "jones-polarization": jonesAdapter as ViewAdapter<unknown>,
-  "diffraction-aperture": diffractionAdapter as ViewAdapter<unknown>,
-  "fresnel-zone-aperture": fresnelAdapter as ViewAdapter<unknown>,
-  "white-light-grating": whiteAdapter as ViewAdapter<unknown>,
-  "thin-film-characteristic-matrix": thinFilmAdapter as ViewAdapter<unknown>,
-  "newton-rings": newtonAdapter as ViewAdapter<unknown>,
-  "grating-diffraction": gratingAdapter as ViewAdapter<unknown>,
-  "fdtd-interface": fdtdAdapter as ViewAdapter<unknown>,
+  "multi-slit-interference": withReveal(rawMultiSlitAdapter) as ViewAdapter<unknown>,
+  "jones-polarization": withReveal(rawJonesAdapter) as ViewAdapter<unknown>,
+  "diffraction-aperture": withReveal(rawDiffractionAdapter) as ViewAdapter<unknown>,
+  "fresnel-zone-aperture": withReveal(rawFresnelAdapter) as ViewAdapter<unknown>,
+  "white-light-grating": withReveal(rawWhiteAdapter) as ViewAdapter<unknown>,
+  "thin-film-characteristic-matrix": withReveal(rawThinFilmAdapter) as ViewAdapter<unknown>,
+  "newton-rings": withReveal(rawNewtonAdapter) as ViewAdapter<unknown>,
+  "grating-diffraction": withReveal(rawGratingAdapter) as ViewAdapter<unknown>,
+  "fdtd-interface": withReveal(fdtdAdapter) as ViewAdapter<unknown>,
   "sech2-wavepacket-tunneling": sech2Adapter as ViewAdapter<unknown>,
   "schwarzschild-lensing": lensingAdapter as ViewAdapter<unknown>,
   "open-quantum-decoherence": openqAdapter as ViewAdapter<unknown>,

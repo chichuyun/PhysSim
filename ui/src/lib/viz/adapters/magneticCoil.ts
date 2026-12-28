@@ -3,8 +3,9 @@ import type { CoilResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { withReveal } from "../reveal";
 const ticks = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
-export const magneticCoilAdapter: ViewAdapter<CoilResult> = {
+export const magneticCoilAdapter: ViewAdapter<CoilResult> = withReveal({
   duration: 2, defaultMode: "loop",
   modes: [{ id: "loop", label: "圆环轴线" }, { id: "solenoid", label: "螺线管轴线" }, { id: "map", label: "子午面场图" }],
   run: (p) => runModel("coil", { current_a: p.current_a, loop_radius_mm: p.loop_radius_mm, solenoid_length_mm: p.solenoid_length_mm, turns: p.turns, axis_samples: p.axis_samples, grid_n: p.grid_n }),
@@ -45,4 +46,4 @@ export const magneticCoilAdapter: ViewAdapter<CoilResult> = {
   readouts(r) {
     return [{ label: "圆环中心 $B_z$", value: (r.loop_center_bz_t * 1e3).toFixed(4), unit: "mT", accent: true }, { label: "螺线管中心 $B_z$", value: (r.solenoid_center_bz_t * 1e3).toFixed(4), unit: "mT" }, { label: "理想长螺线管", value: (r.solenoid_ideal_bz_t * 1e3).toFixed(4), unit: "mT" }, { label: "圆环数值相对误差", value: sciLabel(r.loop_center_quadrature_rel_error, 2), unit: "" }, { label: "匝数 / 电流", value: `${r.turns} / ${r.current_a.toFixed(1)}`, unit: "匝 / A" }, { label: "二维场图网格", value: `${r.grid_n}×${r.grid_n}`, unit: "" }];
   },
-};
+});
