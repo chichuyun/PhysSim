@@ -25,8 +25,8 @@
       "key": "e",
       "label": "偏心率 $e$",
       "unit": "1",
-      "min": 0.05,
-      "max": 0.3,
+      "min": 0.02,
+      "max": 0.55,
       "default": 0.20563,
       "step": 0.001
     },
@@ -44,9 +44,9 @@
       "label": "GR 项放大倍数",
       "unit": "1",
       "min": 1,
-      "max": 5000,
-      "default": 300,
-      "step": 1
+      "max": 1000000,
+      "default": 300000,
+      "step": 1000
     },
     {
       "key": "orbits",

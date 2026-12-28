@@ -260,8 +260,8 @@ fn validate_mercury(p: &MercuryParams) -> Result<(), String> {
     if !(0.0..=0.6).contains(&p.e) {
         return Err("偏心率超出范围 0-0.6".into());
     }
-    if !(1.0..=5000.0).contains(&p.gr_boost) {
-        return Err("放大倍数超出范围 1-5000".into());
+    if !(1.0..=1000000.0).contains(&p.gr_boost) {
+        return Err("放大倍数超出范围 1-1000000".into());
     }
     if !(2..=60).contains(&p.orbits) {
         return Err("轨道数超出范围 2-60".into());

@@ -65,9 +65,9 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
     ];
   },
   readouts: (res) => [
-    { label: "每轨道", value: res.precession_arcsec_per_orbit.toFixed(4), unit: "″" },
-    { label: "每世纪", value: res.precession_arcsec_per_century.toFixed(2), unit: "″", accent: true },
-    { label: "解析 GR", value: res.analytic_arcsec_per_century_gr1.toFixed(2), unit: "″/世纪" },
+    { label: "每轨道(显示等效)", value: res.precession_arcsec_per_orbit.toFixed(2), unit: "″" },
+    { label: "真实 GR 每世纪", value: res.analytic_arcsec_per_century_gr1.toFixed(2), unit: "″/世纪", accent: true },
+    { label: "每世纪(显示等效)", value: res.precession_arcsec_per_century.toExponential(2), unit: "″/世纪" },
     { label: "轨道周期", value: res.t_orbit_yr.toFixed(4), unit: "y" },
     { label: "远日点 $r_a$", value: res.r_a_au.toFixed(4), unit: "AU" },
     { label: "近日点 $r_p$", value: res.r_p_au.toFixed(4), unit: "AU" },

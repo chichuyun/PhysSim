@@ -3,9 +3,10 @@ import type { KeplerResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { dot, indexAt, polyline, type ViewAdapter } from "../stage";
 
+let sweepPercent = 12.5;
 export const keplerAdapter: ViewAdapter<KeplerResult> = {
   duration: 4.5,
-  run: (p) => runModel("kepler", { a_au: p.a_au, e: p.e, power: p.power, steps_per_orbit: p.steps_per_orbit }),
+  run: (p) => { sweepPercent = p.sweep_percent ?? 12.5; return runModel("kepler", { a_au: p.a_au, e: p.e, power: p.power, steps_per_orbit: p.steps_per_orbit }); },
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;
     ctx.fillRect(0, 0, W, H);
@@ -23,7 +24,7 @@ export const keplerAdapter: ViewAdapter<KeplerResult> = {
     const idx = indexAt(res.x.length, state.frac);
     // Kepler's second law: shade equal-time swept sectors from the focus (Sun).
     // Each orbit is divided into 8 equal time bins; the area of each completed bin is equal.
-    const perOrbit = Math.max(16, res.steps_per_orbit), bins = 8, binLen = perOrbit / bins, totalIdx = res.x.length - 1;
+    const perOrbit = Math.max(16, res.steps_per_orbit), binLen = perOrbit * Math.max(1, Math.min(50, sweepPercent)) / 100, totalIdx = res.x.length - 1;
     for (let bin = 0; bin < Math.ceil(totalIdx / binLen); bin++) {
       const a0 = Math.floor(bin * binLen), a1 = Math.min(totalIdx, idx, Math.ceil((bin + 1) * binLen));
       if (a1 <= a0) continue;
@@ -40,7 +41,7 @@ export const keplerAdapter: ViewAdapter<KeplerResult> = {
     dot(ctx, px(res.x[idx]), py(res.y[idx]), 6.5, T.external, T.paper);
     // Draw the radius vector at the current time and label the equal-area law.
     ctx.save(); ctx.strokeStyle = T.external; ctx.globalAlpha = .65; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(res.x[idx]), py(res.y[idx])); ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.fillStyle = T.body; ctx.font = `13px ${T.fontSong}`; ctx.textAlign = "left"; ctx.fillText("开普勒第二定律：相等时间扫过相等面积", 16, 20); ctx.fillText(`每个扇区 Δt = T/8 = ${(res.period_kepler / 8).toFixed(3)} yr；相同颜色面积相等`, 16, 40); ctx.restore();
+    ctx.save(); ctx.fillStyle = T.body; ctx.font = `13px ${T.fontSong}`; ctx.textAlign = "left"; ctx.fillText("开普勒第二定律：相等时间扫过相等面积", 16, 20); ctx.fillText(`Δt = ${Math.max(1, Math.min(50, sweepPercent)).toFixed(1)}% T = ${(res.period_kepler * Math.max(1, Math.min(50, sweepPercent)) / 100).toFixed(3)} yr；每个扇区面积相等`, 16, 40); ctx.restore();
     // reference axes
     ctx.save();
     ctx.strokeStyle = "rgba(148,163,184,0.35)";

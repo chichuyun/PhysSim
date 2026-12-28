@@ -34,9 +34,9 @@ export function blackbodyCavityAdapter(raw: AnyAdapter): AnyAdapter {
     ctx.save(); ctx.strokeStyle = T.body; ctx.lineWidth = R * 0.15; ctx.beginPath(); ctx.arc(cx, cy, R, halfOpen, Math.PI * 2 - halfOpen); ctx.stroke(); ctx.restore();
     const inner = ctx.createRadialGradient(cx - R * .18, cy - R * .12, R * .08, cx, cy, Rint); inner.addColorStop(0, "#38424f"); inner.addColorStop(0.7, "#18202c"); inner.addColorStop(1, "#090d13"); ctx.fillStyle = inner; ctx.beginPath(); ctx.arc(cx, cy, Rint, 0, Math.PI * 2); ctx.fill();
     // Source lamp and a continuously injected beam through the hole.
-    const lx = W * 0.087, ly = H * 0.50, ax = cx + Rint * Math.cos(halfOpen * .45), ay = cy;
+    const lx = cx + R * 1.63, ly = cy, ax = cx + Rint * Math.cos(halfOpen * .45), ay = cy;
     ctx.save(); ctx.fillStyle = T.surface; ctx.strokeStyle = T.border; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(lx - 25, ly - 22, 38, 44, 6); ctx.fill(); ctx.stroke(); ctx.restore(); text(ctx, T, "光源", lx - 6, ly, 12, T.body, "center");
-    for (let j = -1; j <= 1; j++) { const y = ly + j * 8; wavy(ctx, lx + 15, y, ax - 2, ay + j * 3, "#e8962e", 1.8, 3.2, 1.6, s.frac * 50 + j); const u = ((s.frac * 4.5 + (j + 1) * .31) % 1); dot(ctx, lx + 15 + (ax - lx - 17) * u, y + (ay - y) * u * .2, 2.4, "#f0a52f"); }
+    for (let j = -1; j <= 1; j++) { const y = ly + j * 8; wavy(ctx, lx - 19, y, ax + 2, ay + j * 3, "#e8962e", 1.8, 3.2, 1.6, s.frac * 50 + j); const u = ((s.frac * 4.5 + (j + 1) * .31) % 1); dot(ctx, lx - 19 + (ax - lx + 21) * u, y + (ay - y) * u, 2.4, "#f0a52f"); }
     // Ray-trace photons inside a circular billiard: 5 reflections then absorbed/disappear.
     let seed = 0x1234abcd; const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     const N = 14, maxReflections = 5;
@@ -60,9 +60,17 @@ export function blackbodyCavityAdapter(raw: AnyAdapter): AnyAdapter {
       const th = j / 28 * Math.PI * 2; if (Math.abs(th) < .13) continue; const phase = ((s.frac * 1.8 + j * .137) % 1); const rr = R * 1.12 + phase * R * .68; const len = R * .20 * (0.55 + phase); const alpha = (1 - phase) * (.35 + .55 * power); const x = cx + rr * Math.cos(th), y = cy + rr * Math.sin(th);
       ctx.save(); ctx.globalAlpha = alpha; wavy(ctx, x, y, x + len * Math.cos(th), y + len * Math.sin(th), j % 3 === 0 ? "#ff9f43" : j % 3 === 1 ? "#ffd166" : "#ff6b35", 2.5, 2, 1.7, phase * 10 + j); ctx.restore();
     }
-    text(ctx, T, `T = ${r.temperature_k.toFixed(0)} K  ·  M = σT⁴ = ${r.total_exitance_w_m2.toExponential(3)} W/m²`, W * .56, 24, 14, T.body);
-    text(ctx, T, "黑体腔：光从小孔射入，经 5 次反射后被腔壁吸收；腔壁再向外均匀辐射", cx, H - 15, 13, T.body, "center");
-    drawMath(ctx, `\\lambda_{\\max}=${r.peak_wavelength_nm.toFixed(1)}\\,\\mathrm{nm}`, W * .88, 50, { size: 14, color: T.external, align: "right" });
+    // Right-hand readout panel: all mathematical quantities are typeset through the LaTeX canvas renderer.
+    const ix = W * .615, iy = H * .18, iw = W - ix - 16, ih = Math.min(H - iy - 20, 156);
+    ctx.save(); ctx.fillStyle = T.surface; ctx.strokeStyle = T.border; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.roundRect(ix, iy, iw, ih, 10); ctx.fill(); ctx.stroke(); ctx.restore();
+    text(ctx, T, "腔体辐射读数", ix + 12, iy + 17, 12.5, T.muted);
+    drawMath(ctx, `T=${r.temperature_k.toFixed(0)}\\,\\mathrm{K}`, ix + 12, iy + 42, { size: 15, color: T.body });
+    const ex = r.total_exitance_w_m2.toExponential(3).split("e"), mant = ex[0], exp = Number(ex[1]);
+    drawMath(ctx, `M=\\sigma T^4=${mant}\\times10^{${exp}}\\,\\mathrm{W/m^2}`, ix + 12, iy + 68, { size: 15, color: T.external });
+    drawMath(ctx, `\\lambda_{\\max}=${r.peak_wavelength_nm.toFixed(1)}\\,\\mathrm{nm}`, ix + 12, iy + 94, { size: 15, color: T.energy });
+    drawMath(ctx, `T_{\\mathrm{peak}}\\ \\text{由 Wien 位移定律给出}`, ix + 12, iy + 120, { size: 13, color: T.body });
+    drawMath(ctx, `\\text{小孔：同时是入射口与出射口}`, ix + 12, iy + 142, { size: 13, color: T.body });
+    text(ctx, T, "黑体腔：光从右侧小孔射入，经 5 次反射被腔壁吸收；腔壁再向外均匀辐射", cx, H - 15, 13, T.body, "center");
   } };
 }
 
@@ -86,17 +94,26 @@ export function photoelectricStreamAdapter(raw: AnyAdapter): AnyAdapter {
         } else if (t < .28) { ctx.save(); ctx.globalAlpha = (1 - t / .28) * .85; ctx.strokeStyle = T.error; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px - 7, yHit - 5); ctx.lineTo(px + 3, yHit + 5); ctx.moveTo(px + 3, yHit - 5); ctx.lineTo(px - 7, yHit + 5); ctx.stroke(); ctx.restore(); }
       }
     }
-    text(ctx, T, emits ? "hν ≥ W：光电子持续逸出" : "hν < W：光子被吸收，无光电子逸出", W * .085, H * .11, 13.5, emits ? T.speed : T.error);
+    drawMath(ctx, emits ? "h\\nu\\ge W:\ \text{光电子持续逸出}" : "h\\nu<W:\ \text{光子被吸收,无光电子逸出}", W * .085, H * .11, { size: 14, color: emits ? T.speed : T.error });
     // Right inset: energy ladder and cutoff frequency
     const ix = W * .60, iy = H * .20, iw = W * .30, ih = H * .47; const emax = Math.max(r.work_function_ev, r.photon_energy_ev) * 1.25 || 1; const Y = (e: number) => iy + ih * (1 - e / emax);
     ctx.save(); ctx.fillStyle = T.surface; ctx.strokeStyle = T.border; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(ix - 12, iy - 22, iw + 24, ih + 60, 10); ctx.fill(); ctx.stroke(); ctx.restore(); text(ctx, T, "能量与截止频率示意", ix, iy - 10, 12.5, T.body);
     ctx.save(); ctx.strokeStyle = T.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(ix, Y(r.work_function_ev)); ctx.lineTo(ix + iw * .56, Y(r.work_function_ev)); ctx.stroke(); ctx.restore(); drawMath(ctx, `W=${r.work_function_ev.toFixed(2)}\\,\\mathrm{eV}`, ix + 4, Y(r.work_function_ev) - 10, { size: 12.5, color: T.body });
     arrow(ctx, ix + iw * .20, Y(0), ix + iw * .20, Y(r.photon_energy_ev), pc, 3.2, 9); drawMath(ctx, `h\\nu=${r.photon_energy_ev.toFixed(2)}\\,\\mathrm{eV}`, ix + iw * .25, Y(r.photon_energy_ev), { size: 14, color: pc });
-    if (emits) { arrow(ctx, ix + iw * .44, Y(r.work_function_ev), ix + iw * .44, Y(r.photon_energy_ev), T.external, 2.6, 7); drawMath(ctx, `K_{max}=${r.max_kinetic_ev.toFixed(2)}\\,\\mathrm{eV}`, ix + iw * .47, Y((r.work_function_ev + r.photon_energy_ev) / 2), { size: 12, color: T.external }); }
+    const pp = ((s.frac * 2.8) % 1); dot(ctx, ix + iw * .20, Y(0) + (Y(r.photon_energy_ev) - Y(0)) * pp, 4.0, pc, T.paper);
+    if (emits) { arrow(ctx, ix + iw * .44, Y(r.work_function_ev), ix + iw * .44, Y(r.photon_energy_ev), T.external, 2.6, 7); drawMath(ctx, `K_{max}=${r.max_kinetic_ev.toFixed(2)}\\,\\mathrm{eV}`, ix + iw * .47, Y((r.work_function_ev + r.photon_energy_ev) / 2), { size: 12, color: T.external }); const pe = ((s.frac * 3.4 + .2) % 1); dot(ctx, ix + iw * .44, Y(r.work_function_ev) + (Y(r.photon_energy_ev) - Y(r.work_function_ev)) * pe, 3.6, T.external, T.paper); }
     const fThz = 299792.458 / r.wavelength_nm, ratio = Math.min(1, Math.max(0, fThz / Math.max(1e-9, r.cutoff_frequency_thz))); const gy = iy + ih + 22;
     ctx.save(); ctx.fillStyle = T.grid; ctx.beginPath(); ctx.roundRect(ix, gy, iw * .56, 8, 4); ctx.fill(); ctx.fillStyle = emits ? T.speed : T.error; ctx.beginPath(); ctx.roundRect(ix, gy, Math.max(2, iw * .56 * ratio), 8, 4); ctx.fill(); ctx.strokeStyle = T.external; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ix + iw * .56, gy - 4); ctx.lineTo(ix + iw * .56, gy + 12); ctx.stroke(); ctx.restore();
-    text(ctx, T, `当前 f = ${fThz.toFixed(0)} THz   ·   截止 f_c = ${r.cutoff_frequency_thz.toFixed(0)} THz`, ix, gy + 25, 12.5, T.body);
-  } };
+    drawMath(ctx, `f=${fThz.toFixed(0)}\\,\\mathrm{THz},\\quad f_c=${r.cutoff_frequency_thz.toFixed(0)}\\,\\mathrm{THz}`, ix, gy + 27, { size: 13, color: T.body });
+    drawMath(ctx, `f\\ge f_c\\ \\Rightarrow\\ \\text{发射}`, ix + iw * .64, gy + 27, { size: 13, color: emits ? T.speed : T.error });
+  } ,
+    charts(res: any, state: any, T: any) {
+      const pair = (raw as any).charts(res, state, T) as any[];
+      return [
+        { ...pair[0], opts: { ...pair[0].opts, markerX: res.voltage_v, markerY: res.current_na } },
+        { ...pair[1], opts: { ...pair[1].opts, markerX: res.wavelength_nm, markerY: res.max_kinetic_ev } },
+      ];
+    } };
 }
 
 /** Compton scattering: animated collision geometry plus the angle-scan distribution being built. */
@@ -120,10 +137,9 @@ export function comptonFormationAdapter(raw: AnyAdapter): AnyAdapter {
       }
     }
     // Event labels
-    drawMath(ctx, `\\text{入射 }E_0=${r.energy_kev.toFixed(2)}\\,\\mathrm{keV}`, W * .045, H * .15, { size: 13.5, color: "#c0392b" });
-    const outx = Math.min(W * .58, ox + Math.cos(th) * Math.min(W * .19, H * .47)), outy = Math.max(H * .12, oy - Math.sin(th) * Math.min(W * .24, H * .47)); drawMath(ctx, `\\text{散射 }E'=${r.scattered_energy_kev.toFixed(3)}\\,\\mathrm{keV}`, outx, outy - 16, { size: 13, color: "#c0392b" });
-    drawMath(ctx, `\\theta=${r.angle_deg.toFixed(1)}^\\circ,\\quad \\Delta\\lambda=${r.lambda_shift_pm.toFixed(4)}\\,\\mathrm{pm}`, W * .045, H * .91, { size: 14, color: T.body });
-    drawMath(ctx, `K_e=${r.electron_kinetic_kev.toFixed(3)}\\,\\mathrm{keV},\\quad \\phi_e=${r.electron_recoil_angle_deg.toFixed(1)}^\\circ`, W * .045, H * .98, { size: 13.5, color: "#1b6fb5" });
+    drawMath(ctx, `\\text{入射 }E_0=${r.energy_kev.toFixed(2)}\\,\\mathrm{keV}`, W * .045, H * .11, { size: 13.5, color: "#c0392b" });
+    drawMath(ctx, `\\text{散射 }E'=${r.scattered_energy_kev.toFixed(3)}\\,\\mathrm{keV}`, W * .045, H * .20, { size: 13.5, color: "#c0392b" });
+    drawMath(ctx, `\\theta=${r.angle_deg.toFixed(1)}^\\circ,\\quad \\Delta\\lambda=${r.lambda_shift_pm.toFixed(4)}\\,\\mathrm{pm},\\quad K_e=${r.electron_kinetic_kev.toFixed(3)}\\,\\mathrm{keV},\\quad \\phi_e=${r.electron_recoil_angle_deg.toFixed(1)}^\\circ`, W * .04, H * .95, { size: 13.5, color: T.body });
     // Right inset: build the angle-dependent shift distribution progressively.
     const box: Box = { l: W * .64, t: 42, r: 24, b: 58, w: W * .31, h: H * .60 };
     const xs: number[] = r.angle_scan_deg, ys: number[] = r.shift_scan_pm; const xmax = Math.max(...xs), ymax = Math.max(...ys) * 1.12 || 1;

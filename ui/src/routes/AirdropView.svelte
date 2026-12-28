@@ -241,13 +241,9 @@
       const dl = Math.hypot(cDx, cDy) || 1;
       drawMath(c, "F_D", px + cDx + cDx / dl * 13, py + cDy + cDy / dl * 11, { size: 15, color: T.external });
     }
-    // Force ledger in the upper-right corner (away from the trajectory).
-    c.save(); c.textAlign = "right"; c.font = `12px ${T.fontSong}`; c.fillStyle = T.body;
-    c.fillText(`受力分析:  mg = m g ↓,  F_D = −m k |v| v`, W - pad.r - 8, pad.t + 16);
-    c.fillText(`|F_D| / (mg) = k v² / g = ${dragRatio.toFixed(4)}`, W - pad.r - 8, pad.t + 34);
-    c.restore();
-    c.save(); c.strokeStyle = T.external; c.lineWidth = 2.6; c.beginPath(); c.moveTo(W - pad.r - 88, pad.t + 52); c.lineTo(W - pad.r - 66, pad.t + 52); c.stroke(); c.restore();
-    c.save(); c.fillStyle = T.external; c.textAlign = "right"; c.font = `11.5px ${T.fontSong}`; c.fillText("阻力", W - pad.r - 6, pad.t + 56); c.restore();
+    // LaTeX force ledger at upper-left, clear of the HTML trajectory legend (which sits at upper-right).
+    drawMath(c, "\\text{受力分析: }\ mg\downarrow,\\quad F_D=-m k|v|v", pad.l + 12, pad.t + 14, { size: 13.5, color: T.body });
+    drawMath(c, `\\frac{|F_D|}{mg}=\\frac{k v^2}{g}=${dragRatio.toFixed(4)}`, pad.l + 12, pad.t + 40, { size: 13.5, color: T.external });
   }
 
   function drawCharts() {

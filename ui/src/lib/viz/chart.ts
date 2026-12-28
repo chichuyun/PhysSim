@@ -95,7 +95,7 @@ export function drawLineChart(canvas: HTMLCanvasElement, series: LineSeries[], o
     if (opts.yMin === undefined) yMin = Math.max(1e-12, yMin * 0.7);
     if (opts.yMax === undefined) yMax = Math.max(yMax * 1.4, yMin * 10);
   }
-  const pad = { l: 62, r: 14, t: 12, b: 32 };
+  const pad = { l: 92, r: 14, t: 12, b: 44 };
   const pw = Math.max(20, w - pad.l - pad.r);
   const ph = Math.max(20, h - pad.t - pad.b);
   const tx = (x: number) => pad.l + ((x - xMin) / (xMax - xMin)) * pw;

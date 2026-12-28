@@ -112,7 +112,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
     const cx = W * 0.42;
     const cy = H * 0.52;
     const s = Math.min(W * 0.34, H * 0.42) / maxR;
-    const t = (4.0 * i) / (res.rot_x.length - 1);
+    const t = res.t[i] ?? (res.t_end * state.frac);
     // turntable disc
     ctx.save();
     ctx.fillStyle = "rgba(31,119,180,0.06)";
@@ -162,8 +162,8 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       {
         title: "转盘系轨迹 $(x\',\\ y\')$",
         series: [
-          { x: res.rot_x, y: res.rot_y, color: T.external, width: 1.6 },
-          { x: res.turntable_ax, y: res.turntable_ay, color: T.muted, width: 1.3, dash: true },
+          { x: res.rot_x.slice(0, indexAt(res.rot_x.length, state.frac) + 1), y: res.rot_y.slice(0, indexAt(res.rot_x.length, state.frac) + 1), color: T.external, width: 1.8, label: "转盘系轨迹" },
+          { x: res.turntable_ax, y: res.turntable_ay, color: T.muted, width: 1.3, dash: true, label: "惯性系直线" },
         ],
         opts: { xLabel: "x'\\,/\\,\\mathrm{m}", yLabel: "y'\\,/\\,\\mathrm{m}", legend: false },
       },

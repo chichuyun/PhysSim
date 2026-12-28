@@ -26,6 +26,7 @@
   let timer: number | undefined;
   let raf = 0;
   let lastTs = 0;
+  let animPhase = 0, showFinal = false, clock = 0, lastLoop = 0, lastChartLoop = 0, synthBuf: Float32Array | undefined;
   let revision = 0;
   let lastKey = "";
 
@@ -41,7 +42,7 @@
       });
       if (rev !== revision) return;
       result = r;
-      fringeStep = 0;
+      fringeStep = 0; animPhase = 0; showFinal = false; clock = 0;
       errorMsg = null;
       status = `求解 ${(performance.now() - t0).toFixed(1)} ms · ${r.n}×${r.n} 像素 × 4 帧`;
       requestDraw();
@@ -67,10 +68,14 @@
   function drawMap() {
     if (!result) return;
     const n = result.n;
-    // Acquisition/reconstruction cycle: four measured raw fringe frames then the reconstructed phase map.
-    if (mode === "fringes" || fringeStep < 4) {
-      const start = (fringeStep % 4) * n * n;
-      drawHeatmap(canvas, result.fringe_frames.slice(start, start + n * n), n, n, { cmap: "gray", vmin: 0.15, vmax: 1.85 });
+    // Synthesise the fringe intensity at the continuously advancing phase δ from the four
+    // measured frames: I(δ) = I0 + A cosδ + B sinδ, where I0=(F0+F2)/2, A=(F0−F2)/2, B=(F1−F3)/2.
+    // This gives smooth motion instead of only four fixed snapshots.
+    if (mode === "fringes" || !showFinal) {
+      const nn = n * n; if (!synthBuf || synthBuf.length !== nn) synthBuf = new Float32Array(nn);
+      const F = result.fringe_frames, c = Math.cos(animPhase), s = Math.sin(animPhase);
+      for (let j = 0; j < nn; j++) synthBuf[j] = (F[j] + F[2 * nn + j]) / 2 + (F[j] - F[2 * nn + j]) / 2 * c + (F[nn + j] - F[3 * nn + j]) / 2 * s;
+      drawHeatmap(canvas, synthBuf, n, n, { cmap: "gray", vmin: 0.15, vmax: 1.85 });
       return;
     }
     if (mode === "phase") {
@@ -131,11 +136,16 @@
   }
 
   function loop(ts: number) {
-    // keep charts linked to fringe animation only when fringes shown
-    if (result && ts - lastTs > 160 / rate) {
-      fringeStep = mode === "fringes" ? (fringeStep + 1) % 4 : (fringeStep + 1) % 9;
-      lastTs = ts;
+    if (!lastLoop) lastLoop = ts;
+    const dt = Math.min(0.05, (ts - lastLoop) / 1000); lastLoop = ts;
+    if (result) {
+      clock += dt * rate;
+      const period = mode === "fringes" ? 2.4 : 4.8, cyc = (clock % period) / period;
+      if (mode === "fringes") { showFinal = false; animPhase = cyc * Math.PI * 2; }
+      else if (cyc < 0.72) { showFinal = false; animPhase = cyc / 0.72 * Math.PI * 2; }
+      else { showFinal = true; }
       drawMap();
+      if (ts - lastChartLoop > 100) { drawCharts(); lastChartLoop = ts; }
     }
     raf = requestAnimationFrame(loop);
   }
