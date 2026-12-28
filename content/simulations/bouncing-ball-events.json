@@ -1,0 +1,290 @@
+{
+  "schema_version": "0.1",
+  "id": "bouncing-ball-events",
+  "model_id": "bouncing-ball-events",
+  "title": "乒乓球反弹与碰撞事件检测",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "动量定理与碰撞事件检测"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "h0",
+      "label": "初始高度 $h_0$",
+      "unit": "m",
+      "min": 0.05,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "vx0",
+      "label": "水平初速度",
+      "unit": "m/s",
+      "min": 0,
+      "max": 15,
+      "default": 4.0,
+      "step": 0.5
+    },
+    {
+      "key": "restitution",
+      "label": "恢复系数 $e$",
+      "unit": "1",
+      "min": 0.4,
+      "max": 0.98,
+      "default": 0.85,
+      "step": 0.01
+    },
+    {
+      "key": "k",
+      "label": "阻力参数 $k$",
+      "unit": "1/m",
+      "min": 0,
+      "max": 0.3,
+      "default": 0.05,
+      "step": 0.01
+    },
+    {
+      "key": "tangential_loss",
+      "label": "切向损失 $\\mu_t$",
+      "unit": "1",
+      "min": 0,
+      "max": 0.3,
+      "default": 0.02,
+      "step": 0.01
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认",
+      "params": {
+        "h0": 1.0,
+        "vx0": 4.0,
+        "restitution": 0.85,
+        "k": 0.05,
+        "tangential_loss": 0.02
+      }
+    },
+    {
+      "id": "elastic",
+      "label": "弹性极限",
+      "params": {
+        "restitution": 0.98,
+        "k": 0,
+        "tangential_loss": 0
+      },
+      "description": "接近无耗散,对照解析反弹"
+    },
+    {
+      "id": "table-tennis",
+      "label": "论文基准(低起点)",
+      "params": {
+        "h0": 0.3,
+        "vx0": 4.0,
+        "restitution": 0.75,
+        "k": 0.05
+      }
+    },
+    {
+      "id": "soft-return",
+      "label": "低恢复",
+      "params": {
+        "restitution": 0.6
+      },
+      "description": "很快停止弹跳"
+    }
+  ],
+  "views": [
+    "trajectory",
+    "height_time",
+    "bounce_heights"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "trajectory",
+      "height_time"
+    ],
+    "param_formulas": {
+      "h0": [
+        "f_drag",
+        "f_bounce_time"
+      ],
+      "vx0": [
+        "f_drag"
+      ],
+      "restitution": [
+        "f_height_n",
+        "f_bounce_time"
+      ],
+      "k": [
+        "f_drag"
+      ],
+      "tangential_loss": [
+        "f_impact"
+      ]
+    },
+    "param_readouts": [
+      "bounces",
+      "x",
+      "y",
+      "speed"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "乒乓球从高度 $h_0$ 水平抛出,在重力与二次空气阻力作用下飞行,每次与桌面碰撞按恢复系数 $e$ 反弹。内核用二分法精确定位每次碰撞时刻,观察反弹高度与水平射程如何衰减。",
+    "predict": "恢复系数 0.85 与 0.70 时,第 3 次弹起高度之比是否等于 $(0.85/0.70)^6$?有阻力时偏差向哪边?",
+    "pitfall": "有阻力时反弹高度不严格按 $h_n=e^{2n}h_0$ 衰减;按固定步长检测 $y<0$ 再翻速度会引入能量误差,必须用事件定位。",
+    "formulas": [
+      {
+        "id": "f_drag",
+        "no": 1,
+        "latex": "\\dot{\\vec v}=\\vec g-k|\\vec v|\\vec v",
+        "condition": "质点、空气阻力与速率平方成正比",
+        "symbols": [
+          {
+            "symbol": "k",
+            "meaning": "阻力参数",
+            "unit": "1/m"
+          },
+          {
+            "symbol": "v",
+            "meaning": "速度",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_height_n",
+        "no": 2,
+        "latex": "h_n=e^{2n}h_0",
+        "condition": "仅 $k=0$、桌面固定、每次碰撞只做正碰、无水平损失",
+        "symbols": [
+          {
+            "symbol": "h_n",
+            "meaning": "第 n 次弹起最高点",
+            "unit": "m"
+          },
+          {
+            "symbol": "e",
+            "meaning": "恢复系数",
+            "unit": "1"
+          },
+          {
+            "symbol": "h0",
+            "meaning": "初始高度",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_bounce_time",
+        "no": 3,
+        "latex": "\\Delta t_n=2e^n\\sqrt{2h_0/g}",
+        "condition": "仅 $k=0$ 的无阻力情形;第 $n$ 次落地到第 $n+1$ 次落地",
+        "symbols": [
+          {
+            "symbol": "Delta t_n",
+            "meaning": "第 n 次飞行时间",
+            "unit": "s"
+          },
+          {
+            "symbol": "e",
+            "meaning": "恢复系数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_impact",
+        "no": 4,
+        "latex": "v_y^+=-e\\,v_y^-,\\qquad v_x^+=(1-\\mu_t)v_x^-",
+        "condition": "碰撞瞬间法向冲量由恢复系数给出,切向按模型损失",
+        "symbols": [
+          {
+            "symbol": "e",
+            "meaning": "恢复系数",
+            "unit": "1"
+          },
+          {
+            "symbol": "mu_t",
+            "meaning": "切向损失",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_trajectory",
+        "caption": "三种参数下的弹跳轨迹(默认、弹性极限、低恢复)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/1000 s,二分事件定位"
+      },
+      {
+        "id": "rf_bounce_heights",
+        "caption": "每次弹起最高点随碰撞序号 $n$ 的衰减($e=0.70/0.85/0.92$)",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描:phys-core 0.1.0"
+      },
+      {
+        "id": "rf_paper_overlay",
+        "caption": "论文预撞网弹道重绘与软件复算叠图、残差与反弹顶点序列($h_0=0.3\\ \\mathrm{m},\\ e=0.75,\\ k=0.13398\\ \\mathrm{1/m}$)",
+        "kind": "overlay_residual",
+        "source": "论文结果数据:trajectory_base.csv(西安航空学院学生);软件复算:phys-core 0.1.0;撞网前 max|Δh|=0.123 mm;n≥2 顶点差 3%-10%,原文含球网与库仑摩擦"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      },
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "参数与验证"
+      },
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "结果图核对"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "elastic-bounce",
+    "tolerance": 0.01,
+    "checks": [
+      "analytic",
+      "energy-monotone",
+      "event-localisation"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

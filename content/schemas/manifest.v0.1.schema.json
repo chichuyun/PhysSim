@@ -1,0 +1,529 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PhysSim Simulation Manifest v0.1",
+  "description": "Single source of truth for PhysSim instance manifests; generated from crates/phys-schema.",
+  "type": "object",
+  "required": [
+    "chapter",
+    "chapter_id",
+    "engine",
+    "id",
+    "info",
+    "knowledge_points",
+    "level",
+    "linkage",
+    "model_id",
+    "params",
+    "presets",
+    "reviewed",
+    "schema_version",
+    "teaching",
+    "title",
+    "track",
+    "verification",
+    "views"
+  ],
+  "properties": {
+    "chapter": {
+      "$ref": "#/definitions/ChapterName"
+    },
+    "chapter_id": {
+      "type": "integer",
+      "format": "uint8",
+      "minimum": 0.0
+    },
+    "engine": {
+      "$ref": "#/definitions/Engine"
+    },
+    "id": {
+      "description": "实例唯一标识(kebab-case)，与清单文件名一致。",
+      "type": "string"
+    },
+    "info": {
+      "$ref": "#/definitions/Info"
+    },
+    "knowledge_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 1,
+      "minItems": 1
+    },
+    "level": {
+      "$ref": "#/definitions/Level"
+    },
+    "linkage": {
+      "$ref": "#/definitions/Linkage"
+    },
+    "model_id": {
+      "description": "物理模型标识；多个实例可共享同一模型，但只能有一份实现。",
+      "type": "string"
+    },
+    "params": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/ParamSpec"
+      },
+      "maxItems": 8,
+      "minItems": 1
+    },
+    "presets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/Preset"
+      },
+      "maxItems": 8,
+      "minItems": 2
+    },
+    "reviewed": {
+      "description": "教师审定标记；未审定草稿不得进入构建产物。",
+      "type": "boolean"
+    },
+    "schema_version": {
+      "$ref": "#/definitions/SchemaVersion"
+    },
+    "teaching": {
+      "$ref": "#/definitions/Teaching"
+    },
+    "title": {
+      "type": "string"
+    },
+    "track": {
+      "$ref": "#/definitions/Track"
+    },
+    "verification": {
+      "$ref": "#/definitions/Verification"
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 2
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "ChapterName": {
+      "type": "string",
+      "enum": [
+        "绪论",
+        "力学基础",
+        "简谐振动与机械波",
+        "热力学与气体动理论",
+        "静电场",
+        "磁场与电磁感应",
+        "波动光学",
+        "近代物理"
+      ]
+    },
+    "Credit": {
+      "description": "致谢只允许班级与姓名，不包含学号。",
+      "type": "object",
+      "required": [
+        "class",
+        "name",
+        "role"
+      ],
+      "properties": {
+        "class": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Engine": {
+      "type": "string",
+      "enum": [
+        "ode-event",
+        "grid-field",
+        "spectral",
+        "particle-mc",
+        "matrix-linear"
+      ]
+    },
+    "Formula": {
+      "description": "关键公式。`latex` 只允许构建白名单内的宏，禁止链接与外部资源。",
+      "type": "object",
+      "required": [
+        "condition",
+        "id",
+        "latex",
+        "no",
+        "symbols"
+      ],
+      "properties": {
+        "condition": {
+          "description": "公式成立条件，例如 \"仅 k=0、同高度落点\"。",
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "latex": {
+          "type": "string"
+        },
+        "no": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SymbolDef"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Info": {
+      "type": "object",
+      "required": [
+        "credits",
+        "formulas",
+        "pitfall",
+        "predict",
+        "result_figures",
+        "summary",
+        "tools"
+      ],
+      "properties": {
+        "credits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Credit"
+          },
+          "minItems": 1
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Formula"
+          },
+          "minItems": 1
+        },
+        "pitfall": {
+          "type": "string"
+        },
+        "predict": {
+          "type": "string"
+        },
+        "result_figures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ResultFigure"
+          },
+          "minItems": 2
+        },
+        "summary": {
+          "type": "string"
+        },
+        "tools": {
+          "$ref": "#/definitions/Tools"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Level": {
+      "oneOf": [
+        {
+          "description": "旗舰：完整联动、对比、导出、课件嵌入与全类验证。",
+          "type": "string",
+          "enum": [
+            "flagship"
+          ]
+        },
+        {
+          "description": "标准：统一引擎与模板实现。",
+          "type": "string",
+          "enum": [
+            "standard"
+          ]
+        }
+      ]
+    },
+    "Linkage": {
+      "description": "动画、图表、读数与公式高亮共享同一 cursor 的绑定声明。",
+      "type": "object",
+      "required": [
+        "cursor_views",
+        "ghost",
+        "param_formulas",
+        "param_readouts"
+      ],
+      "properties": {
+        "cursor_views": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 2
+        },
+        "ghost": {
+          "type": "boolean"
+        },
+        "param_formulas": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "param_readouts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "ParamSpec": {
+      "description": "可调参数。内核使用 SI 数值；`unit` 为界面显示与序列化单位。",
+      "type": "object",
+      "required": [
+        "default",
+        "key",
+        "label",
+        "max",
+        "min",
+        "unit"
+      ],
+      "properties": {
+        "advanced": {
+          "default": false,
+          "type": "boolean"
+        },
+        "default": {
+          "type": "number",
+          "format": "double"
+        },
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "max": {
+          "type": "number",
+          "format": "double"
+        },
+        "min": {
+          "type": "number",
+          "format": "double"
+        },
+        "step": {
+          "default": null,
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "double"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Preset": {
+      "description": "预设：固定的一组参数值，供一键切换或课堂对比。",
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "params"
+      ],
+      "properties": {
+        "description": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "params": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResultFigure": {
+      "description": "结果图条目。图像文件按 id 由构建流程归档；不得使用未授权截图。",
+      "type": "object",
+      "required": [
+        "caption",
+        "id",
+        "kind",
+        "source"
+      ],
+      "properties": {
+        "caption": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/ResultFigureKind"
+        },
+        "source": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ResultFigureKind": {
+      "type": "string",
+      "enum": [
+        "paper_redraw",
+        "software_recompute",
+        "overlay_residual",
+        "sweep_or_validation"
+      ]
+    },
+    "SchemaVersion": {
+      "type": "string",
+      "enum": [
+        "0.1"
+      ]
+    },
+    "SymbolDef": {
+      "type": "object",
+      "required": [
+        "meaning",
+        "symbol"
+      ],
+      "properties": {
+        "meaning": {
+          "type": "string"
+        },
+        "symbol": {
+          "type": "string"
+        },
+        "unit": {
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Teaching": {
+      "type": "object",
+      "required": [
+        "quiz"
+      ],
+      "properties": {
+        "quiz": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "Tools": {
+      "type": "object",
+      "required": [
+        "implementation",
+        "student_reported"
+      ],
+      "properties": {
+        "implementation": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "student_reported": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "Track": {
+      "oneOf": [
+        {
+          "description": "第 1-6 章，按 PPT 顺序开发。",
+          "type": "string",
+          "enum": [
+            "main"
+          ]
+        },
+        {
+          "description": "第 0、7 章，不参与主干顺序。",
+          "type": "string",
+          "enum": [
+            "parallel"
+          ]
+        }
+      ]
+    },
+    "Verification": {
+      "type": "object",
+      "required": [
+        "checks",
+        "tolerance"
+      ],
+      "properties": {
+        "analytic": {
+          "description": "解析解或已知极限的标识；无解析解时可省略。",
+          "default": null,
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1
+        },
+        "expected_order": {
+          "default": null,
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "tolerance": {
+          "type": "number",
+          "format": "double"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

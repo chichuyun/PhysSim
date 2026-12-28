@@ -1,0 +1,230 @@
+{
+  "schema_version": "0.1",
+  "id": "newton-inertial-frame",
+  "model_id": "inertial-frames-demo",
+  "title": "牛顿第一定律与惯性参考系(车厢与转盘演示)",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "牛顿第一定律与惯性参考系"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "a_cart",
+      "label": "车厢加速度 $a$",
+      "unit": "$\\mathrm{m/s^2}$",
+      "min": 0,
+      "max": 12,
+      "default": 3.0,
+      "step": 0.5
+    },
+    {
+      "key": "omega",
+      "label": "转盘角速度 $\\omega$",
+      "unit": "rad/s",
+      "min": 0,
+      "max": 6,
+      "default": 1.5,
+      "step": 0.1
+    },
+    {
+      "key": "v0",
+      "label": "小球初速度 $v_0$",
+      "unit": "m/s",
+      "min": -6,
+      "max": 6,
+      "default": 1.2,
+      "step": 0.1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认",
+      "params": {
+        "a_cart": 3.0,
+        "omega": 1.5,
+        "v0": 1.2
+      }
+    },
+    {
+      "id": "no-accel",
+      "label": "无加速度",
+      "params": {
+        "a_cart": 0.0
+      },
+      "description": "摆线竖直,惯性定律的直接体现"
+    },
+    {
+      "id": "fast-turn",
+      "label": "快转盘",
+      "params": {
+        "omega": 3.0
+      },
+      "description": "转盘系轨迹卷绕更紧"
+    },
+    {
+      "id": "strong-cart",
+      "label": "急加速车厢",
+      "params": {
+        "a_cart": 8.0
+      },
+      "description": "平衡偏角约 $-39^\\circ$"
+    }
+  ],
+  "views": [
+    "cart_demo",
+    "turntable",
+    "theta_time",
+    "puck_paths"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "cart_demo",
+      "theta_time"
+    ],
+    "param_formulas": {
+      "a_cart": [
+        "f_pseudo",
+        "f_theta_eq"
+      ],
+      "omega": [
+        "f_inertial",
+        "f_coriolis"
+      ],
+      "v0": [
+        "f_inertial"
+      ]
+    },
+    "param_readouts": [
+      "theta_eq",
+      "theta",
+      "theta_end",
+      "omega_r"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "两个惯性系演示:加速车厢内悬挂摆向后方偏转至平衡角,切到转盘后,惯性系做匀速直线运动的小球在旋转转盘系中走出一条弯曲轨迹。",
+    "predict": "$a=3\\ \\mathrm{m/s^2}$ 时摆线偏离竖直方向多少度?转盘系中小球的轨迹弯曲是否说明它受到真实的横向力?",
+    "pitfall": "惯性力(平移惯性力、离心力、科里奥利力)只在非惯性系中引入;在惯性系中自由小球严格走直线;车厢平衡角只由 $a/g$ 决定。",
+    "formulas": [
+      {
+        "id": "f_inertial",
+        "no": 1,
+        "latex": "m\\ddot{\\vec r}=0",
+        "condition": "惯性参考系、质点不受合外力(牛顿第一定律)",
+        "symbols": [
+          {
+            "symbol": "r",
+            "meaning": "位置矢量",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_pseudo",
+        "no": 2,
+        "latex": "m\\vec a'=\\vec F_{\\mathrm{real}}-m\\vec a_{\\mathrm{frame}}",
+        "condition": "平移加速参考系;$a_{\\mathrm{frame}}$ 为参考系相对惯性系的加速度",
+        "symbols": [
+          {
+            "symbol": "a'",
+            "meaning": "参考系内加速度",
+            "unit": "m/s^2"
+          },
+          {
+            "symbol": "a_frame",
+            "meaning": "参考系加速度",
+            "unit": "m/s^2"
+          }
+        ]
+      },
+      {
+        "id": "f_theta_eq",
+        "no": 3,
+        "latex": "\\theta_{eq}=-\\arctan\\frac{a}{g}",
+        "condition": "恒定加速度车厢、摆线稳态、无其余外力",
+        "symbols": [
+          {
+            "symbol": "theta_eq",
+            "meaning": "平衡偏角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "a",
+            "meaning": "车厢加速度",
+            "unit": "m/s^2"
+          }
+        ]
+      },
+      {
+        "id": "f_coriolis",
+        "no": 4,
+        "latex": "\\vec a'=-2\\vec\\omega\\times\\vec v'-\\vec\\omega\\times(\\vec\\omega\\times\\vec r')",
+        "condition": "匀速转动参考系(角速度恒定、无平移加速度)",
+        "symbols": [
+          {
+            "symbol": "omega",
+            "meaning": "转盘角速度",
+            "unit": "rad/s"
+          },
+          {
+            "symbol": "v'",
+            "meaning": "转盘系速度",
+            "unit": "m/s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_cart_pendulum",
+        "caption": "加速车厢中摆角向平衡值 $-\\arctan(a/g)$ 收敛($a=3\\ \\mathrm{m/s^2}$)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/1000 s"
+      },
+      {
+        "id": "rf_turntable",
+        "caption": "转盘系小球轨迹与外摆线对照(惯性系为直线)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,omega=1.5 rad/s,v0=1.2 m/s"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "theta-eq-arctan",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "frame-transform",
+      "limit-checks"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

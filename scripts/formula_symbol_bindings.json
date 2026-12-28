@@ -1,0 +1,407 @@
+{
+  "_comment": "Parameter-to-symbol bindings for build-time KaTeX anchors (M1.4). Keys are manifest ids, values map a parameter key from linkage.param_formulas to the LaTeX symbol to anchor. Symbols are wrapped with data-sym=<param> in the prerendered HTML only when the bound formula actually contains that symbol. Where a parameter enters a formula only through a derived quantity (e.g. h0 in an energy expression) no anchor is emitted; the formula card is still highlighted via linkage.param_formulas.",
+  "bindings": {
+    "airdrop-drag": {
+      "h0": "h_0",
+      "vx0": "v_{x0}",
+      "k": "k"
+    },
+    "barrier-tunneling": {
+      "v0_ev": "V_0",
+      "width_nm": "a",
+      "energy_ev": "E",
+      "sigma_nm": "\\sigma"
+    },
+    "bouncing-ball-events": {
+      "h0": "h_0",
+      "restitution": "e",
+      "k": "k",
+      "tangential_loss": "\\mu_t"
+    },
+    "brownian-diffusion": {
+      "temp_k": "T",
+      "radius_um": "r",
+      "eta_mpa_s": "\\eta",
+      "time_s": "t"
+    },
+    "central-force-orbit": {
+      "a_au": "a",
+      "power": "p",
+      "steps_per_orbit": "\\Delta t"
+    },
+    "double-pendulum-chaos": {
+      "theta1_deg": "\\theta_1",
+      "theta2_deg": "\\theta_2",
+      "m1": "m_1",
+      "m2": "m_2",
+      "l1": "l_1",
+      "l2": "l_2"
+    },
+    "double-pendulum-conservation": {
+      "theta1_deg": "\\theta_1",
+      "theta2_deg": "\\theta_2",
+      "m1": "m_1",
+      "m2": "m_2",
+      "l1": "l_1",
+      "l2": "l_2"
+    },
+    "driven-pendulum-bifurcation": {
+      "f": "F",
+      "gamma": "\\gamma",
+      "wd": "\\omega_d",
+      "theta0_deg": "\\theta"
+    },
+    "driven-pendulum-chaos": {
+      "f": "F",
+      "gamma": "\\gamma",
+      "wd": "\\omega_d",
+      "theta0_deg": "\\theta"
+    },
+    "fiber-soliton": {
+      "order": "N",
+      "t0_ps": "T_0",
+      "beta2_ps2_km": "\\beta_2",
+      "gamma_per_w_km": "\\gamma",
+      "z_ld": "L_D"
+    },
+    "flywheel-rotation": {
+      "inertia": "J",
+      "m_drive": "M",
+      "m_fric": "M_f",
+      "drag_b": "b"
+    },
+    "gravity-assist-flyby": {
+      "v_inf_kms": "v_\\infty",
+      "b_au": "b"
+    },
+    "kepler-verlet": {
+      "a_au": "a",
+      "e": "e",
+      "power": "p",
+      "steps_per_orbit": "\\Delta t"
+    },
+    "mercury-precession": {
+      "a_au": "a",
+      "e": "e"
+    },
+    "newton-inertial-frame": {
+      "a_cart": "a",
+      "omega": "\\omega",
+      "v0": "v'"
+    },
+    "particle-system-theorems": {
+      "k": "k",
+      "l0": "l_0",
+      "f_ext": "F^{ext}"
+    },
+    "phase-shift-interferometry": {
+      "defocus_waves": "a",
+      "bump_waves": "b",
+      "bump_width": "w"
+    },
+    "projectile-drag": {
+      "v0": "v_0",
+      "angle_deg": "\\theta",
+      "k": "k"
+    },
+    "rocket-equation": {
+      "m_dry": "m_f",
+      "m_fuel": "m_{fuel}",
+      "exhaust_speed": "u",
+      "mass_flow": "\\dot m_f"
+    },
+    "variable-force-work": {
+      "mass": "m",
+      "f0": "F_0",
+      "k": "k",
+      "v0": "v_0"
+    },
+    "damped-oscillator-rk4": {
+      "omega0": "\\omega_0",
+      "zeta": "\\zeta",
+      "x0": "x_0",
+      "v0": "v_0"
+    },
+    "lissajous-figures": {
+      "fx": "f_x",
+      "fy": "f_y",
+      "phase_deg": "\\varphi",
+      "amp_ratio": "A_y"
+    },
+    "wave-equation-fdtd": {
+      "amplitude": "A",
+      "c": "c",
+      "mode": "m",
+      "traveling": "\\tau",
+      "cfl": "r",
+      "rho": "\\rho"
+    },
+    "beats-timbre-spectrum": {
+      "f1": "f_1",
+      "beat_hz": "\\Delta f",
+      "harmonics": "K",
+      "rolloff": "p",
+      "even_gain": "g_e"
+    },
+    "coupled-pendulums": {
+      "m": "m",
+      "l": "l",
+      "k": "k",
+      "theta1_deg": "\\theta_{10}",
+      "theta2_deg": "\\theta_{20}",
+      "damping": "\\gamma"
+    },
+    "guitar-string-fd": {
+      "tension": "T",
+      "mu": "\\mu",
+      "length": "L",
+      "courant": "r",
+      "n_cells": "N"
+    },
+    "large-angle-pendulum": {
+      "length": "l",
+      "theta0_deg": "\\theta_0"
+    },
+    "thermal-protection-fd": {
+      "t_hot_k": "T_{\\mathrm{gas}}",
+      "h_hot": "h_{\\mathrm{hot}}",
+      "h_cold": "h_{\\mathrm{cold}}",
+      "k_ins": "k"
+    },
+    "gas-diffusion-random-walk": {
+      "temp_k": "T",
+      "pressure_kpa": "p",
+      "diameter_nm": "d"
+    },
+    "hard-sphere-md": {
+      "temperature_k": "T",
+      "particles": "N"
+    },
+    "otto-cycle-integration": {
+      "t1_k": "T_1",
+      "t3_k": "T_3",
+      "compression_ratio": "r",
+      "gamma": "\\gamma"
+    },
+    "dsmc-rarefied-flow": {
+      "kn": "\\kappa",
+      "mach": "M",
+      "particles": "N",
+      "temp_inf_k": "T_\\infty"
+    },
+    "carnot-refrigerator": {
+      "t_hot_k": "T_h",
+      "t_cold_k": "T_c",
+      "volume_ratio": "r",
+      "gamma": "\\gamma",
+      "loss_fraction": "\\lambda_s"
+    },
+    "equipartition-heat-capacity": {
+      "temp_k": "T",
+      "dof": "i",
+      "moles": "\\nu"
+    },
+    "mean-free-path-collisions": {
+      "diameter_nm": "d",
+      "pressure_kpa": "p",
+      "temp_k": "T",
+      "molar_mass_g": "M"
+    },
+    "capacitor-field-fd": {
+      "voltage_v": "V",
+      "plate_separation_mm": "d",
+      "plate_width_mm": "W",
+      "r_inner_mm": "R_1",
+      "r_outer_mm": "R_2"
+    },
+    "dipole-field-lines": {
+      "charge_nc": "q",
+      "separation_mm": "a"
+    },
+    "charged-droplet-deflection": {
+      "voltage_v": "U",
+      "gap_mm": "d",
+      "plate_length_mm": "L",
+      "drift_mm": "D",
+      "speed_m_s": "v_0",
+      "radius_um": "r",
+      "charge_fc": "q"
+    },
+    "image-charge-conductor": {
+      "charge_nc": "q",
+      "height_mm": "d"
+    },
+    "mixed-dielectric-mc": {
+      "voltage_v": "V",
+      "eps_lower": "\\epsilon_1",
+      "eps_upper": "\\epsilon_2",
+      "interface_fraction": "f"
+    },
+    "carrying-loop-solenoid": {
+      "current_a": "I",
+      "loop_radius_mm": "R",
+      "solenoid_length_mm": "L",
+      "turns": "N"
+    },
+    "cyclotron-helix": {
+      "field_t": "B",
+      "v_perp_1e6": "v_\\perp",
+      "v_parallel_1e6": "v_\\parallel"
+    },
+    "magnetic-mirror": {
+      "b0_t": "B_0",
+      "mirror_ratio": "R_m",
+      "length_mm": "L",
+      "pitch_angle_deg": "\\theta_0"
+    },
+    "conductor-frame-braking": {
+      "field_t": "B",
+      "side_mm": "l",
+      "mass_kg": "m",
+      "resistance_ohm": "R",
+      "inductance_h": "L",
+      "speed_m_s": "v"
+    },
+    "eddy-em-electromagnet": {
+      "voltage_v": "U",
+      "turns": "N",
+      "resistance_ohm": "R",
+      "inductance_h": "L",
+      "gap_mm": "g",
+      "sigma_ms_m": "\\sigma",
+      "thickness_mm": "d",
+      "frequency_hz": "f"
+    },
+    "multi-slit-interference": {
+      "wavelength_nm": "\\lambda",
+      "separation_um": "d",
+      "slit_width_um": "a",
+      "slits": "N"
+    },
+    "jones-polarization": {
+      "input_angle_deg": "\\theta",
+      "waveplate_retardance_deg": "\\delta",
+      "fast_axis_deg": "\\alpha",
+      "analyzer_angle_deg": "\\beta",
+      "input_amplitude": "A"
+    },
+    "diffraction-aperture": {
+      "wavelength_nm": "\\lambda",
+      "slit_width_um": "a",
+      "aperture_radius_um": "R"
+    },
+    "fresnel-zone-aperture": {
+      "wavelength_nm": "\\lambda",
+      "aperture_radius_mm": "R",
+      "distance_m": "z"
+    },
+    "white-light-grating": {
+      "film_thickness_nm": "d",
+      "refractive_index": "n",
+      "incidence_deg": "\\theta_0",
+      "grating_spacing_um": "d_g",
+      "orders": "m"
+    },
+    "thin-film-characteristic-matrix": {
+      "wavelength_nm": "\\lambda",
+      "n_substrate": "\\eta_s",
+      "n_high": "n_j",
+      "n_low": "n_j",
+      "high_thickness_nm": "d_j",
+      "low_thickness_nm": "d_j",
+      "pairs": "N"
+    },
+    "newton-rings": {
+      "wavelength_nm": "\\lambda",
+      "curvature_radius_mm": "R",
+      "max_order": "m",
+      "aperture_radius_mm": "r"
+    },
+    "grating-diffraction": {
+      "wavelength_nm": "\\lambda",
+      "period_um": "d",
+      "slit_width_um": "a",
+      "n_slits": "N",
+      "order_max": "m",
+      "angle_span_deg": "\\theta"
+    },
+    "fdtd-interface": {
+      "eps_r": "\\varepsilon_r"
+    },
+    "sech2-wavepacket-tunneling": {
+      "energy_ev": "E_0",
+      "barrier_ev": "V_0",
+      "barrier_width_nm": "a",
+      "packet_width_nm": "\\sigma_x",
+      "x_span_nm": "L",
+      "duration_fs": "t_f"
+    },
+    "schwarzschild-lensing": {
+      "impact_b": "b",
+      "max_phi_deg": "\\varphi"
+    },
+    "open-quantum-decoherence": {
+      "t2_us": "T_2",
+      "cycle_us": "t_r",
+      "code_distance": "d",
+      "physical_error": "p",
+      "rounds": "R"
+    },
+    "lorentz-transforms": {
+      "beta": "\\beta",
+      "proper_lifetime_us": "\\tau_0",
+      "lab_distance_m": "L_{\\rm lab}",
+      "rest_length_m": "L_0"
+    },
+    "relativistic-accelerator": {
+      "rest_energy_mev": "mc^2",
+      "potential_kv": "U",
+      "initial_kinetic_mev": "K_0",
+      "length_m": "L"
+    },
+    "blackbody-planck": {
+      "temperature_k": "T",
+      "wavelength_max_nm": "\\lambda"
+    },
+    "photoelectric-effect": {
+      "wavelength_nm": "\\lambda",
+      "work_function_ev": "W",
+      "voltage_v": "U",
+      "intensity": "I_{\\rm light}"
+    },
+    "compton-scattering": {
+      "energy_kev": "E",
+      "angle_deg": "\\theta"
+    },
+    "bohr-hydrogen": {
+      "n_low": "n_f",
+      "n_max": "n_i"
+    },
+    "debroglie-electron": {
+      "accelerating_voltage_v": "U",
+      "crystal_spacing_nm": "d",
+      "order_max": "n",
+      "angle_span_deg": "\\phi"
+    },
+    "uncertainty-slit": {
+      "sigma_x_nm": "\\sigma_x",
+      "lifetime_fs": "\\Delta t"
+    },
+    "infinite-well-tunneling": {
+      "well_width_nm": "L",
+      "quantum_number": "n",
+      "barrier_height_ev": "V_0",
+      "barrier_width_nm": "a",
+      "particle_energy_ev": "E"
+    },
+    "spin-stern-gerlach": {
+      "analyzer_angle_deg": "\\alpha",
+      "gradient_t_per_m": "\\partial B_z/\\partial z",
+      "flight_length_m": "L",
+      "speed_m_s": "v",
+      "principal_n": "n",
+      "orbital_l": "l",
+      "magnetic_m": "m_l"
+    }
+  }
+}

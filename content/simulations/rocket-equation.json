@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "id": "rocket-equation",
+  "model_id": "rocket-equation",
+  "title": "变质量系统与火箭方程",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "变质量系统与火箭方程"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "m_dry",
+      "label": "结构质量 $m_{\\mathrm{dry}}$",
+      "unit": "kg",
+      "min": 50,
+      "max": 2000,
+      "default": 400,
+      "step": 10
+    },
+    {
+      "key": "m_fuel",
+      "label": "燃料质量 $m_{\\mathrm{fuel}}$",
+      "unit": "kg",
+      "min": 50,
+      "max": 2000,
+      "default": 600,
+      "step": 10
+    },
+    {
+      "key": "exhaust_speed",
+      "label": "喷气速度 $u$",
+      "unit": "m/s",
+      "min": 1000,
+      "max": 4000,
+      "default": 2500,
+      "step": 50
+    },
+    {
+      "key": "mass_flow",
+      "label": "质量流率",
+      "unit": "kg/s",
+      "min": 2,
+      "max": 60,
+      "default": 12,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认",
+      "params": {
+        "m_dry": 400,
+        "m_fuel": 600,
+        "exhaust_speed": 2500,
+        "mass_flow": 12
+      }
+    },
+    {
+      "id": "high-thrust",
+      "label": "大推力(24 kg/s)",
+      "params": {
+        "mass_flow": 24
+      },
+      "description": "燃烧更快,重力损失减半"
+    },
+    {
+      "id": "low-flow",
+      "label": "慢燃烧",
+      "params": {
+        "mass_flow": 6,
+        "exhaust_speed": 3000
+      },
+      "description": "重力损失更大,但理想 $\\Delta v$ 更高"
+    },
+    {
+      "id": "heavy",
+      "label": "重型(900 kg 燃料)",
+      "params": {
+        "m_fuel": 900
+      }
+    }
+  ],
+  "views": [
+    "rocket",
+    "velocity_time",
+    "mass_thrust"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "rocket",
+      "velocity_time"
+    ],
+    "param_formulas": {
+      "m_dry": [
+        "f_tsiolkovsky"
+      ],
+      "m_fuel": [
+        "f_tsiolkovsky",
+        "f_gravity_loss"
+      ],
+      "exhaust_speed": [
+        "f_tsiolkovsky",
+        "f_motion"
+      ],
+      "mass_flow": [
+        "f_motion",
+        "f_gravity_loss"
+      ]
+    },
+    "param_readouts": [
+      "v",
+      "h",
+      "m",
+      "a"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "单级火箭竖直起飞,燃料以恒定流率燃烧并以相对速度 $u$ 向后喷出;燃料耗尽后火箭在重力下继续上升到最高点。对照齐奥尔科夫斯基理想速度增量与带重力的实际燃尽速度,观察重力损失。",
+    "predict": "质量比从 2.5 增到 4 时,理想 $\\Delta v$ 增加多少?质量流率加倍时重力损失如何变化?",
+    "pitfall": "齐奥尔科夫斯基公式忽略重力与阻力,只是上限;燃烧越快重力损失 $g\\,t_b$ 越小但初始推力与过载越大;燃料耗尽后高度仍在增加。",
+    "formulas": [
+      {
+        "id": "f_motion",
+        "no": 1,
+        "latex": "m\\frac{dv}{dt}=u\\dot m_f-mg,\\qquad \\dot m_f=\\text{const}",
+        "condition": "竖直起飞、无空气阻力、喷气速度恒定、燃料流率恒定",
+        "symbols": [
+          {
+            "symbol": "m",
+            "meaning": "火箭瞬时质量",
+            "unit": "kg"
+          },
+          {
+            "symbol": "u",
+            "meaning": "喷气速度",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "m_f",
+            "meaning": "燃料质量流率",
+            "unit": "kg/s"
+          }
+        ]
+      },
+      {
+        "id": "f_tsiolkovsky",
+        "no": 2,
+        "latex": "\\Delta v=u\\ln\\frac{m_0}{m_f}",
+        "condition": "无外力(无重力、无阻力);$m_0$ 初始总质量,$m_f$ 结构质量",
+        "symbols": [
+          {
+            "symbol": "Delta v",
+            "meaning": "理想速度增量",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "m0",
+            "meaning": "初始总质量",
+            "unit": "kg"
+          },
+          {
+            "symbol": "m_f",
+            "meaning": "结构质量",
+            "unit": "kg"
+          }
+        ]
+      },
+      {
+        "id": "f_gravity_loss",
+        "no": 3,
+        "latex": "\\Delta v_g\\approx g\\,t_b=g\\frac{m_{fuel}}{\\dot m_f}",
+        "condition": "恒定重力、燃烧时间远小于地球半径尺度时的一阶估计",
+        "symbols": [
+          {
+            "symbol": "t_b",
+            "meaning": "燃烧时间",
+            "unit": "s"
+          },
+          {
+            "symbol": "g",
+            "meaning": "重力加速度",
+            "unit": "m/s^2"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_velocity_altitude",
+        "caption": "速度 $v(t)$ 与高度 $h(t)$:燃烧 50 s 后滑行至 201.6 km 最高点",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=0.002 s"
+      },
+      {
+        "id": "rf_gravity_loss",
+        "caption": "理想 $\\Delta v$、实际燃尽速度与重力损失随质量流率的变化",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描:phys-core 0.1.0"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "tsiolkovsky-zero-gravity",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "limit-checks",
+      "conservation"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

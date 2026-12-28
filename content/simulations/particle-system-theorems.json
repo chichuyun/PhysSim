@@ -1,0 +1,303 @@
+{
+  "schema_version": "0.1",
+  "id": "particle-system-theorems",
+  "model_id": "particle-system-theorems",
+  "title": "质点系动能定理、功能原理与质心运动定理",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "质点系动能定理与质心运动定理"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "m1",
+      "label": "质量 $m_1$",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 10,
+      "default": 2.0,
+      "step": 0.1
+    },
+    {
+      "key": "m2",
+      "label": "质量 $m_2$",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 10,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "k",
+      "label": "弹簧刚度 $k$",
+      "unit": "N/m",
+      "min": 5,
+      "max": 200,
+      "default": 40,
+      "step": 1
+    },
+    {
+      "key": "l0",
+      "label": "弹簧自然长度 $l_0$",
+      "unit": "m",
+      "min": 0.2,
+      "max": 1.5,
+      "default": 0.6,
+      "step": 0.05
+    },
+    {
+      "key": "v1_0",
+      "label": "初速度 $v_1$",
+      "unit": "m/s",
+      "min": -3,
+      "max": 3,
+      "default": 0.0,
+      "step": 0.1
+    },
+    {
+      "key": "v2_0",
+      "label": "初速度 $v_2$",
+      "unit": "m/s",
+      "min": -3,
+      "max": 3,
+      "default": 1.2,
+      "step": 0.1
+    },
+    {
+      "key": "f_ext",
+      "label": "外力 $F_{\\mathrm{ext}}$(作用于 $m_2$)",
+      "unit": "N",
+      "min": -10,
+      "max": 10,
+      "default": 0.0,
+      "step": 0.5
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 0.5,
+      "max": 6,
+      "default": 3.0,
+      "step": 0.1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "自由系统",
+      "params": {
+        "f_ext": 0.0
+      },
+      "description": "动量守恒,总能量守恒,弹簧做内力功"
+    },
+    {
+      "id": "external",
+      "label": "加外力 $F_{\\mathrm{ext}}=3\\ \\mathrm{N}$",
+      "params": {
+        "f_ext": 3.0
+      },
+      "description": "质心匀加速;$W_{\\mathrm{ext}}$ 等于机械能增量"
+    },
+    {
+      "id": "no-stretch",
+      "label": "相对静止",
+      "params": {
+        "v2_0": 0.0
+      },
+      "description": "两质点同速,弹簧保持原长"
+    },
+    {
+      "id": "light-m1",
+      "label": "轻 $m_1$",
+      "params": {
+        "m1": 0.5
+      },
+      "description": "质心更靠近 $m_2$"
+    }
+  ],
+  "views": [
+    "two_body",
+    "energy_split",
+    "work_energy"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "two_body",
+      "energy_split",
+      "work_energy"
+    ],
+    "param_formulas": {
+      "m1": [
+        "f_koenig",
+        "f_com"
+      ],
+      "m2": [
+        "f_koenig",
+        "f_com"
+      ],
+      "k": [
+        "f_spring"
+      ],
+      "l0": [
+        "f_spring"
+      ],
+      "v1_0": [
+        "f_koenig"
+      ],
+      "v2_0": [
+        "f_koenig",
+        "f_com"
+      ],
+      "f_ext": [
+        "f_com",
+        "f_work"
+      ]
+    },
+    "param_readouts": [
+      "x_cm",
+      "v_cm",
+      "k_total",
+      "k_koenig_residual"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "两个由轻弹簧相连的质点在光滑直线上运动:可切换是否施加外力。观察总动能如何分解为质心动能与相对(内禀)动能、质心如何按外力加速、弹簧内力如何做功并改变机械能。",
+    "predict": "$F_{\\mathrm{ext}}$ 从 0 增到 3 N 时,质心速度变化多少?总动能中质心项与相对项各占多少?",
+    "pitfall": "内力对质点系总动量无贡献,但对动能可做功(弹簧伸缩);只有外力改变质心动量;Koenig 分解 $K=K_{\\mathrm{cm}}+K_{\\mathrm{rel}}$ 要求相对动能用质心系速度。",
+    "formulas": [
+      {
+        "id": "f_koenig",
+        "no": 1,
+        "latex": "E_k=\\tfrac12Mv_{cm}^2+\\sum_i\\tfrac12m_iv_i'^2",
+        "condition": "质心系分解(Koenig 定理)",
+        "symbols": [
+          {
+            "symbol": "M",
+            "meaning": "总质量",
+            "unit": "kg"
+          },
+          {
+            "symbol": "v_cm",
+            "meaning": "质心速度",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "v_i'",
+            "meaning": "相对质心速度",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_com",
+        "no": 2,
+        "latex": "\\vec F^{ext}=M\\vec a_{cm}",
+        "condition": "质点系(任意内力不影响总动量);$F_{\\mathrm{ext}}$ 仅作用于 $m_2$",
+        "symbols": [
+          {
+            "symbol": "F_ext",
+            "meaning": "外力",
+            "unit": "N"
+          },
+          {
+            "symbol": "a_cm",
+            "meaning": "质心加速度",
+            "unit": "m/s^2"
+          }
+        ]
+      },
+      {
+        "id": "f_work",
+        "no": 3,
+        "latex": "W^{ext}+W^{int}=\\Delta E_k,\\qquad W^{int}=-\\Delta E_p",
+        "condition": "功能原理;弹簧内力为保守力,$E_p=\\frac{1}{2}ks^2$",
+        "symbols": [
+          {
+            "symbol": "W_ext",
+            "meaning": "外力功",
+            "unit": "J"
+          },
+          {
+            "symbol": "E_p",
+            "meaning": "弹性势能",
+            "unit": "J"
+          }
+        ]
+      },
+      {
+        "id": "f_spring",
+        "no": 4,
+        "latex": "E_p=\\tfrac12k\\,[\\,(x_2-x_1)-l_0\\,]^2",
+        "condition": "一维轻弹簧、自然长度 $l_0$、刚度 $k$",
+        "symbols": [
+          {
+            "symbol": "k",
+            "meaning": "刚度",
+            "unit": "N/m"
+          },
+          {
+            "symbol": "x1",
+            "meaning": "m1 位置",
+            "unit": "m"
+          },
+          {
+            "symbol": "x2",
+            "meaning": "m2 位置",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_energy_split",
+        "caption": "自由系统的能量分解:$K_{\\mathrm{cm}}$、$K_{\\mathrm{rel}}$、弹性势能与总机械能",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s;$\\Delta E=-1.4\\times 10^{-13}\\ \\mathrm{J}$, Koenig 残差 $2\\times 10^{-16}$"
+      },
+      {
+        "id": "rf_external_work",
+        "caption": "外力 3 N 时外力功 $W_{\\mathrm{ext}}$ 与机械能增量 $\\Delta E$ 随时间重合($W_{\\mathrm{ext}}=16.94\\ \\mathrm{J}$)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "two-body-free-conservation",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "conservation",
+      "koenig-identity",
+      "work-energy"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

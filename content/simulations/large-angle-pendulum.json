@@ -1,0 +1,242 @@
+{
+  "schema_version": "0.1",
+  "id": "large-angle-pendulum",
+  "model_id": "large-angle-pendulum",
+  "title": "大角度单摆非线性振动的RK4数值模拟：周期修正与能量守恒验证",
+  "chapter_id": 2,
+  "chapter": "简谐振动与机械波",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "非线性单摆的周期修正与能量"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "length",
+      "label": "摆长 $l$",
+      "unit": "m",
+      "min": 0.2,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "theta0_deg",
+      "label": "初始摆角 $\\theta_0$",
+      "unit": "°",
+      "min": 3,
+      "max": 179,
+      "default": 120.0,
+      "step": 1
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 20,
+      "max": 40,
+      "default": 25.0,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "large120",
+      "label": "默认大角度 $120^\\circ$",
+      "params": {
+        "theta0_deg": 120
+      },
+      "description": "周期比约 1.373"
+    },
+    {
+      "id": "small",
+      "label": "小角度准简谐 $10^\\circ$",
+      "params": {
+        "theta0_deg": 10
+      },
+      "description": "周期接近 $T_0$"
+    },
+    {
+      "id": "medium",
+      "label": "中角度 $60^\\circ$",
+      "params": {
+        "theta0_deg": 60
+      },
+      "description": "周期修正约 7.3%"
+    },
+    {
+      "id": "near-separatrix",
+      "label": "近分界线 $170^\\circ$",
+      "params": {
+        "theta0_deg": 170
+      },
+      "description": "周期显著拉长，能量仍守恒"
+    },
+    {
+      "id": "short",
+      "label": "短摆 $l=0.4\\ \\mathrm{m}$",
+      "params": {
+        "length": 0.4,
+        "theta0_deg": 120
+      },
+      "description": "频率约放大 $\\sqrt{2.5}$ 倍"
+    }
+  ],
+  "views": [
+    "motion",
+    "phase",
+    "energy"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "motion",
+      "phase",
+      "energy"
+    ],
+    "param_formulas": {
+      "length": [
+        "f_eom",
+        "f_small",
+        "f_elliptic"
+      ],
+      "theta0_deg": [
+        "f_elliptic",
+        "f_series"
+      ]
+    },
+    "param_readouts": [
+      "theta",
+      "omega",
+      "period_num",
+      "energy_norm"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "从静止释放有限振幅单摆，用四阶 Runge–Kutta 积分 $\\ddot\\theta+(g/l)\\sin\\theta=0$。内核通过过零插值估计实际周期，并与小角周期、第一类完全椭圆积分精确周期和级数展开对照；同时监测归一化机械能是否守恒。",
+    "predict": "摆角从 $10^\\circ$ 增到 $120^\\circ$，周期比从多少变到多少？$170^\\circ$ 时还能用 $1+\\theta_0^2/16$ 近似吗？RK4 的误差会让能量单调漂移吗？",
+    "pitfall": "大角度时 $\\sin\\theta\\ne\\theta$，周期不再与振幅无关；小角近似和低阶级数在大振幅下失效，但能量守恒仍成立。数值周期是从有限时长轨迹估计的，RK4 的离散能量误差会随时间累积，需比较相对漂移而非要求逐位不变。",
+    "formulas": [
+      {
+        "id": "f_eom",
+        "no": 1,
+        "latex": "\\ddot\\theta+\\frac{g}{l}\\sin\\theta=0",
+        "condition": "理想单摆：无阻尼、无驱动力、固定支点、摆杆无质量；从静止释放",
+        "symbols": [
+          {
+            "symbol": "\\theta",
+            "meaning": "摆角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "g",
+            "meaning": "重力加速度",
+            "unit": "m/s²"
+          },
+          {
+            "symbol": "l",
+            "meaning": "摆长",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_small",
+        "no": 2,
+        "latex": "T_0=2\\pi\\sqrt{\\frac{l}{g}}",
+        "condition": "仅小角度线性化 $\\sin\\theta\\approx\\theta$ 时的周期",
+        "symbols": [
+          {
+            "symbol": "T_0",
+            "meaning": "小角周期",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_elliptic",
+        "no": 3,
+        "latex": "T=4\\sqrt{\\frac{l}{g}}\\,K\\!\\left(\\sin\\frac{\\theta_0}{2}\\right)",
+        "condition": "零初速有限振幅的精确周期；$K(k)$ 为第一类完全椭圆积分",
+        "symbols": [
+          {
+            "symbol": "\\theta_0",
+            "meaning": "初始摆角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "K(k)",
+            "meaning": "第一类完全椭圆积分",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_series",
+        "no": 4,
+        "latex": "T\\simeq T_0\\left(1+\\frac{\\theta_0^2}{16}+\\frac{11\\theta_0^4}{3072}\\right)",
+        "condition": "小至中等摆角的两项幂级数近似；$\\theta_0$ 以弧度代入，大角度时不适用",
+        "symbols": [
+          {
+            "symbol": "\\theta_0",
+            "meaning": "初始摆角",
+            "unit": "rad"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_waveforms",
+        "caption": "不同初始摆角的角位移—时间曲线：振幅越大周期越长",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4，$\\theta_0=10^\\circ,60^\\circ,120^\\circ,170^\\circ$，$l=1\\ \\mathrm{m}$"
+      },
+      {
+        "id": "rf_period_scan",
+        "caption": "周期比随初始摆角的变化：RK4 实测、椭圆积分与级数展开",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，$\\theta_0=3^\\circ\\ldots179^\\circ$"
+      },
+      {
+        "id": "rf_energy",
+        "caption": "默认 $120^\\circ$ 单摆的归一化机械能误差随时间的变化",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4；能量相对漂移量级 $10^{-13}$"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "elliptic-integral-period",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "energy-conservation",
+      "period-measurement"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

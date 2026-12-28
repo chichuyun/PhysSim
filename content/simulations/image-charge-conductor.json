@@ -1,0 +1,273 @@
+{
+  "schema_version": "0.1",
+  "id": "image-charge-conductor",
+  "model_id": "image-charge-conductor",
+  "title": "镜像法与导体边界的静电场模拟",
+  "chapter_id": 4,
+  "chapter": "静电场",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "导体边界与镜像法"
+  ],
+  "engine": "grid-field",
+  "params": [
+    {
+      "key": "charge_nc",
+      "label": "点电荷 $q$",
+      "unit": "nC",
+      "min": 0.5,
+      "max": 20,
+      "default": 5,
+      "step": 0.5
+    },
+    {
+      "key": "height_mm",
+      "label": "电荷高度 $d$",
+      "unit": "mm",
+      "min": 1,
+      "max": 30,
+      "default": 10,
+      "step": 0.5
+    },
+    {
+      "key": "domain_mm",
+      "label": "平面计算宽度",
+      "unit": "mm",
+      "min": 20,
+      "max": 120,
+      "default": 60,
+      "step": 5
+    },
+    {
+      "key": "n_lines",
+      "label": "场线数",
+      "unit": "条",
+      "min": 8,
+      "max": 48,
+      "default": 24,
+      "step": 2
+    },
+    {
+      "key": "line_steps",
+      "label": "单条积分步数上限",
+      "unit": "步",
+      "min": 200,
+      "max": 1500,
+      "default": 1000,
+      "step": 50
+    },
+    {
+      "key": "surface_points",
+      "label": "表面感应电荷采样数",
+      "unit": "个",
+      "min": 101,
+      "max": 501,
+      "default": 161,
+      "step": 10
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认 q=5 nC，高度 10 mm",
+      "params": {
+        "charge_nc": 5,
+        "height_mm": 10,
+        "domain_mm": 60,
+        "n_lines": 24,
+        "line_steps": 1000,
+        "surface_points": 161
+      }
+    },
+    {
+      "id": "close",
+      "label": "更靠近导体 5 mm",
+      "params": {
+        "height_mm": 5,
+        "domain_mm": 60
+      },
+      "description": "镜像力按 1/d² 增强"
+    },
+    {
+      "id": "far",
+      "label": "更高 20 mm",
+      "params": {
+        "height_mm": 20,
+        "domain_mm": 100
+      },
+      "description": "感应强弱与力均减小"
+    },
+    {
+      "id": "wide",
+      "label": "更宽平面 100 mm",
+      "params": {
+        "domain_mm": 100
+      },
+      "description": "有限圆盘覆盖更多感应电荷"
+    },
+    {
+      "id": "dense-lines",
+      "label": "36 条场线",
+      "params": {
+        "n_lines": 36
+      },
+      "description": "场线更密"
+    }
+  ],
+  "views": [
+    "lines",
+    "surface",
+    "force"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "lines",
+      "surface",
+      "force"
+    ],
+    "param_formulas": {
+      "charge_nc": [
+        "f_potential",
+        "f_sigma",
+        "f_force"
+      ],
+      "height_mm": [
+        "f_potential",
+        "f_sigma",
+        "f_force"
+      ],
+      "line_steps": [
+        "f_line_ode"
+      ]
+    },
+    "param_readouts": [
+      "image_force_n",
+      "induced_charge_disk_nc",
+      "boundary_plane_max_abs_v",
+      "height_mm"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "真空中点电荷 $+q$ 位于无限大接地导体平面上方 $d$。由唯一性定理，上半空间的电势与场等效为真实 $+q$ 与平面下方镜像电荷 $-q$ 的叠加。软件由解析场追踪电场线、计算导体表面的感应面电荷密度 $\\sigma(x)$ 与有限圆盘内的感应总电荷，并比较 $1/d^2$ 的镜像吸引力。",
+    "predict": "导体平面上方的真实正电荷与下方镜像负电荷之间的吸引公式是 $kq^2/(4d^2)$，不是普通两点电荷的 $kq^2/d^2$，为什么？高度增大为 20 mm 时镜像力变为原来的几分之一？把计算域扩大时，数值感应电荷总量怎样接近 $-q$？",
+    "pitfall": "镜像电荷并不存在于物理导体下方，它只是满足 $y=0$ 电势为零边界条件的等效构造；导体内部真实场为零。有限计算宽度使圆盘积分只能覆盖部分感应电荷，因此有限域积分小于总感应电荷 $-q$，增大域才收敛。表面电荷密度与场线图采用无限大接地平面解析场，不能与有限圆盘积分混为同一几何。",
+    "formulas": [
+      {
+        "id": "f_potential",
+        "no": 1,
+        "latex": "\\varphi(x,y)=\\frac{kq}{\\sqrt{x^2+(y-d)^2}}-\\frac{kq}{\\sqrt{x^2+(y+d)^2}}",
+        "condition": "上半空间 $y>0$；$y=0$ 平面上两项大小相等符号相反，故 $\\varphi=0$。下半空间物理场为零，不由此式描述",
+        "symbols": [
+          {
+            "symbol": "q",
+            "meaning": "真实点电荷",
+            "unit": "C"
+          },
+          {
+            "symbol": "d",
+            "meaning": "电荷到平面高度",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_line_ode",
+        "no": 2,
+        "latex": "\\frac{d\\vec r}{ds}=\\frac{\\vec E(\\vec r)}{|\\vec E(\\vec r)|}",
+        "condition": "场线即电场切向积分；与镜像场的解析电势梯度一致",
+        "symbols": [
+          {
+            "symbol": "s",
+            "meaning": "弧长参数",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_sigma",
+        "no": 3,
+        "latex": "\\sigma(x)=-\\frac{qd}{2\\pi(x^2+d^2)^{3/2}}",
+        "condition": "无限大接地平面上的感应面电荷密度；积分 $\\int\\sigma\\,dS=-q$",
+        "symbols": [
+          {
+            "symbol": "\\sigma",
+            "meaning": "感应面电荷密度",
+            "unit": "C/m²"
+          },
+          {
+            "symbol": "x",
+            "meaning": "平面上到投影点的距离",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_force",
+        "no": 4,
+        "latex": "F=\\frac{kq^2}{4d^2}",
+        "condition": "镜像力等于真实电荷与下方距离 $2d$ 的镜像电荷之间的库仑力；吸引方向指向导体",
+        "symbols": [
+          {
+            "symbol": "F",
+            "meaning": "镜像吸引力",
+            "unit": "N"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_lines",
+        "caption": "接地平面上方点电荷的电场线：垂直于平面终止",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，解析镜像场，RK4，24 条场线，1000 步上限"
+      },
+      {
+        "id": "rf_surface",
+        "caption": "接地导体平面的感应面电荷密度分布：中心负峰值，远处 1/r³ 衰减",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，161 个表面采样点"
+      },
+      {
+        "id": "rf_force",
+        "caption": "镜像吸引力随电荷高度的变化：严格按 1/d² 衰减",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，11 个高度点"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "grounded-plane-image-charge",
+    "tolerance": 0.01,
+    "checks": [
+      "zero-plane-potential",
+      "surface-charge",
+      "image-force-scaling",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

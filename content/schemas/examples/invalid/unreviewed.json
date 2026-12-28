@@ -1,0 +1,233 @@
+{
+  "schema_version": "0.1",
+  "id": "airdrop-drag",
+  "model_id": "projectile-quadratic-drag",
+  "title": "空投物资的有阻力弹道模拟",
+  "chapter_id": 0,
+  "chapter": "绪论",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "牛顿第二定律",
+    "二次阻力",
+    "终端速度",
+    "数值积分"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "h0",
+      "label": "初始高度",
+      "unit": "m",
+      "min": 100,
+      "max": 2000,
+      "default": 800,
+      "step": 10
+    },
+    {
+      "key": "vx0",
+      "label": "水平初速度",
+      "unit": "m/s",
+      "min": 0,
+      "max": 80,
+      "default": 25,
+      "step": 1
+    },
+    {
+      "key": "k",
+      "label": "阻力参数",
+      "unit": "1/m",
+      "min": 0,
+      "max": 0.03,
+      "default": 0.004,
+      "step": 0.0005
+    }
+  ],
+  "presets": [
+    {
+      "id": "vacuum",
+      "label": "无阻力",
+      "params": {
+        "k": 0
+      },
+      "description": "退化为无阻力抛体，对照解析解"
+    },
+    {
+      "id": "small-drag",
+      "label": "小阻力",
+      "params": {
+        "k": 0.004
+      },
+      "description": "默认工况"
+    },
+    {
+      "id": "large-drag",
+      "label": "大阻力",
+      "params": {
+        "k": 0.015
+      },
+      "description": "射程明显缩短，速度更快趋于终端速度"
+    }
+  ],
+  "views": [
+    "trajectory",
+    "height_time",
+    "speed_time",
+    "range_k"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "trajectory",
+      "height_time",
+      "speed_time"
+    ],
+    "param_formulas": {
+      "h0": [
+        "f_energy"
+      ],
+      "vx0": [
+        "f_vacuum_range"
+      ],
+      "k": [
+        "f_dynamics",
+        "f_terminal"
+      ]
+    },
+    "param_readouts": [
+      "y",
+      "x",
+      "speed",
+      "t"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "从同一高度水平投下物资。无阻力时为抛物线；加入与速率平方成正比的阻力后射程缩短、落地更晚，速度趋近终端速度。",
+    "predict": "阻力参数 k 增大一倍，射程是否也恰好减半？",
+    "pitfall": "终端速度只由 g/k 决定，与初始水平速度无关；阻力不会改变重力加速度。",
+    "formulas": [
+      {
+        "id": "f_dynamics",
+        "no": 1,
+        "latex": "\\dot{\\vec v}=\\vec g-k\\,|\\vec v|\\,\\vec v,\\quad k=\\beta/m",
+        "condition": "质点、地面参考系、空气静止、阻力与速率平方成正比",
+        "symbols": [
+          {
+            "symbol": "v",
+            "meaning": "物资速度",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "g",
+            "meaning": "重力加速度",
+            "unit": "m/s^2"
+          },
+          {
+            "symbol": "k",
+            "meaning": "二次阻力参数 beta/m",
+            "unit": "1/m"
+          }
+        ]
+      },
+      {
+        "id": "f_terminal",
+        "no": 2,
+        "latex": "v_\\infty=\\sqrt{g/k}",
+        "condition": "竖直下落达到稳态，k > 0",
+        "symbols": [
+          {
+            "symbol": "v_infty",
+            "meaning": "终端速度",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "k",
+            "meaning": "二次阻力参数",
+            "unit": "1/m"
+          }
+        ]
+      },
+      {
+        "id": "f_vacuum_range",
+        "no": 3,
+        "latex": "R=v_{x0}\\sqrt{2h_0/g}",
+        "condition": "仅 k = 0、vy0 = 0 且落点与投放点高度差为 h0",
+        "symbols": [
+          {
+            "symbol": "R",
+            "meaning": "无阻力水平射程",
+            "unit": "m"
+          },
+          {
+            "symbol": "h0",
+            "meaning": "初始高度",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 4,
+        "latex": "e=\\tfrac12 v^2+g y",
+        "condition": "单位质量机械能；含阻力时随时间单调不增",
+        "symbols": [
+          {
+            "symbol": "e",
+            "meaning": "单位质量机械能",
+            "unit": "J/kg"
+          },
+          {
+            "symbol": "y",
+            "meaning": "高度",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_trajectory",
+        "caption": "有阻力轨迹与无阻力参考叠图(示意图例)",
+        "kind": "paper_redraw",
+        "source": "schema 示例，非实际学生结果"
+      },
+      {
+        "id": "rf_range",
+        "caption": "射程随阻力参数变化：论文数据点与软件复算(示意图例)",
+        "kind": "overlay_residual",
+        "source": "schema 示例，非实际学生结果"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图(示例占位)"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "(示例)按原论文 AI 工具自报表填写"
+      ],
+      "implementation": [
+        "phys-core 0.1",
+        "Tauri 2.13.1",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "vacuum-free-fall",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "convergence",
+      "conservation"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": false
+}

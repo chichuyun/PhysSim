@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1",
+  "policy": {
+    "allowed_kinds": ["background", "empty-state"],
+    "allowed_formats": [".webp"],
+    "max_file_bytes": 122880,
+    "max_total_bytes": 1572864,
+    "max_assets_per_chapter": {"background": 1, "empty-state": 3},
+    "require_teacher_review": true,
+    "aspect": "16:9"
+  },
+  "items": []
+}

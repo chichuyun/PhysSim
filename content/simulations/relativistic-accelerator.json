@@ -1,0 +1,263 @@
+{
+  "schema_version": "0.1",
+  "id": "relativistic-accelerator",
+  "model_id": "relativistic-accelerator",
+  "title": "相对论动力学与质能关系(粒子加速器)",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "相对论动量、能量与质能关系"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "rest_energy_mev",
+      "label": "静能 $mc^2$",
+      "unit": "MeV",
+      "min": 0.01,
+      "max": 2000,
+      "default": 0.511,
+      "step": 0.01
+    },
+    {
+      "key": "potential_kv",
+      "label": "加速电压 $U$",
+      "unit": "kV",
+      "min": 0,
+      "max": 1000000,
+      "default": 200,
+      "step": 50
+    },
+    {
+      "key": "initial_kinetic_mev",
+      "label": "初始动能 $K_0$",
+      "unit": "MeV",
+      "min": 0,
+      "max": 1000000,
+      "default": 0,
+      "step": 1
+    },
+    {
+      "key": "length_m",
+      "label": "加速段长度",
+      "unit": "m",
+      "min": 0.001,
+      "max": 1000,
+      "default": 0.2,
+      "step": 0.05
+    },
+    {
+      "key": "steps",
+      "label": "RK4 步数",
+      "unit": "步",
+      "min": 50,
+      "max": 5000,
+      "default": 600,
+      "step": 50
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "电子静能0.511 MeV，200 kV",
+      "params": {
+        "rest_energy_mev": 0.511,
+        "potential_kv": 200,
+        "initial_kinetic_mev": 0,
+        "length_m": 0.2,
+        "steps": 600
+      }
+    },
+    {
+      "id": "high-voltage",
+      "label": "电子1 MV加速",
+      "params": {
+        "potential_kv": 1000
+      }
+    },
+    {
+      "id": "proton",
+      "label": "质子静能938.27 MeV",
+      "params": {
+        "rest_energy_mev": 938.272,
+        "potential_kv": 200000
+      }
+    },
+    {
+      "id": "with-initial",
+      "label": "带初动能0.5 MeV",
+      "params": {
+        "initial_kinetic_mev": 0.5
+      }
+    },
+    {
+      "id": "longer",
+      "label": "更长加速段1 m",
+      "params": {
+        "length_m": 1
+      }
+    },
+    {
+      "id": "fine",
+      "label": "更细步数2000",
+      "params": {
+        "steps": 2000
+      }
+    }
+  ],
+  "views": [
+    "trajectory",
+    "beta"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "trajectory",
+      "beta"
+    ],
+    "param_formulas": {
+      "rest_energy_mev": [
+        "f_total"
+      ],
+      "potential_kv": [
+        "f_force",
+        "f_energy"
+      ],
+      "initial_kinetic_mev": [
+        "f_force"
+      ],
+      "length_m": [
+        "f_force"
+      ]
+    },
+    "param_readouts": [
+      "final_kinetic_mev",
+      "beta_final",
+      "gamma_final",
+      "final_momentum_mev_c",
+      "energy_balance_rel_error"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "以c=1的自然单位把能量、动量都用MeV表示。总能量E=K+mc²、动量p=sqrt(K(K+2mc²))、速度β=p/E。均匀加速段内场力F=qU/L；用RK4积分 dp/dt=F、dx/dt=β(p)，直到x达到L，记录时间、位置、动能、动量与β轨迹；与解析总能Kf=K0+qU及βf=pf/Ef比较，并扫描加速电压。",
+    "predict": "电子经200 kV升压后动能增加多少MeV？为什么动能可以超过静能，而速度β始终小于1？同一电压下质子与电子谁更快？",
+    "pitfall": "固定靶点、一维匀强有效加速场、忽略辐射反作用、空间电荷、磁聚焦与边缘场；电子始终是非约束经典点粒子，未处理量子隧穿或真空击穿。用c=1单位时时间单位m/c，图中横轴已标为m/c；E=p²/(2m)等牛顿公式不适用于本模型的高能区。",
+    "formulas": [
+      {
+        "id": "f_total",
+        "no": 1,
+        "latex": "E=\\gamma mc^2=K+mc^2,\\qquad \\gamma=1+\\frac{K}{mc^2}",
+        "condition": "相对论总能量、静能与动能关系；c=1时E单位MeV",
+        "symbols": [
+          {
+            "symbol": "mc^2",
+            "meaning": "静能",
+            "unit": "MeV"
+          },
+          {
+            "symbol": "K",
+            "meaning": "动能",
+            "unit": "MeV"
+          }
+        ]
+      },
+      {
+        "id": "f_momentum",
+        "no": 2,
+        "latex": "p=\\sqrt{K(K+2mc^2)},\\qquad \\beta=\\frac{p}{E}=\\frac{pc^2}{E}",
+        "condition": "相对论动量与速度关系；自然单位c=1时β=p/E",
+        "symbols": [
+          {
+            "symbol": "p",
+            "meaning": "动量",
+            "unit": "MeV/c"
+          },
+          {
+            "symbol": "\\beta",
+            "meaning": "速度与c之比",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_force",
+        "no": 3,
+        "latex": "\\frac{dp}{dt}=\\frac{qU}{L},\\qquad \\frac{dx}{dt}=\\beta(p)",
+        "condition": "匀强加速段一维RK4状态方程；qU为总加速能量，L为长度",
+        "symbols": [
+          {
+            "symbol": "U",
+            "meaning": "加速电势差",
+            "unit": "kV"
+          },
+          {
+            "symbol": "L",
+            "meaning": "加速段长度",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 4,
+        "latex": "K_f=K_0+qU,\\qquad K_f=(\\sqrt{p_f^2c^2+m^2c^4}-mc^2)",
+        "condition": "能量守恒和质能关系的 RK4 对照；数值终点截断在x>=L",
+        "symbols": [
+          {
+            "symbol": "q",
+            "meaning": "粒子电荷",
+            "unit": "C"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_trajectory",
+        "caption": "电子被200 kV加速：相对论动能随位置线性增加",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_beta",
+        "caption": "加速电压升高时末速度趋于光速但不超过c",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "relativistic-energy-work",
+    "tolerance": 0.01,
+    "checks": [
+      "energy-gain",
+      "beta-bound",
+      "mass-dependence",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

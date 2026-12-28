@@ -1,0 +1,252 @@
+{
+  "schema_version": "0.1",
+  "id": "multi-slit-interference",
+  "model_id": "multi-slit-interference",
+  "title": "双缝与多缝干涉的复振幅求和",
+  "chapter_id": 6,
+  "chapter": "波动光学",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "杨氏双缝与多缝干涉"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "wavelength_nm",
+      "label": "波长 $\\lambda$",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "default": 532,
+      "step": 10
+    },
+    {
+      "key": "separation_um",
+      "label": "缝间距 $d$",
+      "unit": "μm",
+      "min": 1,
+      "max": 20,
+      "default": 6,
+      "step": 0.5
+    },
+    {
+      "key": "slit_width_um",
+      "label": "单缝宽度 $a$",
+      "unit": "μm",
+      "min": 0.2,
+      "max": 10,
+      "default": 2,
+      "step": 0.2
+    },
+    {
+      "key": "slits",
+      "label": "狭缝数 $N$",
+      "unit": "条",
+      "min": 2,
+      "max": 12,
+      "default": 2,
+      "step": 1
+    },
+    {
+      "key": "angle_span_deg",
+      "label": "观察半角",
+      "unit": "°",
+      "min": 0.1,
+      "max": 5,
+      "default": 2,
+      "step": 0.1
+    },
+    {
+      "key": "samples",
+      "label": "角采样点数",
+      "unit": "点",
+      "min": 200,
+      "max": 3000,
+      "default": 800,
+      "step": 100
+    }
+  ],
+  "presets": [
+    {
+      "id": "double",
+      "label": "双缝 d=6 μm，a=2 μm",
+      "params": {
+        "wavelength_nm": 532,
+        "separation_um": 6,
+        "slit_width_um": 2,
+        "slits": 2,
+        "angle_span_deg": 2,
+        "samples": 800
+      }
+    },
+    {
+      "id": "three",
+      "label": "三缝",
+      "params": {
+        "slits": 3
+      }
+    },
+    {
+      "id": "six",
+      "label": "六缝",
+      "params": {
+        "slits": 6
+      }
+    },
+    {
+      "id": "red",
+      "label": "红光 630 nm",
+      "params": {
+        "wavelength_nm": 630
+      }
+    },
+    {
+      "id": "wide",
+      "label": "更大缝距",
+      "params": {
+        "separation_um": 10
+      }
+    }
+  ],
+  "views": [
+    "pattern",
+    "complex"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "pattern",
+      "complex"
+    ],
+    "param_formulas": {
+      "wavelength_nm": [
+        "f_phase",
+        "f_envelope"
+      ],
+      "separation_um": [
+        "f_phase"
+      ],
+      "slit_width_um": [
+        "f_envelope"
+      ],
+      "slits": [
+        "f_sum"
+      ]
+    },
+    "param_readouts": [
+      "fringe_spacing_rad",
+      "central_intensity",
+      "max_intensity",
+      "min_intensity"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "把每个狭缝当作等振幅同频点源，按远场光程差 δ=d sinθ 得到相位 2πδ/λ；N 个复振幅矢量求和并与单缝宽度 a 的 sinc² 包络相乘。返回归一化强度与复振幅实部/虚部，展示相干矢量叠加如何形成主极大、次极大与缺级。",
+    "predict": "缝间距增大时条纹间距怎样变？把双缝改为六缝，主极大宽度和次极大数量怎样变？缝宽增大到接近缝间距时哪些级次消失？",
+    "pitfall": "强度公式是标量相干叠加，假设单色、远场 Fraunhofer、狭缝等宽且完全相干，不考虑偏振、缝间耦合或有限缝厚。多缝主极大峰值归一后仍为1，但宽度按1/N变窄；单缝包络乘上后会压低或去掉部分级次。采样点数若为偶数中心角可能不正好是0，内核会将角点数取奇数以包含中心。",
+    "formulas": [
+      {
+        "id": "f_phase",
+        "no": 1,
+        "latex": "\\delta=d\\sin\\theta,\\qquad \\phi=2\\pi d\\sin\\theta/\\lambda",
+        "condition": "远场相邻狭缝光程差与相位差；d为缝中心间距",
+        "symbols": [
+          {
+            "symbol": "\\lambda",
+            "meaning": "波长",
+            "unit": "m"
+          },
+          {
+            "symbol": "d",
+            "meaning": "缝间距",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_envelope",
+        "no": 2,
+        "latex": "I_{\\rm env}=\\left(\\frac{\\sin(\\pi a\\sin\\theta/\\lambda)}{\\pi a\\sin\\theta/\\lambda}\\right)^2",
+        "condition": "有限缝宽的单缝衍射因子；a为缝宽",
+        "symbols": [
+          {
+            "symbol": "a",
+            "meaning": "单缝宽度",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_sum",
+        "no": 3,
+        "latex": "A(\\theta)=\\sum_{j=0}^{N-1}e^{i2\\pi jd\\sin\\theta/\\lambda},\\qquad I=|A|^2I_{\\rm env}/N^2",
+        "condition": "N个等幅相干点源复振幅和；返回A的实部、虚部及归一化强度",
+        "symbols": [
+          {
+            "symbol": "N",
+            "meaning": "狭缝数",
+            "unit": "1"
+          },
+          {
+            "symbol": "I",
+            "meaning": "归一化强度",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_pattern",
+        "caption": "双缝干涉强度：中央主极大与等间距条纹",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_complex",
+        "caption": "双缝复振幅在复平面上的轨迹",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "fraunhofer-N-slit",
+    "tolerance": 0.01,
+    "checks": [
+      "fringe-spacing",
+      "central-max",
+      "envelope",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

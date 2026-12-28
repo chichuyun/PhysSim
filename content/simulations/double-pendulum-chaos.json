@@ -1,0 +1,308 @@
+{
+  "schema_version": "0.1",
+  "id": "double-pendulum-chaos",
+  "model_id": "double-pendulum-chaos",
+  "title": "双摆混沌与李雅普诺夫指数",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "flagship",
+  "knowledge_points": [
+    "约束系统混沌与李雅普诺夫指数"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "m1",
+      "label": "上摆质量 $m_1$",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 3,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "m2",
+      "label": "下摆质量 $m_2$",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 3,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "l1",
+      "label": "上摆杆长 $l_1$",
+      "unit": "m",
+      "min": 0.2,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "l2",
+      "label": "下摆杆长 $l_2$",
+      "unit": "m",
+      "min": 0.2,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "theta1_deg",
+      "label": "初始角 $\\theta_1$",
+      "unit": "°",
+      "min": -170,
+      "max": 170,
+      "default": 120,
+      "step": 1
+    },
+    {
+      "key": "theta2_deg",
+      "label": "初始角 $\\theta_2$",
+      "unit": "°",
+      "min": -170,
+      "max": 170,
+      "default": -10.0,
+      "step": 1
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 3,
+      "max": 20,
+      "default": 12,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "chaotic",
+      "label": "混沌初值$(120^\\circ,-10^\\circ)$",
+      "params": {
+        "theta1_deg": 120,
+        "theta2_deg": -10
+      }
+    },
+    {
+      "id": "regular",
+      "label": "小振幅规则",
+      "params": {
+        "theta1_deg": 4,
+        "theta2_deg": 4
+      },
+      "description": "$\\lambda<0.35$,规则运动"
+    },
+    {
+      "id": "swing-150",
+      "label": "大摆角$(150^\\circ,-30^\\circ)$",
+      "params": {
+        "theta1_deg": 150,
+        "theta2_deg": -30
+      }
+    },
+    {
+      "id": "long-run",
+      "label": "长时演化 20 s",
+      "params": {
+        "t_end": 20.0
+      }
+    },
+    {
+      "id": "equal-120",
+      "label": "两摆同高 $120^\\circ,120^\\circ$",
+      "params": {
+        "theta1_deg": 120,
+        "theta2_deg": 120
+      },
+      "description": "对称起摆,感受对称破缺"
+    }
+  ],
+  "views": [
+    "pendulum",
+    "angles_time",
+    "lyapunov_time",
+    "phase_portrait",
+    "energy_time"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "pendulum",
+      "angles_time"
+    ],
+    "param_formulas": {
+      "theta1_deg": [
+        "f_lagrange",
+        "f_energy"
+      ],
+      "theta2_deg": [
+        "f_lagrange"
+      ],
+      "m1": [
+        "f_lagrange",
+        "f_energy"
+      ],
+      "m2": [
+        "f_lagrange",
+        "f_energy"
+      ],
+      "l1": [
+        "f_lagrange"
+      ],
+      "l2": [
+        "f_lagrange"
+      ],
+      "t_end": [
+        "f_lyap"
+      ]
+    },
+    "param_readouts": [
+      "lambda",
+      "theta1",
+      "omega1",
+      "energy"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "等长等质量平面双摆自 $120^\\circ$、$-10^\\circ$ 静止释放:系统无耗散,机械能精确守恒,但轨道对初值极端敏感。内核同时积分两条相差 $10^{-8}\\ \\mathrm{rad}$ 的轨道并周期重正化,给出 $\\lambda\\approx 1.06\\ \\mathrm{s^{-1}}$ 的混沌判据;切换到“相图/守恒”模式可查看相平面轨迹与能量漂移。",
+    "predict": "把初始角差从 $10^{-8}\\ \\mathrm{rad}$ 改成 $10^{-3}\\ \\mathrm{rad}$,两条轨道在第几秒变得完全不同?小振幅 $4^\\circ$ 时 $\\lambda$ 是多少?混沌轨道的机械能是否仍守恒?",
+    "pitfall": "双摆是不可积系统,长期轨道不能逐点复现;混沌不是随机;$\\lambda$ 是统计量,短时间估计依赖时长与重正化间隔,小振幅为规则运动($\\lambda$ 显著更小);混沌轨道在相空间不闭合但能量仍守恒。",
+    "formulas": [
+      {
+        "id": "f_lagrange",
+        "no": 1,
+        "latex": "\\frac{d}{dt}\\frac{\\partial L}{\\partial\\dot\\theta_i}-\\frac{\\partial L}{\\partial\\theta_i}=0,\\quad L=T-V",
+        "condition": "理想平面双摆:无摩擦、无阻尼、刚性杆、固定支点",
+        "symbols": [
+          {
+            "symbol": "L",
+            "meaning": "拉格朗日量",
+            "unit": "J"
+          },
+          {
+            "symbol": "theta_i",
+            "meaning": "两摆角坐标",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 2,
+        "latex": "E=T+V,\\quad V=-(m_1+m_2)gl_1\\cos\\theta_1-m_2gl_2\\cos\\theta_2",
+        "condition": "无耗散;T 见正文模型卡",
+        "symbols": [
+          {
+            "symbol": "E",
+            "meaning": "机械能",
+            "unit": "J"
+          },
+          {
+            "symbol": "T",
+            "meaning": "动能",
+            "unit": "J"
+          },
+          {
+            "symbol": "V",
+            "meaning": "势能",
+            "unit": "J"
+          }
+        ]
+      },
+      {
+        "id": "f_lyap",
+        "no": 3,
+        "latex": "\\lambda=\\lim_{T\\to\\infty}\\frac1T\\sum_k\\ln\\frac{\\|\\delta\\mathbf z_k\\|}{\\|\\delta\\mathbf z_{k-1}\\|}",
+        "condition": "按固定时间间隔重正化扰动,$\\delta z_0=10^{-8}$;短时间估计依赖 $t_{\\mathrm{end}}$",
+        "symbols": [
+          {
+            "symbol": "lambda",
+            "meaning": "最大李雅普诺夫指数",
+            "unit": "1/s"
+          },
+          {
+            "symbol": "delta z",
+            "meaning": "相空间偏差",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_sensitivity",
+        "caption": "两条初值相差 $0.001^\\circ$ 的 $\\theta_1(t)$ 演化:约 6 s 后完全分离",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s"
+      },
+      {
+        "id": "rf_lambda",
+        "caption": "运行李雅普诺夫指数 $\\lambda(t)$ 的收敛(重正化间隔 0.25 s)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,默认参数 lambda=1.055 s^-1"
+      },
+      {
+        "id": "rf_phase_portrait",
+        "caption": "相平面 $(\\theta_1,\\omega_1)$ 轨迹($\\theta_1=120^\\circ,\\ \\theta_2=-10^\\circ$, 30 s, 颜色为时间)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s;能量相对漂移 $< 1\\times 10^{-8}$"
+      },
+      {
+        "id": "rf_paper_overlay",
+        "caption": "论文 $\\theta_1(t)$ 重绘与软件复算叠图及偏差增长(对数坐标, $\\theta_1=2.0\\ \\mathrm{rad},\\ \\theta_2=2.5\\ \\mathrm{rad}$)",
+        "kind": "overlay_residual",
+        "source": "论文结果数据:trajectory.csv(西安航空学院学生);软件复算:phys-core 0.1.0;0-8 s RMS=0.0029 rad, t(|Δθ1|>0.1 rad)=12.26 s"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      },
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "结果图与守恒验证"
+      },
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "参数与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "small-angle-normal-modes",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "energy-conservation",
+      "lyapunov"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

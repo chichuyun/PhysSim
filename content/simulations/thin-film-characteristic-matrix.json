@@ -1,0 +1,295 @@
+{
+  "schema_version": "0.1",
+  "id": "thin-film-characteristic-matrix",
+  "model_id": "thin-film-characteristic-matrix",
+  "title": "薄膜等倾干涉与增透/增反膜",
+  "chapter_id": 6,
+  "chapter": "波动光学",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "等倾干涉与增透、增反膜"
+  ],
+  "engine": "matrix-linear",
+  "params": [
+    {
+      "key": "wavelength_nm",
+      "label": "工作波长 $\\lambda$",
+      "unit": "nm",
+      "min": 400,
+      "max": 800,
+      "default": 550,
+      "step": 5
+    },
+    {
+      "key": "n_substrate",
+      "label": "基底折射率 $n_s$",
+      "unit": "1",
+      "min": 1.01,
+      "max": 2.5,
+      "default": 1.52,
+      "step": 0.01
+    },
+    {
+      "key": "n_high",
+      "label": "高折射率 $n_H$",
+      "unit": "1",
+      "min": 1.2,
+      "max": 4,
+      "default": 2.3,
+      "step": 0.05
+    },
+    {
+      "key": "n_low",
+      "label": "低折射率 $n_L$",
+      "unit": "1",
+      "min": 1.05,
+      "max": 2.2,
+      "default": 1.38,
+      "step": 0.02
+    },
+    {
+      "key": "high_thickness_nm",
+      "label": "高折射率层厚度 $d_H$",
+      "unit": "nm",
+      "min": 0,
+      "max": 500,
+      "default": 59.78,
+      "step": 1
+    },
+    {
+      "key": "low_thickness_nm",
+      "label": "低折射率层厚度 $d_L$",
+      "unit": "nm",
+      "min": 0,
+      "max": 500,
+      "default": 99.64,
+      "step": 1
+    },
+    {
+      "key": "pairs",
+      "label": "(HL)周期数",
+      "unit": "对",
+      "min": 1,
+      "max": 6,
+      "default": 1,
+      "step": 1
+    },
+    {
+      "key": "incidence_deg",
+      "label": "入射角 $\\theta_0$",
+      "unit": "°",
+      "min": 0,
+      "max": 60,
+      "default": 0,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认单对高低膜堆",
+      "params": {
+        "wavelength_nm": 550,
+        "n_substrate": 1.52,
+        "n_high": 2.3,
+        "n_low": 1.38,
+        "high_thickness_nm": 59.78,
+        "low_thickness_nm": 99.64,
+        "pairs": 1,
+        "incidence_deg": 0
+      }
+    },
+    {
+      "id": "ar",
+      "label": "增透膜：高折射率层厚度0",
+      "params": {
+        "high_thickness_nm": 0,
+        "low_thickness_nm": 99.64
+      }
+    },
+    {
+      "id": "two-pairs",
+      "label": "两对HL",
+      "params": {
+        "pairs": 2
+      }
+    },
+    {
+      "id": "three-pairs",
+      "label": "三对HL",
+      "params": {
+        "pairs": 3
+      }
+    },
+    {
+      "id": "angle",
+      "label": "45°斜入射",
+      "params": {
+        "incidence_deg": 45
+      }
+    },
+    {
+      "id": "blue",
+      "label": "缩短工作波长450 nm",
+      "params": {
+        "wavelength_nm": 450
+      }
+    }
+  ],
+  "views": [
+    "spectrum",
+    "ar"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "spectrum",
+      "ar"
+    ],
+    "param_formulas": {
+      "wavelength_nm": [
+        "f_matrix"
+      ],
+      "n_substrate": [
+        "f_matrix"
+      ],
+      "n_high": [
+        "f_matrix"
+      ],
+      "n_low": [
+        "f_matrix"
+      ],
+      "high_thickness_nm": [
+        "f_matrix"
+      ],
+      "low_thickness_nm": [
+        "f_matrix"
+      ],
+      "pairs": [
+        "f_matrix"
+      ],
+      "incidence_deg": [
+        "f_matrix"
+      ]
+    },
+    "param_readouts": [
+      "reflectance",
+      "transmittance",
+      "absorptance",
+      "pairs"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "用多层膜特征矩阵 M=∏ cosδ_j, (i sinδ_j)/η_j; iη_j sinδ_j, cosδ_j 处理交替低/高折射率quarter-wave层(可设单层厚度0)，η=n cosθ(TE)，δ=2πn d cosθ/λ。由输入导纳求反射率R、透射率T及R+T能量闭合，扫描400–800 nm光谱，比较增透膜与高反膜。",
+    "predict": "单层低折射率quarter-wave膜为何能降低反射？增加高低折射率交替周期数时反射率如何变？入射角从0°增到45°时反射谱峰谷怎样移动？",
+    "pitfall": "特征矩阵只处理无吸收、无磁、各向同性、平行平面膜层和相干单色光；实际增透/高反膜有色散、散射、吸收、厚度误差和界面粗糙。这里默认低折射率层先接空气，高折射率层靠近基底，相当于(低/高)周期；设置高折射率层厚度为0即为单层低折射率增透膜。理想无吸收下只要求R+T≈1，损耗吸收不由本模型预测。",
+    "formulas": [
+      {
+        "id": "f_layer",
+        "no": 1,
+        "latex": "M_j=\\begin{pmatrix}\\cos\\delta_j&i\\sin\\delta_j/\\eta_j\\\\ i\\eta_j\\sin\\delta_j&\\cos\\delta_j\\end{pmatrix},\\quad \\delta_j=\\frac{2\\pi n_jd_j\\cos\\theta_j}{\\lambda}",
+        "condition": "单层特征矩阵；TE与TM使用不同导纳η，本实现为TE η=n cosθ",
+        "symbols": [
+          {
+            "symbol": "n_j",
+            "meaning": "第j层折射率",
+            "unit": "1"
+          },
+          {
+            "symbol": "d_j",
+            "meaning": "第j层厚度",
+            "unit": "m"
+          },
+          {
+            "symbol": "\\eta_j",
+            "meaning": "光学导纳",
+            "unit": "S"
+          }
+        ]
+      },
+      {
+        "id": "f_matrix",
+        "no": 2,
+        "latex": "\\begin{pmatrix}B\\\\ C\\end{pmatrix}=M_1M_2\\cdots M_N\\begin{pmatrix}1\\\\\\eta_s\\end{pmatrix},\\qquad Y=\\frac{C}{B}",
+        "condition": "膜堆与基底的特征矩阵合成；ηs为基底导纳",
+        "symbols": [
+          {
+            "symbol": "B,C",
+            "meaning": "特征矩阵分量",
+            "unit": "1"
+          },
+          {
+            "symbol": "Y",
+            "meaning": "输入光学导纳",
+            "unit": "S"
+          }
+        ]
+      },
+      {
+        "id": "f_rt",
+        "no": 3,
+        "latex": "R=\\left|\\frac{\\eta_0-Y}{\\eta_0+Y}\\right|^2,\\qquad T=\\frac{4\\eta_0\\eta_s}{|\\eta_0B+C|^2}",
+        "condition": "无吸收层的反射率和透射率；η0=cosθ0",
+        "symbols": [
+          {
+            "symbol": "R",
+            "meaning": "反射率",
+            "unit": "1"
+          },
+          {
+            "symbol": "T",
+            "meaning": "透射率",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_spectrum",
+        "caption": "高低折射率交替膜堆的反射/透射光谱",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_ar",
+        "caption": "单层低折射率增透膜与高反膜堆的反射谱对照",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "characteristic-matrix-thin-film",
+    "tolerance": 0.01,
+    "checks": [
+      "energy-conservation",
+      "ar-design",
+      "more-pairs",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

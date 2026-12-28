@@ -1,0 +1,298 @@
+{
+  "schema_version": "0.1",
+  "id": "carnot-refrigerator",
+  "model_id": "carnot-refrigerator",
+  "title": "卡诺循环、制冷机与热力学第二定律",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "卡诺循环与热力学第二定律"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "t_hot_k",
+      "label": "高温热源 $T_h$",
+      "unit": "K",
+      "min": 400,
+      "max": 1200,
+      "default": 600,
+      "step": 50
+    },
+    {
+      "key": "t_cold_k",
+      "label": "低温热源 $T_c$",
+      "unit": "K",
+      "min": 180,
+      "max": 1000,
+      "default": 300,
+      "step": 10
+    },
+    {
+      "key": "volume_ratio",
+      "label": "等温膨胀比 $r=V_2/V_1$",
+      "unit": "1",
+      "min": 1.2,
+      "max": 8,
+      "default": 2.0,
+      "step": 0.2
+    },
+    {
+      "key": "gamma",
+      "label": "比热比 $\\gamma$",
+      "unit": "1",
+      "min": 1.2,
+      "max": 1.6,
+      "default": 1.4,
+      "step": 0.02
+    },
+    {
+      "key": "loss_fraction",
+      "label": "不可逆损失比例 $\\lambda_s$",
+      "unit": "1",
+      "min": 0,
+      "max": 0.8,
+      "default": 0.0,
+      "step": 0.05
+    },
+    {
+      "key": "samples",
+      "label": "每过程积分节点数",
+      "unit": "个",
+      "min": 100,
+      "max": 2000,
+      "default": 600,
+      "step": 100
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "600 K / 300 K 可逆卡诺",
+      "params": {
+        "t_hot_k": 600,
+        "t_cold_k": 300,
+        "volume_ratio": 2,
+        "gamma": 1.4,
+        "loss_fraction": 0,
+        "samples": 600
+      },
+      "description": "η=50%，COP_c=1，COP_h=2"
+    },
+    {
+      "id": "hot",
+      "label": "高温热源 900 K",
+      "params": {
+        "t_hot_k": 900,
+        "t_cold_k": 300
+      },
+      "description": "效率提高到 66.7%"
+    },
+    {
+      "id": "deep",
+      "label": "深冷热汇 $T_c=250$ K",
+      "params": {
+        "t_hot_k": 600,
+        "t_cold_k": 250
+      },
+      "description": "制冷系数与热泵收益提高"
+    },
+    {
+      "id": "irrev",
+      "label": "30% 不可逆损失",
+      "params": {
+        "loss_fraction": 0.3
+      },
+      "description": "效率降为 35%，熵产生大于零"
+    },
+    {
+      "id": "fridge",
+      "label": "制冷工况观察",
+      "params": {
+        "t_hot_k": 500,
+        "t_cold_k": 300,
+        "loss_fraction": 0.1
+      },
+      "description": "COP_c≈1.35，注意泵功方向"
+    }
+  ],
+  "views": [
+    "pv",
+    "ts"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "pv",
+      "ts"
+    ],
+    "param_formulas": {
+      "t_hot_k": [
+        "f_eff",
+        "f_cop",
+        "f_q"
+      ],
+      "t_cold_k": [
+        "f_eff",
+        "f_cop",
+        "f_q"
+      ],
+      "volume_ratio": [
+        "f_q"
+      ],
+      "loss_fraction": [
+        "f_loss"
+      ]
+    },
+    "param_readouts": [
+      "efficiency",
+      "efficiency_carnot",
+      "cop_cooling",
+      "cop_heating",
+      "entropy_generation_j_k"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "一摩尔理想气体在高温 $T_h$ 与低温 $T_c$ 之间经历两条等温线与两条绝热线组成的卡诺循环。计算等温膨胀比 $r$ 对应的吸热、放热、净功、卡诺效率与可逆/实际制冷系数；引入不可逆损失比例后，热机少做功并向冷源多放热，而制冷机移走同样 $Q_c$ 需多输入功，两条支路分别满足 $S_{\\mathrm{gen}}>0$，检验第二定律。",
+    "predict": "保持 $T_h=600$ K，把 $T_c$ 从 300 K 降到 250 K，卡诺效率与制冷系数各怎样变？损失比例为 0.3 时，制冷系数与热泵系数为何同时下降、熵产生在哪里？",
+    "pitfall": "卡诺效率 $1-T_c/T_h$ 只依赖两热源温度，与工质和 $r$ 无关；$r$ 改变一次循环的吸、放热量和净功大小。制冷系数和热泵系数不是效率，不能大于 1 就判断违反能量守恒。不可逆损失要分支处理：热机 $W_{\\mathrm{out}}<W_{\\mathrm{rev}}$ 并向冷源多放热；制冷机移走同样 $Q_c$ 需 $W_{\\mathrm{in}}>W_{\\mathrm{rev}}$，此时 $\\mathrm{COP}_h=1+\\mathrm{COP}_c$ 而不是把可逆热泵系数简单乘 $1-\\lambda_s$。两支路均有 $S_{\\mathrm{gen}}>0$；可逆时工质和宇宙总熵变均为 0。",
+    "formulas": [
+      {
+        "id": "f_eff",
+        "no": 1,
+        "latex": "\\eta_{\\mathrm{C}}=1-\\frac{T_c}{T_h},\\qquad \\eta=\\frac{W}{Q_h}=(1-\\lambda_s)\\eta_{\\mathrm{C}}",
+        "condition": "可逆卡诺热机；λ_s 为相对可逆功的不可逆损失比例",
+        "symbols": [
+          {
+            "symbol": "T_h",
+            "meaning": "高温热源温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "T_c",
+            "meaning": "低温热源温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "\\eta",
+            "meaning": "实际热效率",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_cop",
+        "no": 2,
+        "latex": "\\mathrm{COP}_{c,\\mathrm{rev}}=\\frac{T_c}{T_h-T_c},\\qquad \\mathrm{COP}_{h,\\mathrm{rev}}=\\frac{T_h}{T_h-T_c}",
+        "condition": "可逆卡诺制冷机与热泵；制冷支路 $\\mathrm{COP}_c=\\mathrm{COP}_{c,\\mathrm{rev}}(1-\\lambda_s)$，$\\mathrm{COP}_h=1+\\mathrm{COP}_c$",
+        "symbols": [
+          {
+            "symbol": "\\mathrm{COP}_c",
+            "meaning": "制冷系数",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\mathrm{COP}_h",
+            "meaning": "热泵系数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_q",
+        "no": 3,
+        "latex": "Q_h=RT_h\\ln r,\\qquad Q_c=RT_c\\ln r,\\qquad W_{\\mathrm{rev}}=R(T_h-T_c)\\ln r",
+        "condition": "1 mol 理想气体，等温膨胀比 $r=V_2/V_1=V_3/V_4$；两条绝热线可逆",
+        "symbols": [
+          {
+            "symbol": "r",
+            "meaning": "等温膨胀比",
+            "unit": "1"
+          },
+          {
+            "symbol": "Q_h",
+            "meaning": "每循环吸热",
+            "unit": "J"
+          },
+          {
+            "symbol": "Q_c",
+            "meaning": "每循环放热",
+            "unit": "J"
+          }
+        ]
+      },
+      {
+        "id": "f_loss",
+        "no": 4,
+        "latex": "W_{\\mathrm{out}}=W_{\\mathrm{rev}}(1-\\lambda_s),\\qquad W_{\\mathrm{in}}=\\frac{W_{\\mathrm{rev}}}{1-\\lambda_s},\\qquad \\mathrm{COP}_c=\\frac{Q_c}{W_{\\mathrm{in}}},\\qquad \\mathrm{COP}_h=1+\\mathrm{COP}_c",
+        "condition": "热机支路向冷源多放热；制冷支路移走同样 $Q_c$ 而多输入功。两支路分别检查 $S_{\\mathrm{gen}}\\ge0$，可逆时取等号",
+        "symbols": [
+          {
+            "symbol": "\\lambda_s",
+            "meaning": "不可逆损失比例",
+            "unit": "1"
+          },
+          {
+            "symbol": "S_{\\mathrm{gen}}",
+            "meaning": "每循环熵产生",
+            "unit": "J/K"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_pv",
+        "caption": "卡诺循环 p–V 图：两条等温线、两条绝热线与四个状态点",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，1 mol，600/300 K，r=2，γ=1.4"
+      },
+      {
+        "id": "rf_ts",
+        "caption": "卡诺循环 T–S 图：两条水平等温线与两条竖直径熵线",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，熵轴 0 到 R ln r，循环闭合"
+      },
+      {
+        "id": "rf_scan",
+        "caption": "卡诺效率与制冷系数随低温热源温度 $T_c$ 的变化(可逆与 30% 损失)",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，$T_h=600$ K"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "carnot-efficiency-cop-and-entropy",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "second-law",
+      "quadrature"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

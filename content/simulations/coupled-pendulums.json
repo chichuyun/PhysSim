@@ -1,0 +1,343 @@
+{
+  "schema_version": "0.1",
+  "id": "coupled-pendulums",
+  "model_id": "coupled-pendulums",
+  "title": "双自由度耦合摆的拍振与能量交换",
+  "chapter_id": 2,
+  "chapter": "简谐振动与机械波",
+  "track": "main",
+  "level": "flagship",
+  "knowledge_points": [
+    "耦合振子的简正模与能量交换"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "m",
+      "label": "单摆质量 $m$",
+      "unit": "kg",
+      "min": 0.3,
+      "max": 3.0,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "l",
+      "label": "摆长 $l$",
+      "unit": "m",
+      "min": 0.3,
+      "max": 1.5,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "k",
+      "label": "弹簧刚度 $k$",
+      "unit": "N/m",
+      "min": 0.5,
+      "max": 8.0,
+      "default": 2.0,
+      "step": 0.1
+    },
+    {
+      "key": "theta1_deg",
+      "label": "摆 1 初角 $\\theta_{10}$",
+      "unit": "°",
+      "min": 0,
+      "max": 30,
+      "default": 20.0,
+      "step": 1
+    },
+    {
+      "key": "theta2_deg",
+      "label": "摆 2 初角 $\\theta_{20}$",
+      "unit": "°",
+      "min": -30,
+      "max": 30,
+      "default": 0.0,
+      "step": 1
+    },
+    {
+      "key": "damping",
+      "label": "阻尼系数 $\\gamma$",
+      "unit": "1/s",
+      "min": 0,
+      "max": 0.2,
+      "default": 0.0,
+      "step": 0.005
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 4,
+      "max": 30,
+      "default": 12.0,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "exchange",
+      "label": "默认拍振交换",
+      "params": {
+        "k": 2.0,
+        "theta1_deg": 20,
+        "theta2_deg": 0
+      }
+    },
+    {
+      "id": "in-phase",
+      "label": "同相简正模",
+      "params": {
+        "theta1_deg": 15,
+        "theta2_deg": 15
+      },
+      "description": "两摆始终同相，频率为 $\\omega_s$"
+    },
+    {
+      "id": "anti-phase",
+      "label": "反相简正模",
+      "params": {
+        "theta1_deg": 15,
+        "theta2_deg": -15
+      },
+      "description": "两摆始终反相，频率为 $\\omega_a$"
+    },
+    {
+      "id": "strong",
+      "label": "强耦合快速交换",
+      "params": {
+        "k": 6.0,
+        "t_end": 10.0
+      },
+      "description": "拍周期显著缩短"
+    },
+    {
+      "id": "damped",
+      "label": "阻尼衰减",
+      "params": {
+        "damping": 0.05,
+        "t_end": 16.0
+      },
+      "description": "总能量与耗散能之和守恒"
+    },
+    {
+      "id": "moderate",
+      "label": "中等角度 28°",
+      "params": {
+        "k": 3.0,
+        "theta1_deg": 28,
+        "theta2_deg": 0,
+        "t_end": 20.0
+      },
+      "description": "在水平投影近似的有效范围内观察非线性失谐"
+    }
+  ],
+  "views": [
+    "motion",
+    "exchange",
+    "scan"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "motion",
+      "exchange",
+      "scan"
+    ],
+    "param_formulas": {
+      "m": [
+        "f_equation",
+        "f_energy",
+        "f_modes"
+      ],
+      "l": [
+        "f_equation",
+        "f_energy",
+        "f_modes"
+      ],
+      "k": [
+        "f_equation",
+        "f_energy",
+        "f_modes"
+      ],
+      "theta1_deg": [
+        "f_initial"
+      ],
+      "theta2_deg": [
+        "f_initial"
+      ],
+      "damping": [
+        "f_equation"
+      ],
+      "t_end": [
+        "f_equation"
+      ]
+    },
+    "param_readouts": [
+      "theta1_deg",
+      "theta2_deg",
+      "e1",
+      "e2",
+      "e_spring"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "两个相同摆通过水平投影近似的轻弹簧耦合，构成双自由度系统，参数限制在正负 30 度内以控制与真实斜弹簧的偏差。非线性方程同时包含重力、水平投影弹簧恢复力与可调粘滞阻尼；右侧对比两摆局部能量与弹簧势能，调节刚度 $k$ 可看到拍频与交换周期随耦合增强而缩短。",
+    "predict": "仅释放摆 1，经过多长时间摆 2 的振幅首次达到最大？$k$ 从 1 N/m 增到 4 N/m，拍周期大约缩短几倍？同相或反相释放时还会发生能量交换吗？",
+    "pitfall": "两个摆的局部机械能之和不是常量，还要加上弹簧势能；实际能量在两个摆之间往返，阻尼时总和单调减少。简正模 $\\omega_s$、$\\omega_a$ 只在微振动线性极限下成立，大角度时频率随振幅漂移，能量交换不完全。",
+    "formulas": [
+      {
+        "id": "f_equation",
+        "no": 1,
+        "latex": "\\ddot\\theta_1+\\frac{g}{l}\\sin\\theta_1+\\frac{k}{m}(\\sin\\theta_1-\\sin\\theta_2)\\cos\\theta_1+2\\gamma\\dot\\theta_1=0",
+        "condition": "两个相同摆，弹簧在竖直平衡时无形变，耦合项按两摆球的水平投影长度近似；$\\theta_2$ 方程把耦合项反号",
+        "symbols": [
+          {
+            "symbol": "\\theta_1",
+            "meaning": "摆 1 偏角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "m",
+            "meaning": "单摆质量",
+            "unit": "kg"
+          },
+          {
+            "symbol": "l",
+            "meaning": "摆长",
+            "unit": "m"
+          },
+          {
+            "symbol": "k",
+            "meaning": "弹簧刚度",
+            "unit": "N/m"
+          },
+          {
+            "symbol": "\\gamma",
+            "meaning": "阻尼系数",
+            "unit": "1/s"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 2,
+        "latex": "E=\\frac12ml^2(\\dot\\theta_1^2+\\dot\\theta_2^2)+mgl(2-\\cos\\theta_1-\\cos\\theta_2)+\\frac12kl^2(\\sin\\theta_1-\\sin\\theta_2)^2",
+        "condition": "无阻尼时严格守恒；有阻尼时机械能加累计耗散能守恒",
+        "symbols": [
+          {
+            "symbol": "E",
+            "meaning": "总机械能",
+            "unit": "J"
+          },
+          {
+            "symbol": "\\theta_2",
+            "meaning": "摆 2 偏角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_modes",
+        "no": 3,
+        "latex": "\\omega_s=\\sqrt{\\frac{g}{l}},\\qquad \\omega_a=\\sqrt{\\frac{g}{l}+\\frac{2k}{m}},\\qquad T_{\\mathrm{beat}}=\\frac{2\\pi}{\\omega_a-\\omega_s}",
+        "condition": "仅小角度线性化；$T_{\\mathrm{beat}}$ 是振幅包络完成一次完全交换的时间量级",
+        "symbols": [
+          {
+            "symbol": "\\omega_s",
+            "meaning": "同相简正频率",
+            "unit": "rad/s"
+          },
+          {
+            "symbol": "\\omega_a",
+            "meaning": "反相简正频率",
+            "unit": "rad/s"
+          },
+          {
+            "symbol": "T_{\\mathrm{beat}}",
+            "meaning": "线性拍周期",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_initial",
+        "no": 4,
+        "latex": "\\theta_1(0)=\\theta_{10},\\quad\\theta_2(0)=\\theta_{20},\\quad\\dot\\theta_1(0)=\\dot\\theta_2(0)=0",
+        "condition": "从静止释放的四种初始条件组合",
+        "symbols": [
+          {
+            "symbol": "\\theta_{10}",
+            "meaning": "摆 1 初角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "\\theta_{20}",
+            "meaning": "摆 2 初角",
+            "unit": "rad"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_beats",
+        "caption": "默认参数下两摆偏角的时间演化：摆 2 从静止达到最大继而回流",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4，$t_{\\mathrm{end}}=12\\ \\mathrm{s}$，最大摆 2 能量比 0.991"
+      },
+      {
+        "id": "rf_energy",
+        "caption": "摆 1、摆 2 的局部机械能与弹簧势能占比：总机械能保持水平",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4，$m=l=1$，$k=2\\ \\mathrm{N/m}$，$\\gamma=0$"
+      },
+      {
+        "id": "rf_scan",
+        "caption": "弹簧刚度 $k$ 扫描：拍周期与最大能量交换比",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，$k\\in[0.5,8]\\ \\mathrm{N/m}$，$t_{\\mathrm{end}}=40\\ \\mathrm{s}$"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "linear-normal-mode-frequencies",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "energy-balance",
+      "mode-symmetry"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

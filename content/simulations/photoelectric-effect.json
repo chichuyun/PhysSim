@@ -1,0 +1,265 @@
+{
+  "schema_version": "0.1",
+  "id": "photoelectric-effect",
+  "model_id": "photoelectric-effect",
+  "title": "光电效应与光子(遏止电压、红限与光强)",
+  "chapter_id": 0,
+  "chapter": "绪论",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "光电效应与光子"
+  ],
+  "engine": "matrix-linear",
+  "params": [
+    {
+      "key": "wavelength_nm",
+      "label": "入射光波长 $\\lambda$",
+      "unit": "nm",
+      "min": 100,
+      "max": 2000,
+      "default": 400,
+      "step": 5
+    },
+    {
+      "key": "work_function_ev",
+      "label": "逸出功 $W$",
+      "unit": "eV",
+      "min": 0.5,
+      "max": 8,
+      "default": 2.3,
+      "step": 0.1
+    },
+    {
+      "key": "voltage_v",
+      "label": "阳极电压 $U$",
+      "unit": "V",
+      "min": -50,
+      "max": 100,
+      "default": 0,
+      "step": 1
+    },
+    {
+      "key": "intensity",
+      "label": "相对光强",
+      "unit": "倍",
+      "min": 0.05,
+      "max": 10,
+      "default": 1,
+      "step": 0.1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "λ=400 nm，W=2.3 eV",
+      "params": {
+        "wavelength_nm": 400,
+        "work_function_ev": 2.3,
+        "voltage_v": 0,
+        "intensity": 1
+      }
+    },
+    {
+      "id": "reverse",
+      "label": "反向遏止电压-0.8 V",
+      "params": {
+        "voltage_v": -0.8
+      }
+    },
+    {
+      "id": "red",
+      "label": "红光700 nm低于红限",
+      "params": {
+        "wavelength_nm": 700
+      }
+    },
+    {
+      "id": "lower-work",
+      "label": "逸出功1.5 eV",
+      "params": {
+        "work_function_ev": 1.5
+      }
+    },
+    {
+      "id": "uv",
+      "label": "紫外250 nm",
+      "params": {
+        "wavelength_nm": 250
+      }
+    },
+    {
+      "id": "bright",
+      "label": "光强加倍",
+      "params": {
+        "intensity": 2
+      }
+    }
+  ],
+  "views": [
+    "iv",
+    "cutoff"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "iv",
+      "cutoff"
+    ],
+    "param_formulas": {
+      "wavelength_nm": [
+        "f_photon",
+        "f_stop",
+        "f_cutoff"
+      ],
+      "work_function_ev": [
+        "f_stop",
+        "f_cutoff"
+      ],
+      "voltage_v": [
+        "f_current"
+      ],
+      "intensity": [
+        "f_current"
+      ]
+    },
+    "param_readouts": [
+      "photon_energy_ev",
+      "max_kinetic_ev",
+      "stopping_potential_v",
+      "cutoff_wavelength_nm",
+      "current_na",
+      "saturation_current_na"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "由光子能量Eγ=hc/λ和爱因斯坦方程 Kmax=Eγ-W 判定是否发射光电子，计算最大初动能与遏止电压Uc=Kmax/e、红限截止波长λc=hc/W。I–V特性采用教学理想化饱和模型：U≤-Uc时电流0，U>-Uc时饱和电流按光强线性增大并以小尺度平滑上升；输出I–V扫描和不同波长下的Kmax与饱和电流。",
+    "predict": "增大光强为什么只提高饱和光电流而不改变遏止电压？波长从400 nm增至700 nm时Kmax和电流怎样变？若更换逸出功更小的材料红限向哪边移动？",
+    "pitfall": "本模块为光电效应唯象教学模型，I–V曲线不是从第一性原理或实测数据拟合；饱和电流设定为5*光强 nA，上升宽度0.15 V只是示意。忽略暗电流、漏电、空间电荷、表面势垒、材料能带结构、光强对多光子发射和电子收集效率的影响；爱因斯坦方程、红限与遏止电压是解析关系严格，I–V形状为建模近似。",
+    "formulas": [
+      {
+        "id": "f_photon",
+        "no": 1,
+        "latex": "E_\\gamma=h\\nu=\\frac{hc}{\\lambda},\\qquad hc=1239.841984\\,\\mathrm{eV\\,nm}",
+        "condition": "光子能量；波长单位nm时hc取eV nm",
+        "symbols": [
+          {
+            "symbol": "h",
+            "meaning": "普朗克常数",
+            "unit": "J s"
+          },
+          {
+            "symbol": "\\lambda",
+            "meaning": "入射波长",
+            "unit": "nm"
+          },
+          {
+            "symbol": "c",
+            "meaning": "光速",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_stop",
+        "no": 2,
+        "latex": "K_{\\max}=\\frac{hc}{\\lambda}-W=eU_c",
+        "condition": "爱因斯坦光电方程；W为逸出功，Uc为遏止电压(大小)",
+        "symbols": [
+          {
+            "symbol": "W",
+            "meaning": "逸出功",
+            "unit": "eV"
+          },
+          {
+            "symbol": "U_c",
+            "meaning": "遏止电压",
+            "unit": "V"
+          }
+        ]
+      },
+      {
+        "id": "f_cutoff",
+        "no": 3,
+        "latex": "\\lambda_c=\\frac{hc}{W},\\qquad \\nu_c=\\frac{W}{h}",
+        "condition": "红限截止波长与截止频率；Eγ<W时不发射光电子",
+        "symbols": [
+          {
+            "symbol": "\\lambda_c",
+            "meaning": "红限波长",
+            "unit": "nm"
+          },
+          {
+            "symbol": "\\nu_c",
+            "meaning": "红限频率",
+            "unit": "Hz"
+          }
+        ]
+      },
+      {
+        "id": "f_current",
+        "no": 4,
+        "latex": "I_s\\propto I_{\\rm light},\\quad I(U)=I_s\\left[1-e^{-(U+U_c)/0.15\\,\\mathrm{V}}\\right]\\ (U>-U_c),\\quad I=0\\ (U\\le-U_c)",
+        "condition": "理想化I–V模型；饱和电流按光强线性标度，0.15V为教学平滑尺度",
+        "symbols": [
+          {
+            "symbol": "I_s",
+            "meaning": "饱和光电流",
+            "unit": "nA"
+          },
+          {
+            "symbol": "U",
+            "meaning": "阳极电压",
+            "unit": "V"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_iv",
+        "caption": "光电效应饱和光电流与遏止电压：理想化I–V曲线",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_cutoff",
+        "caption": "光子能量与逸出功：短波发射电子、长波低于红限无发射",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "einstein-photoelectric",
+    "tolerance": 0.01,
+    "checks": [
+      "einstein-equation",
+      "red-limit",
+      "intensity-scaling",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

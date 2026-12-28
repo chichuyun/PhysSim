@@ -1,0 +1,225 @@
+{
+  "schema_version": "0.1",
+  "id": "gravity-assist-flyby",
+  "model_id": "gravity-assist-flyby",
+  "title": "卫星轨道与引力弹弓的数值模拟",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "引力弹弓与机械能、角动量守恒"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "v_inf_kms",
+      "label": "双曲余速 $v_\\infty$",
+      "unit": "km/s",
+      "min": 3,
+      "max": 15,
+      "default": 8.0,
+      "step": 0.5
+    },
+    {
+      "key": "b_au",
+      "label": "瞄准距离 $b$",
+      "unit": "AU",
+      "min": -0.45,
+      "max": 0.45,
+      "default": -0.12,
+      "step": 0.01
+    }
+  ],
+  "presets": [
+    {
+      "id": "accelerate",
+      "label": "加速飞越$(b<0)$",
+      "params": {
+        "v_inf_kms": 8.0,
+        "b_au": -0.12
+      },
+      "description": "日心速度 17.03→18.32 km/s"
+    },
+    {
+      "id": "decelerate",
+      "label": "减速飞越$(b>0)$",
+      "params": {
+        "v_inf_kms": 8.0,
+        "b_au": 0.12
+      },
+      "description": "日心速度 17.02→15.44 km/s"
+    },
+    {
+      "id": "close-flyby",
+      "label": "近距大偏折",
+      "params": {
+        "v_inf_kms": 8.0,
+        "b_au": -0.07
+      }
+    },
+    {
+      "id": "far-flyby",
+      "label": "远距小偏折",
+      "params": {
+        "v_inf_kms": 10.0,
+        "b_au": -0.38
+      }
+    }
+  ],
+  "views": [
+    "flyby",
+    "dv_b",
+    "deflection_b"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "flyby",
+      "dv_b",
+      "deflection_b"
+    ],
+    "param_formulas": {
+      "v_inf_kms": [
+        "f_patched",
+        "f_energy_gain"
+      ],
+      "b_au": [
+        "f_patched",
+        "f_energy_gain"
+      ]
+    },
+    "param_readouts": [
+      "v_inf_in",
+      "v_inf_out",
+      "delta_v",
+      "deflection"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "探测器从木星轨道附近经过:日心惯性系中受太阳与木星引力作用,行星沿圆轨道运动。飞掠后探测器相对木星的速度大小近似不变,但方向偏转,从而在日心系中获得或失去能量。",
+    "predict": "瞄准距离反号时,探测器被加速还是减速?减小 $|b|$ 会怎样改变偏转角与速度增量?",
+    "pitfall": "引力弹弓不改变行星相对速率(只改变方向);探测器能量来自行星公转动能;偏转角随 $|b|$ 减小而增大,但速度增量在极小 $|b|$ 时趋于饱和并下降。",
+    "formulas": [
+      {
+        "id": "f_patched",
+        "no": 1,
+        "latex": "\\delta=2\\arctan\\frac{\\mu_p}{b\\,v_\\infty^2}",
+        "condition": "拼接圆锥近似:行星引力作用范围远小于轨道半径、双曲轨道偏转",
+        "symbols": [
+          {
+            "symbol": "delta",
+            "meaning": "相对速度偏转角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "mu_p",
+            "meaning": "行星引力参数",
+            "unit": "AU^3/yr^2"
+          },
+          {
+            "symbol": "b",
+            "meaning": "瞄准距离",
+            "unit": "AU"
+          },
+          {
+            "symbol": "v_infty",
+            "meaning": "双曲余速",
+            "unit": "km/s"
+          }
+        ]
+      },
+      {
+        "id": "f_energy_gain",
+        "no": 2,
+        "latex": "\\Delta E=V_p\\cdot(\\vec v_{\\infty,\\mathrm{out}}-\\vec v_{\\infty,\\mathrm{in}})",
+        "condition": "行星速度 $V_p$ 近似常量、飞掠时间短;日心能量变化等于行星对探测器的功",
+        "symbols": [
+          {
+            "symbol": "V_p",
+            "meaning": "行星公转速度",
+            "unit": "km/s"
+          },
+          {
+            "symbol": "v_infty",
+            "meaning": "相对速度",
+            "unit": "km/s"
+          }
+        ]
+      },
+      {
+        "id": "f_force",
+        "no": 3,
+        "latex": "\\ddot{\\vec r}=-\\frac{\\mu_\\odot\\vec r}{r^3}-\\frac{\\mu_p(\\vec r-\\vec r_p)}{|\\vec r-\\vec r_p|^3}",
+        "condition": "限制性三体、行星为解析圆轨道、忽略其它天体",
+        "symbols": [
+          {
+            "symbol": "r",
+            "meaning": "探测器日心位置",
+            "unit": "AU"
+          },
+          {
+            "symbol": "r_p",
+            "meaning": "行星位置",
+            "unit": "AU"
+          },
+          {
+            "symbol": "mu_sun",
+            "meaning": "太阳引力参数",
+            "unit": "AU^3/yr^2"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_flyby",
+        "caption": "日心系飞掠轨迹:加速($b=-0.12\\ \\mathrm{AU}$)、减速($b=+0.12\\ \\mathrm{AU}$)与远距($b=-0.40\\ \\mathrm{AU}$)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/8000 yr,行星解析圆轨道"
+      },
+      {
+        "id": "rf_dv_sweep",
+        "caption": "日心速度增量随带符号瞄准距离 $b$ 的变化($v_\\infty=5/8/12\\ \\mathrm{km/s}$)",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描:phys-core 0.1.0,拼接圆锥作对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      },
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "参数与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "patched-conic-deflection",
+    "tolerance": 0.05,
+    "checks": [
+      "analytic",
+      "conservation",
+      "reference-frame"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

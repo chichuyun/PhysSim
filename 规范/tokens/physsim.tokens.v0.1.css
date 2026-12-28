@@ -1,0 +1,91 @@
+/* PhysSim design tokens v0.1 - single source for visual constants.
+   Generated families (PhysSim Song/Kai/Bookman/Mono) are M1.5 WOFF2 subsets;
+   see 规范/fonts/font-manifest-v0.1.json and 规范/fonts/字体子集与许可方案-v0.1.md. */
+:root {
+  /* ---- canvas and 16:9 grid ---- */
+  --canvas-aspect: 16 / 9;
+  --window-width: 1600px;
+  --window-height: 900px;
+  --window-min-width: 1280px;
+  --window-min-height: 720px;
+  --grid-columns: 12;
+  --page-margin: 40px;
+  --grid-gutter: 24px;
+  --baseline: 8px;
+  --topbar-height: 56px;
+  --card-width: clamp(440px, 36%, 580px);
+  --stage-card-gap: 24px;
+
+  /* ---- spacing, radius, stroke ---- */
+  --space-1: 8px;
+  --space-2: 12px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --stroke-width: 1px;
+  --color-border: #d5dde5;
+  --color-border-soft: #e6ecf2;
+
+  /* ---- surfaces and text ---- */
+  --color-bg: #fbfcfd;
+  --color-surface: #ffffff;
+  --color-surface-soft: #eef3f8;
+  --color-ink: #16324a;
+  --color-deep: #123b57;
+  --color-body: #33475b;
+  --color-muted: #536577;
+  --color-grid: #dde5ed;
+
+  /* ---- semantic series colors: always paired with line style / marker ---- */
+  --color-speed: #1f77b4;
+  --color-energy: #2ca02c;
+  --color-external: #ff7f0e;
+  --color-error: #d62728;
+  --color-success: #1b7a4a;
+  --color-accent-text: #c75b00;
+
+  /* ---- font families (bundled internal subset names, no system CJK fallback) ---- */
+  --font-title: "PhysSim Song", "PhysSim Kai", serif;
+  --font-song: "PhysSim Song", "PhysSim Kai", serif;
+  --font-kai: "PhysSim Kai", "PhysSim Song", serif;
+  --font-latin: "PhysSim Bookman", "PhysSim Song", serif;
+  --font-mono: "PhysSim Mono", "PhysSim Song", monospace;
+  --font-math: "KaTeX_Main", "KaTeX_Math", "PhysSim Song", serif;
+
+  /* ---- type scale at 1600x900 design size ---- */
+  --font-size-h1: 28px;
+  --line-height-h1: 1.35;
+  --font-weight-h1: 600;
+  --font-size-h2: 18px;
+  --line-height-h2: 1.4;
+  --font-weight-h2: 600;
+  --font-size-lead: 17px;
+  --line-height-lead: 1.75;
+  --font-weight-lead: 400;
+  --font-size-body: 15px;
+  --line-height-body: 1.65;
+  --font-weight-body: 400;
+  --font-size-formula: 18px;
+  --line-height-formula: 1.5;
+  --font-size-caption: 14px;
+  --line-height-caption: 1.6;
+  --font-size-ui: 14.5px;
+  --line-height-ui: 1.3;
+  --font-weight-ui: 500;
+  --font-size-meta: 14px;
+  --line-height-meta: 1.4;
+  --font-weight-meta: 400;
+
+  /* ---- compact / projection mode ---- */
+  --compact-body-size: 19px;
+  --compact-control-min: 40px;
+  --compact-min-font: 19px;
+
+  /* ---- elevation and motion ---- */
+  --shadow-overlay: 0 6px 20px rgba(18, 59, 87, 0.08);
+  --motion-fast: 150ms;
+  --motion-normal: 300ms;
+  --motion-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

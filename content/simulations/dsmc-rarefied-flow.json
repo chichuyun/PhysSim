@@ -1,0 +1,273 @@
+{
+  "schema_version": "0.1",
+  "id": "dsmc-rarefied-flow",
+  "model_id": "dsmc-rarefied-flow",
+  "title": "稀薄气体绕流的直接模拟蒙特卡洛",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "稀薄气体输运的DSMC模拟"
+  ],
+  "engine": "particle-mc",
+  "params": [
+    {
+      "key": "kn",
+      "label": "克努森数 $\\mathrm{Kn}$",
+      "unit": "1",
+      "min": 0.05,
+      "max": 5,
+      "default": 0.3,
+      "step": 0.05
+    },
+    {
+      "key": "mach",
+      "label": "来流马赫数 $M$",
+      "unit": "1",
+      "min": 0.1,
+      "max": 2.0,
+      "default": 0.6,
+      "step": 0.1
+    },
+    {
+      "key": "particles",
+      "label": "模拟粒子数 $N$",
+      "unit": "个",
+      "min": 200,
+      "max": 1200,
+      "default": 600,
+      "step": 100
+    },
+    {
+      "key": "temp_inf_k",
+      "label": "来流静温 $T_\\infty$",
+      "unit": "K",
+      "min": 100,
+      "max": 1000,
+      "default": 300,
+      "step": 50
+    },
+    {
+      "key": "steps",
+      "label": "时间步数",
+      "unit": "步",
+      "min": 80,
+      "max": 300,
+      "default": 160,
+      "step": 10
+    }
+  ],
+  "presets": [
+    {
+      "id": "transitional",
+      "label": "过渡区 Kn=0.3",
+      "params": {
+        "kn": 0.3,
+        "mach": 0.6
+      },
+      "description": "默认算例，碰撞与壁面效应并存"
+    },
+    {
+      "id": "dense",
+      "label": "较密 Kn=0.1",
+      "params": {
+        "kn": 0.1
+      },
+      "description": "碰撞频率高，绕流减速更明显"
+    },
+    {
+      "id": "free",
+      "label": "近自由分子流 Kn=2",
+      "params": {
+        "kn": 2.0
+      },
+      "description": "碰撞稀少，分子近似直线绕行"
+    },
+    {
+      "id": "fast",
+      "label": "较高马赫数 M=1.2",
+      "params": {
+        "mach": 1.2
+      },
+      "description": "来流惯性增强，尾流拉长"
+    },
+    {
+      "id": "hot",
+      "label": "较高温度 600 K",
+      "params": {
+        "temp_inf_k": 600
+      },
+      "description": "分子热运动与声速增大"
+    }
+  ],
+  "views": [
+    "flow",
+    "speed"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "flow",
+      "speed"
+    ],
+    "param_formulas": {
+      "kn": [
+        "f_flux"
+      ],
+      "mach": [
+        "f_mach"
+      ],
+      "particles": [
+        "f_collision"
+      ],
+      "temp_inf_k": [
+        "f_mach",
+        "f_flux"
+      ],
+      "steps": [
+        "f_collision"
+      ]
+    },
+    "param_readouts": [
+      "collisions",
+      "mean_vx_m_s",
+      "temp_measured_k",
+      "kn"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "在二维方腔内用直接模拟蒙特卡洛方法演示稀薄气体绕圆柱障碍：粒子按自由飞行、上下镜面边界、左侧来流与右侧出流更新，在障碍表面按漫反射重新发射；随机配对碰撞保持动量与能量。改变 $\\mathrm{Kn}$、$M$ 与粒子数，观察碰撞次数、平均流向速度与温度变化。",
+    "predict": "Kn 从 0.1 增到 2 时，同样时间内的碰撞次数怎样变？来流平均流向速度为何在更稠密气体中下降？二维显示中的粒子数不是真实分子总数，它只是统计样本。",
+    "pitfall": "本内核是二维教学级 DSMC，碰撞抽样采用全局 BGK 型随机配对而非 Bird 的网格 NTC，障碍为漫反射等温壁，不能用于工程气动热定量预测。Kn 越小越接近连续介质，Kn 越大越接近自由分子流；增加模拟粒子数降低统计噪声但不改变物理 Kn。",
+    "formulas": [
+      {
+        "id": "f_mach",
+        "no": 1,
+        "latex": "M=\\frac{u_\\infty}{\\sqrt{\\gamma k_BT_\\infty/m}},\\qquad c_s=\\sqrt{\\frac{\\gamma k_BT_\\infty}{m}}",
+        "condition": "二维单原子气体，取 $\\gamma=5/3$，$m=6.63\\times10^{-26}\\,\\mathrm{kg}$；$u_\\infty=M c_s$",
+        "symbols": [
+          {
+            "symbol": "M",
+            "meaning": "来流马赫数",
+            "unit": "1"
+          },
+          {
+            "symbol": "T_\\infty",
+            "meaning": "来流静温",
+            "unit": "K"
+          },
+          {
+            "symbol": "u_\\infty",
+            "meaning": "来流速度",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_flux",
+        "no": 2,
+        "latex": "\\nu=\\frac{\\bar v}{\\lambda},\\qquad \\lambda=\\kappa D,\\qquad \\bar v=\\sqrt{\\frac{8k_BT}{\\pi m}}",
+        "condition": "κ 为参数 Kn，D=0.2 m 为圆柱直径；ν 为单个粒子的平均碰撞率",
+        "symbols": [
+          {
+            "symbol": "\\kappa",
+            "meaning": "克努森数 Kn",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\nu",
+            "meaning": "平均碰撞率",
+            "unit": "1/s"
+          },
+          {
+            "symbol": "\\lambda",
+            "meaning": "平均自由程",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_collision",
+        "no": 3,
+        "latex": "N_{\\mathrm{pair}}\\simeq\\frac12N\\nu\\Delta t",
+        "condition": "每时间步随机配对的平均碰撞对数，取整后不超过 N/2",
+        "symbols": [
+          {
+            "symbol": "N",
+            "meaning": "模拟粒子数",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\Delta t",
+            "meaning": "时间步长",
+            "unit": "s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_flow",
+        "caption": "来流绕圆柱末帧的粒子位置与速率：较密气体的尾流与减速",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，二维 DSMC，Kn=0.3，M=0.6，600 粒子"
+      },
+      {
+        "id": "rf_speed",
+        "caption": "模拟粒子速率分布直方图(后 2/3 时段采样合并)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，40 个等宽分箱，归一化概率密度"
+      },
+      {
+        "id": "rf_temperature",
+        "caption": "全局热运动温度随模拟时间的采样：接近来流静温 300 K",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，采样温度约 283 K，相对偏差约 5.6%"
+      },
+      {
+        "id": "rf_kn_scan",
+        "kind": "sweep_or_validation",
+        "caption": "DSMC 稀薄度扫描：Kn 增大时采样碰撞数减少、温度相对误差上升",
+        "source": "软件复算扩展：data/m22/dsmc_kn_scan.csv；综合同题学生论文的分子数密度、温度与输运参数扫描"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "mach-sound-speed-and-collision-scaling",
+    "tolerance": 0.1,
+    "checks": [
+      "collision-conservation",
+      "kn-response",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

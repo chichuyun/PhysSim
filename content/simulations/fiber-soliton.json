@@ -1,0 +1,261 @@
+{
+  "schema_version": "0.1",
+  "id": "fiber-soliton",
+  "model_id": "nlse-split-step",
+  "title": "光纤孤子的分步傅里叶模拟",
+  "chapter_id": 0,
+  "chapter": "绪论",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "光纤孤子与非线性薛定谔方程"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "order",
+      "label": "孤子阶数 $N$",
+      "unit": "1",
+      "min": 0.3,
+      "max": 2.5,
+      "default": 2.0,
+      "step": 0.1
+    },
+    {
+      "key": "t0_ps",
+      "label": "初始脉宽 $T_0$",
+      "unit": "ps",
+      "min": 0.5,
+      "max": 4.0,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "beta2_ps2_km",
+      "label": "色散 $|\\beta_2|$",
+      "unit": "$\\mathrm{ps^2/km}$",
+      "min": 10,
+      "max": 50,
+      "default": 20,
+      "step": 1
+    },
+    {
+      "key": "gamma_per_w_km",
+      "label": "非线性系数 $\\gamma$",
+      "unit": "$\\mathrm{1/(W\\cdot km)}$",
+      "min": 0.5,
+      "max": 5.0,
+      "default": 1.3,
+      "step": 0.1
+    },
+    {
+      "key": "z_ld",
+      "label": "传输距离",
+      "unit": "$L_D$",
+      "min": 0.5,
+      "max": 8.0,
+      "default": 3.0,
+      "step": 0.1
+    }
+  ],
+  "presets": [
+    {
+      "id": "second-order",
+      "label": "二阶孤子 $N=2$",
+      "params": {
+        "order": 2.0,
+        "z_ld": 3.0
+      },
+      "description": "观察周期压缩与恢复"
+    },
+    {
+      "id": "fundamental",
+      "label": "基孤子 $N=1$",
+      "params": {
+        "order": 1.0,
+        "z_ld": 4.0
+      },
+      "description": "波形保持不变"
+    },
+    {
+      "id": "diffracting",
+      "label": "弱脉冲 $N=0.5$",
+      "params": {
+        "order": 0.5
+      },
+      "description": "色散占优,峰值下降展宽"
+    },
+    {
+      "id": "long-distance",
+      "label": "长距离 $6\\,L_D$",
+      "params": {
+        "z_ld": 6.0
+      }
+    }
+  ],
+  "views": [
+    "evolution",
+    "profiles",
+    "peak_z"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "evolution",
+      "profiles"
+    ],
+    "param_formulas": {
+      "order": [
+        "f_soliton",
+        "f_input"
+      ],
+      "t0_ps": [
+        "f_soliton",
+        "f_input"
+      ],
+      "beta2_ps2_km": [
+        "f_soliton",
+        "f_nlse"
+      ],
+      "gamma_per_w_km": [
+        "f_soliton",
+        "f_nlse"
+      ],
+      "z_ld": [
+        "f_nlse"
+      ]
+    },
+    "param_readouts": [
+      "peak_w",
+      "energy",
+      "l_d"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "在反常色散光纤中,群速度色散使脉冲展宽,自相位调制产生啁啾;当两者与非线性精确平衡时形成孤子。调孤子阶数 $N$、脉宽 $T_0$、色散与非线性,观察强度演化图、初末波形与峰值功率的呼吸振荡。",
+    "predict": "$N=2$ 的脉冲峰值功率会随传输距离单调下降吗?",
+    "pitfall": "孤子阶数 $N$ 不是光束功率的简单线性标度,$N=1$ 才是严格稳态解;数值能量必须守恒,颜色图饱和不等于物理功率截断。",
+    "formulas": [
+      {
+        "id": "f_nlse",
+        "no": 1,
+        "latex": "i\\frac{\\partial A}{\\partial z}=\\frac{|\\beta_2|}{2}\\frac{\\partial^2 A}{\\partial T^2}-\\gamma|A|^2 A",
+        "condition": "反常色散 $\\beta_2<0$、单模光纤、慢变包络、忽略损耗与拉曼散射",
+        "symbols": [
+          {
+            "symbol": "A",
+            "meaning": "脉冲包络",
+            "unit": "sqrt(W)"
+          },
+          {
+            "symbol": "beta2",
+            "meaning": "色散系数",
+            "unit": "ps^2/km"
+          },
+          {
+            "symbol": "gamma",
+            "meaning": "非线性系数",
+            "unit": "1/(W km)"
+          }
+        ]
+      },
+      {
+        "id": "f_input",
+        "no": 2,
+        "latex": "A(0,T)=N\\sqrt{\\frac{|\\beta_2|}{\\gamma T_0^2}}\\,\\operatorname{sech}\\!\\left(\\frac{T}{T_0}\\right)",
+        "condition": "双曲正割初始脉冲、中心 $T=0$;$N=1$ 为基孤子",
+        "symbols": [
+          {
+            "symbol": "N",
+            "meaning": "孤子阶数",
+            "unit": "1"
+          },
+          {
+            "symbol": "T0",
+            "meaning": "初始脉宽",
+            "unit": "ps"
+          },
+          {
+            "symbol": "T",
+            "meaning": "随脉冲移动的时间",
+            "unit": "ps"
+          }
+        ]
+      },
+      {
+        "id": "f_soliton",
+        "no": 3,
+        "latex": "L_D=\\frac{T_0^2}{|\\beta_2|},\\qquad z_0=\\frac{\\pi}{2}L_D",
+        "condition": "孤子特征长度;二阶孤子($N=2$)呼吸周期为 $z_0$",
+        "symbols": [
+          {
+            "symbol": "L_D",
+            "meaning": "色散长度",
+            "unit": "km"
+          },
+          {
+            "symbol": "z0",
+            "meaning": "二阶孤子呼吸周期",
+            "unit": "km"
+          },
+          {
+            "symbol": "P_s",
+            "meaning": "基孤子峰值功率",
+            "unit": "W"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_evolution",
+        "caption": "二阶孤子($N=2$)强度 $|A(z,T)|^2$ 随距离的周期压缩与恢复",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,对称分步傅里叶,1024 点"
+      },
+      {
+        "id": "rf_n1_profiles",
+        "caption": "基孤子($N=1$)在 $z=0$ 与 $z=4L_D$ 的波形几乎重合",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,峰值相对变化约 $1\\times 10^{-5}$"
+      },
+      {
+        "id": "rf_n2_peak",
+        "caption": "二阶孤子峰值功率随传输距离的呼吸振荡",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,z=0 至 3L_D"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "fundamental-soliton-shape",
+    "tolerance": 0.01,
+    "expected_order": 2,
+    "checks": [
+      "analytic",
+      "conservation",
+      "recurrence"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

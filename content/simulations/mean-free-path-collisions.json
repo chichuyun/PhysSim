@@ -1,0 +1,288 @@
+{
+  "schema_version": "0.1",
+  "id": "mean-free-path-collisions",
+  "model_id": "mean-free-path-collisions",
+  "title": "分子碰撞频率与平均自由程",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "分子碰撞频率与平均自由程"
+  ],
+  "engine": "particle-mc",
+  "params": [
+    {
+      "key": "diameter_nm",
+      "label": "分子有效直径 $d$",
+      "unit": "nm",
+      "min": 0.1,
+      "max": 2.0,
+      "default": 0.37,
+      "step": 0.01
+    },
+    {
+      "key": "pressure_kpa",
+      "label": "压强 $p$",
+      "unit": "kPa",
+      "min": 1,
+      "max": 500,
+      "default": 101.325,
+      "step": 1
+    },
+    {
+      "key": "temp_k",
+      "label": "温度 $T$",
+      "unit": "K",
+      "min": 100,
+      "max": 1500,
+      "default": 300,
+      "step": 25
+    },
+    {
+      "key": "molar_mass_g",
+      "label": "摩尔质量 $M$",
+      "unit": "g/mol",
+      "min": 1,
+      "max": 200,
+      "default": 28.97,
+      "step": 0.5
+    },
+    {
+      "key": "samples",
+      "label": "相对速率样本数",
+      "unit": "对",
+      "min": 500,
+      "max": 50000,
+      "default": 8000,
+      "step": 500
+    }
+  ],
+  "presets": [
+    {
+      "id": "air",
+      "label": "干燥空气 300 K 常压",
+      "params": {
+        "diameter_nm": 0.37,
+        "pressure_kpa": 101.325,
+        "temp_k": 300,
+        "molar_mass_g": 28.97
+      },
+      "description": "λ≈67 nm，碰撞频率约 $7.0\\times10^{9}\\,\\mathrm{s^{-1}}$"
+    },
+    {
+      "id": "low-p",
+      "label": "低气压 10 kPa",
+      "params": {
+        "pressure_kpa": 10
+      },
+      "description": "自由程增大约 10 倍"
+    },
+    {
+      "id": "high-p",
+      "label": "高气压 300 kPa",
+      "params": {
+        "pressure_kpa": 300
+      },
+      "description": "自由程缩小到约 1/3"
+    },
+    {
+      "id": "helium",
+      "label": "氦气 He",
+      "params": {
+        "molar_mass_g": 4.0,
+        "diameter_nm": 0.26,
+        "temp_k": 300,
+        "pressure_kpa": 101.325
+      },
+      "description": "轻分子平均速率更大"
+    },
+    {
+      "id": "hot",
+      "label": "高温 900 K",
+      "params": {
+        "temp_k": 900
+      },
+      "description": "热运动更剧烈，碰撞频率升高"
+    },
+    {
+      "id": "large",
+      "label": "较大分子直径 0.6 nm",
+      "params": {
+        "diameter_nm": 0.6
+      },
+      "description": "碰撞截面按 d² 增大"
+    }
+  ],
+  "views": [
+    "distribution",
+    "pressure"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "distribution",
+      "pressure"
+    ],
+    "param_formulas": {
+      "diameter_nm": [
+        "f_lambda",
+        "f_z"
+      ],
+      "pressure_kpa": [
+        "f_lambda"
+      ],
+      "temp_k": [
+        "f_lambda",
+        "f_vbar"
+      ],
+      "molar_mass_g": [
+        "f_vbar"
+      ],
+      "samples": [
+        "f_time"
+      ]
+    },
+    "param_readouts": [
+      "vbar_m_s",
+      "gbar_m_s",
+      "collision_frequency_s",
+      "mean_free_path_m"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "由理想气体数密度 $n=p/(k_BT)$、硬球截面 $\\sigma=\\pi d^2$ 与麦克斯韦速率分布给出平均相对速率 $\\bar g=\\sqrt2\\bar v$，计算碰撞频率 $Z=\\sigma\\bar g n$、平均自由程 $\\lambda=\\bar v/Z$。蒙特卡洛直接抽样两分子相对速度向量，用样本均值复核解析值并显示相对速率分布。",
+    "predict": "压强加倍，碰撞频率和平均自由程各怎样变？直径加倍时 λ 变为原来的几倍？把气体从空气换成氦气，$\\lambda$ 是否主要因为摩尔质量小而变化？",
+    "pitfall": "公式中的 $\\bar g$ 是两分子平均相对速率，等于 $\\sqrt2\\bar v$，不是 $\\bar v$ 或方均根速率；单分子碰撞频率 $Z$ 与单位体积总碰撞数 $Z n/2$ 相差 1/2。平均自由程与数密度成反比，与温度成正比；有效直径是一个模型参数，不能由 $p,V,T$ 唯一确定。",
+    "formulas": [
+      {
+        "id": "f_lambda",
+        "no": 1,
+        "latex": "\\lambda=\\frac{1}{\\sqrt2\\,\\pi d^2n}=\\frac{k_BT}{\\sqrt2\\,\\pi d^2p}",
+        "condition": "稀薄平衡硬球气体；n=p/(k_BT)，平均自由程按平均相对速率定义",
+        "symbols": [
+          {
+            "symbol": "\\lambda",
+            "meaning": "平均自由程",
+            "unit": "m"
+          },
+          {
+            "symbol": "d",
+            "meaning": "分子有效直径",
+            "unit": "m"
+          },
+          {
+            "symbol": "p",
+            "meaning": "压强",
+            "unit": "Pa"
+          },
+          {
+            "symbol": "T",
+            "meaning": "温度",
+            "unit": "K"
+          }
+        ]
+      },
+      {
+        "id": "f_z",
+        "no": 2,
+        "latex": "Z=\\sqrt2\\,\\pi d^2\\bar v\\,n=\\frac{\\bar v}{\\lambda}",
+        "condition": "单个分子的平均碰撞频率",
+        "symbols": [
+          {
+            "symbol": "Z",
+            "meaning": "碰撞频率",
+            "unit": "1/s"
+          },
+          {
+            "symbol": "\\bar v",
+            "meaning": "平均速率",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_vbar",
+        "no": 3,
+        "latex": "\\bar g=\\sqrt2\\bar v,\\qquad \\bar v=\\sqrt{\\frac{8RT}{\\pi M}}",
+        "condition": "同种分子平衡麦克斯韦分布；$\\bar g$ 为平均相对速率",
+        "symbols": [
+          {
+            "symbol": "\\bar g",
+            "meaning": "平均相对速率",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "M",
+            "meaning": "摩尔质量",
+            "unit": "kg/mol"
+          }
+        ]
+      },
+      {
+        "id": "f_time",
+        "no": 4,
+        "latex": "\\tau=\\frac{1}{Z}=\\frac{\\lambda}{\\bar v}",
+        "condition": "两次碰撞之间的平均时间；由蒙特卡洛样本与解析值分别给出",
+        "symbols": [
+          {
+            "symbol": "\\tau",
+            "meaning": "平均碰撞时间",
+            "unit": "s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_pdf",
+        "caption": "两分子相对速率的蒙特卡洛直方图与麦克斯韦型理论分布",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，8000 对独立相对速度，固定种子"
+      },
+      {
+        "id": "rf_pressure",
+        "caption": "平均自由程随压强 $p$ 的变化：严格 $\\lambda\\propto1/p$",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，300 K 空气，p=1–200 kPa"
+      },
+      {
+        "id": "rf_diameter",
+        "caption": "平均自由程随分子有效直径 $d$ 的变化：严格 $\\lambda\\propto1/d^2$",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，300 K 常压，d=0.15–1.75 nm"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "hard-sphere-mean-free-path",
+    "tolerance": 0.02,
+    "checks": [
+      "analytic",
+      "ensemble-relative-speed",
+      "scaling"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

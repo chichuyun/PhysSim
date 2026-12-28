@@ -1,0 +1,250 @@
+{
+  "schema_version": "0.1",
+  "id": "mercury-precession",
+  "model_id": "mercury-precession",
+  "title": "水星近日点进动的数值模拟：从轨道方程到43″／世纪",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "中心力场微扰与水星近日点进动"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "a_au",
+      "label": "半长轴 $a$",
+      "unit": "AU",
+      "min": 0.3,
+      "max": 0.6,
+      "default": 0.387098,
+      "step": 0.001
+    },
+    {
+      "key": "e",
+      "label": "偏心率 $e$",
+      "unit": "1",
+      "min": 0.05,
+      "max": 0.3,
+      "default": 0.20563,
+      "step": 0.001
+    },
+    {
+      "key": "gr_on",
+      "label": "广义相对论项 $(1/0)$",
+      "unit": "1",
+      "min": 0,
+      "max": 1,
+      "default": 1,
+      "step": 1
+    },
+    {
+      "key": "gr_boost",
+      "label": "GR 项放大倍数",
+      "unit": "1",
+      "min": 1,
+      "max": 5000,
+      "default": 1,
+      "step": 1
+    },
+    {
+      "key": "orbits",
+      "label": "积分轨道数",
+      "unit": "1",
+      "min": 4,
+      "max": 40,
+      "default": 12,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "gr-real",
+      "label": "真实 GR(每世纪 $42.98^{\\prime\\prime}$)",
+      "params": {
+        "a_au": 0.387098,
+        "e": 0.20563,
+        "gr_on": 1,
+        "gr_boost": 1,
+        "orbits": 12
+      }
+    },
+    {
+      "id": "newton",
+      "label": "关闭 GR(牛顿闭合轨道)",
+      "params": {
+        "gr_on": 0
+      },
+      "description": "进动读数 $0.0000^{\\prime\\prime}$"
+    },
+    {
+      "id": "amplified",
+      "label": "放大 1800 倍(演示)",
+      "params": {
+        "gr_on": 1,
+        "gr_boost": 1800,
+        "orbits": 6
+      },
+      "description": "玫瑰花结,仅用于视觉演示"
+    },
+    {
+      "id": "high-e",
+      "label": "高偏心 $e=0.28$",
+      "params": {
+        "e": 0.28
+      },
+      "description": "每世纪进动增大"
+    }
+  ],
+  "views": [
+    "orbit",
+    "perihelion",
+    "century_rate"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "orbit",
+      "perihelion"
+    ],
+    "param_formulas": {
+      "a_au": [
+        "f_precession",
+        "f_period"
+      ],
+      "e": [
+        "f_precession",
+        "f_period"
+      ],
+      "gr_on": [
+        "f_binet",
+        "f_precession"
+      ],
+      "gr_boost": [
+        "f_binet"
+      ],
+      "orbits": [
+        "f_precession"
+      ]
+    },
+    "param_readouts": [
+      "prec_orbit",
+      "prec_century",
+      "orbit",
+      "t_orbit"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "水星在太阳引力下运动,加入 1PN 后牛顿项后轨道不再闭合:用 Binet 轨道方程在极角方向积分,测得每轨道 $0.1035^{\\prime\\prime}$、每世纪 $42.98^{\\prime\\prime}$ 的近日点进动,与解析公式 $6\\pi\\mu/(a(1-e^2)c^2)$ 一致;关闭 GR 项时进动为 0。",
+    "predict": "关闭 GR 项后每世纪进动是多少?把放大倍数调到 1800 时轨道形状如何变化?进动读数是否随放大倍数线性变化?",
+    "pitfall": "$43^{\\prime\\prime}$/世纪是广义相对论效应,不是牛顿行星摄动;牛顿二体轨道严格闭合,不要把数值误差当作进动;放大倍数只是演示,物理读数以 $k=1$ 为准。",
+    "formulas": [
+      {
+        "id": "f_binet",
+        "no": 1,
+        "latex": "\\frac{d^2u}{d\\theta^2}+u=\\frac{\\mu}{h^2}+\\frac{3k\\mu}{c^2}u^2",
+        "condition": "轨道方程 $u=1/r$;1PN 近似;$k=0$ 牛顿、$k=1$ 广义相对论",
+        "symbols": [
+          {
+            "symbol": "u",
+            "meaning": "1/r",
+            "unit": "1/AU"
+          },
+          {
+            "symbol": "h",
+            "meaning": "比角动量",
+            "unit": "AU^2/yr"
+          },
+          {
+            "symbol": "c",
+            "meaning": "光速",
+            "unit": "AU/yr"
+          }
+        ]
+      },
+      {
+        "id": "f_precession",
+        "no": 2,
+        "latex": "\\Delta\\varpi=\\frac{6\\pi\\mu}{a(1-e^2)c^2}",
+        "condition": "1PN 一阶、弱场、近圆/小 $e$ 的每轨道进动(rad);乘以每世纪轨道数换算角秒",
+        "symbols": [
+          {
+            "symbol": "Delta varpi",
+            "meaning": "每轨道进动",
+            "unit": "rad"
+          },
+          {
+            "symbol": "a",
+            "meaning": "半长轴",
+            "unit": "AU"
+          },
+          {
+            "symbol": "e",
+            "meaning": "偏心率",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_period",
+        "no": 3,
+        "latex": "T=2\\pi\\sqrt{\\frac{a^3}{\\mu}}",
+        "condition": "开普勒第三定律;每世纪轨道数$=100/T$",
+        "symbols": [
+          {
+            "symbol": "T",
+            "meaning": "轨道周期",
+            "unit": "yr"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_orbit",
+        "caption": "GR 项放大 1800 倍的进动轨道与牛顿闭合椭圆对照(仅演示;物理读数取 $k=1$)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,Binet 方程 RK4,32768 步/轨道"
+      },
+      {
+        "id": "rf_perihelion",
+        "caption": "真实 GR 的近日点偏移随轨道序号的变化:每轨道 $0.1035^{\\prime\\prime}$,每世纪 $42.98^{\\prime\\prime}$",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0;解析进动 42.98″/世纪"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "einstein-precession",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "limit-check-newton",
+      "scaling"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

@@ -1,0 +1,259 @@
+{
+  "schema_version": "0.1",
+  "id": "brownian-diffusion",
+  "model_id": "brownian-diffusion-mc",
+  "title": "布朗运动与扩散的蒙特卡洛模拟",
+  "chapter_id": 0,
+  "chapter": "绪论",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "布朗运动与扩散的蒙特卡洛方法"
+  ],
+  "engine": "particle-mc",
+  "params": [
+    {
+      "key": "temp_k",
+      "label": "温度 $T$",
+      "unit": "K",
+      "min": 280,
+      "max": 340,
+      "default": 300,
+      "step": 5
+    },
+    {
+      "key": "radius_um",
+      "label": "粒子半径 $r$",
+      "unit": "μm",
+      "min": 0.2,
+      "max": 2.0,
+      "default": 0.5,
+      "step": 0.05
+    },
+    {
+      "key": "eta_mpa_s",
+      "label": "介质黏度 $\\eta$",
+      "unit": "$\\mathrm{mPa\\cdot s}$",
+      "min": 0.5,
+      "max": 2.0,
+      "default": 0.89,
+      "step": 0.01
+    },
+    {
+      "key": "particles",
+      "label": "粒子数 $N$",
+      "unit": "个",
+      "min": 100,
+      "max": 2000,
+      "default": 600,
+      "step": 50
+    },
+    {
+      "key": "time_s",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 1,
+      "max": 10,
+      "default": 4,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "water-300k",
+      "label": "水中 300 K(默认)",
+      "params": {
+        "temp_k": 300,
+        "radius_um": 0.5,
+        "eta_mpa_s": 0.89
+      }
+    },
+    {
+      "id": "warm",
+      "label": "升温 330 K",
+      "params": {
+        "temp_k": 330
+      },
+      "description": "$D$ 随 $T$ 线性增大"
+    },
+    {
+      "id": "larger-particle",
+      "label": "较大颗粒",
+      "params": {
+        "radius_um": 1.0
+      },
+      "description": "$D$ 约减半"
+    },
+    {
+      "id": "viscous",
+      "label": "高黏度",
+      "params": {
+        "eta_mpa_s": 1.8
+      },
+      "description": "$D$ 约减半"
+    }
+  ],
+  "views": [
+    "random_walk",
+    "msd",
+    "histogram",
+    "d_radius"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "random_walk",
+      "msd"
+    ],
+    "param_formulas": {
+      "temp_k": [
+        "f_stokes",
+        "f_msd"
+      ],
+      "radius_um": [
+        "f_stokes"
+      ],
+      "eta_mpa_s": [
+        "f_stokes"
+      ],
+      "particles": [
+        "f_fit"
+      ],
+      "time_s": [
+        "f_msd"
+      ]
+    },
+    "param_readouts": [
+      "d_theory",
+      "d_fit",
+      "r2",
+      "sigma_axis"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "水分子的热碰撞让微米颗粒走出无规则的二维随机轨迹。调温度、颗粒半径和黏度,观察均方位移是否随时间线性增长,以及拟合扩散系数与 Stokes-Einstein 公式是否一致。",
+    "predict": "温度升高一倍(开尔文温度),扩散系数是否也恰好增大一倍?",
+    "pitfall": "均方位移正比于时间而不是时间的平方;单个粒子轨迹无平均意义,必须对大量粒子统计。",
+    "formulas": [
+      {
+        "id": "f_stokes",
+        "no": 1,
+        "latex": "D=\\frac{k_B T}{6\\pi\\eta r}",
+        "condition": "球形粒子、低雷诺数、稀薄悬浮液(Stokes-Einstein)",
+        "symbols": [
+          {
+            "symbol": "D",
+            "meaning": "扩散系数",
+            "unit": "m^2/s"
+          },
+          {
+            "symbol": "T",
+            "meaning": "热力学温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "eta",
+            "meaning": "介质黏度",
+            "unit": "Pa s"
+          },
+          {
+            "symbol": "r",
+            "meaning": "粒子半径",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_msd",
+        "no": 2,
+        "latex": "\\langle r^2\\rangle=4Dt",
+        "condition": "二维各向同性布朗运动、统计平均、粒子从原点出发",
+        "symbols": [
+          {
+            "symbol": "r^2",
+            "meaning": "均方位移",
+            "unit": "m^2"
+          },
+          {
+            "symbol": "D",
+            "meaning": "扩散系数",
+            "unit": "m^2/s"
+          },
+          {
+            "symbol": "t",
+            "meaning": "时间",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_fit",
+        "no": 3,
+        "latex": "D_{\\mathrm{fit}}=\\frac{1}{4}\\frac{\\sum_k t_k\\,\\mathrm{MSD}_k}{\\sum_k t_k^2}",
+        "condition": "过原点最小二乘拟合;$\\mathrm{MSD}$ 为全部粒子的样本均值",
+        "symbols": [
+          {
+            "symbol": "D_fit",
+            "meaning": "拟合扩散系数",
+            "unit": "m^2/s"
+          },
+          {
+            "symbol": "MSD_k",
+            "meaning": "第 k 个采样时刻的均方位移",
+            "unit": "m^2"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_msd",
+        "caption": "均方位移随时间的变化与理论直线 $4Dt$($N=2000$)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,默认 T=300 K,r=0.5 μm,η=0.89 mPa·s"
+      },
+      {
+        "id": "rf_paths",
+        "caption": "16 条样本粒子的二维随机游走轨迹(4 s)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,固定随机种子"
+      },
+      {
+        "id": "rf_hist",
+        "kind": "sweep_or_validation",
+        "caption": "布朗粒子位移分布：模拟统计直方图与同方差高斯理论对照",
+        "source": "软件复算扩展：data/m12/brownian_hist.csv；补充统计分布与涨落误差讨论"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "einstein-msd-slope",
+    "tolerance": 0.05,
+    "checks": [
+      "analytic",
+      "statistics",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

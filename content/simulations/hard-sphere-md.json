@@ -1,0 +1,248 @@
+{
+  "schema_version": "0.1",
+  "id": "hard-sphere-md",
+  "model_id": "hard-sphere-md",
+  "title": "硬球分子动力学模拟理想气体",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "理想气体压强与麦克斯韦分布的分子模拟"
+  ],
+  "engine": "particle-mc",
+  "params": [
+    {
+      "key": "temperature_k",
+      "label": "设定温度 $T$",
+      "unit": "K",
+      "min": 100,
+      "max": 1000,
+      "default": 300,
+      "step": 25
+    },
+    {
+      "key": "packing_fraction",
+      "label": "面积填充率 $\\phi$",
+      "unit": "1",
+      "min": 0.01,
+      "max": 0.2,
+      "default": 0.04,
+      "step": 0.01
+    },
+    {
+      "key": "particles",
+      "label": "粒子数 $N$",
+      "unit": "个",
+      "min": 9,
+      "max": 64,
+      "default": 36,
+      "step": 1
+    },
+    {
+      "key": "collisions",
+      "label": "碰撞事件数",
+      "unit": "次",
+      "min": 100,
+      "max": 5000,
+      "default": 1200,
+      "step": 100
+    }
+  ],
+  "presets": [
+    {
+      "id": "dilute",
+      "label": "稀薄二维气体",
+      "params": {
+        "packing_fraction": 0.04,
+        "particles": 36,
+        "collisions": 1200
+      },
+      "description": "压强接近理想值"
+    },
+    {
+      "id": "moderate",
+      "label": "中等密度",
+      "params": {
+        "packing_fraction": 0.1
+      },
+      "description": "有限尺度关联使压强高于理想气体"
+    },
+    {
+      "id": "dense",
+      "label": "高填充率",
+      "params": {
+        "packing_fraction": 0.2,
+        "collisions": 2000
+      },
+      "description": "分子排斥关联更强"
+    },
+    {
+      "id": "hot",
+      "label": "高温 600 K",
+      "params": {
+        "temperature_k": 600
+      },
+      "description": "速率增大，碰撞更频繁但状态方程不变"
+    },
+    {
+      "id": "small",
+      "label": "少粒子 16 个",
+      "params": {
+        "particles": 16,
+        "collisions": 800
+      },
+      "description": "统计涨落更大"
+    }
+  ],
+  "views": [
+    "molecules",
+    "speed"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "molecules",
+      "speed"
+    ],
+    "param_formulas": {
+      "temperature_k": [
+        "f_ideal",
+        "f_maxwell",
+        "f_wall"
+      ],
+      "particles": [
+        "f_ideal",
+        "f_wall"
+      ],
+      "packing_fraction": [
+        "f_wall"
+      ],
+      "collisions": [
+        "f_wall"
+      ]
+    },
+    "param_readouts": [
+      "temp_measured_k",
+      "pressure_ratio",
+      "mean_speed_mc_m_s"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "在二维硬壁方盒中放入 $N$ 个等质量硬圆盘，以事件驱动方式推进：每次找最早的壁面或两体弹性碰撞，更新位置与速度，利用壁面冲量求压强，并统计全部采样时刻的速率分布。圆盘直径由面积填充率决定，初始速度整体缩放至设定温度。",
+    "predict": "把面积填充率从 0.04 增到 0.20，归一化压强 $p/p_{\\mathrm{ideal}}$ 增大还是减小？速率分布的峰值、平均速率与理论值不一致时，应优先怀疑初始化温度还是硬球关联？",
+    "pitfall": "本模型是二维硬圆盘而非三维硬球；$pL^2/(Nk_BT)=1$ 仅在稀薄极限成立，有限密度下碰撞维里贡献使比值大于 1。事件驱动碰撞总动能守恒至舍入误差，但壁面动量交换改变总动量，不能用总动量守恒检验。",
+    "formulas": [
+      {
+        "id": "f_ideal",
+        "no": 1,
+        "latex": "p_{\\mathrm{ideal}}L^2=Nk_BT,\\qquad T=\\frac{2}{2Nk_B}\\sum_i\\frac12m v_i^2",
+        "condition": "二维理想气体状态方程；本内核先按设定 T 缩放初速",
+        "symbols": [
+          {
+            "symbol": "N",
+            "meaning": "粒子数",
+            "unit": "1"
+          },
+          {
+            "symbol": "T",
+            "meaning": "热力学温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "L",
+            "meaning": "正方盒边长",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_maxwell",
+        "no": 2,
+        "latex": "f(v)=\\frac{m}{k_BT}v\\exp\\left(-\\frac{mv^2}{2k_BT}\\right)",
+        "condition": "二维平衡麦克斯韦速率分布；$v\\ge0$",
+        "symbols": [
+          {
+            "symbol": "m",
+            "meaning": "单粒子质量",
+            "unit": "kg"
+          },
+          {
+            "symbol": "v",
+            "meaning": "速率",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_wall",
+        "no": 3,
+        "latex": "p_{\\mathrm{wall}}=\\frac{\\sum J_{\\mathrm{wall}}}{4L\\Delta t}",
+        "condition": "由全部壁面法向冲量累计求得二维压强；与理想值比较",
+        "symbols": [
+          {
+            "symbol": "J_{\\mathrm{wall}}",
+            "meaning": "壁面冲量",
+            "unit": "N·s"
+          },
+          {
+            "symbol": "\\Delta t",
+            "meaning": "累计时间",
+            "unit": "s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_snapshot",
+        "caption": "默认稀薄体系末帧的二维硬圆盘快照(归一化坐标)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，事件驱动，N=36，φ=0.04，1200 次碰撞"
+      },
+      {
+        "id": "rf_speed",
+        "caption": "采样速率分布与二维麦克斯韦分布理论对照",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，全部采样时刻合并统计"
+      },
+      {
+        "id": "rf_pressure_scan",
+        "caption": "压强比随面积填充率从 0.02 到 0.20 的变化",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，N=36；φ=0.04 时约 1.13"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "ideal-gas-and-maxwell-2d",
+    "tolerance": 0.02,
+    "checks": [
+      "energy-conservation",
+      "maxwell-speed",
+      "packing-response"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

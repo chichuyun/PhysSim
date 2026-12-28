@@ -1,0 +1,252 @@
+{
+  "schema_version": "0.1",
+  "id": "dipole-field-lines",
+  "model_id": "dipole-field-lines",
+  "title": "电偶极子场线追踪与高斯定理验证",
+  "chapter_id": 4,
+  "chapter": "静电场",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "高斯定理与电偶极子场线"
+  ],
+  "engine": "grid-field",
+  "params": [
+    {
+      "key": "charge_nc",
+      "label": "电荷量 $q$",
+      "unit": "nC",
+      "min": 0.5,
+      "max": 20,
+      "default": 5,
+      "step": 0.5
+    },
+    {
+      "key": "separation_mm",
+      "label": "电荷间距 $a$",
+      "unit": "mm",
+      "min": 1,
+      "max": 20,
+      "default": 4,
+      "step": 0.5
+    },
+    {
+      "key": "n_lines",
+      "label": "场线数",
+      "unit": "条",
+      "min": 8,
+      "max": 48,
+      "default": 24,
+      "step": 2
+    },
+    {
+      "key": "line_steps",
+      "label": "单条积分步数上限",
+      "unit": "步",
+      "min": 200,
+      "max": 1500,
+      "default": 600,
+      "step": 50
+    },
+    {
+      "key": "gauss_samples",
+      "label": "高斯球面积分点数",
+      "unit": "个",
+      "min": 500,
+      "max": 8000,
+      "default": 4096,
+      "step": 256
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认偶极子 q=5 nC，a=4 mm",
+      "params": {
+        "charge_nc": 5,
+        "separation_mm": 4,
+        "n_lines": 24,
+        "line_steps": 600,
+        "gauss_samples": 4096
+      }
+    },
+    {
+      "id": "wide",
+      "label": "更远电荷间距 8 mm",
+      "params": {
+        "separation_mm": 8
+      },
+      "description": "偶极矩增大，场线更长"
+    },
+    {
+      "id": "more-lines",
+      "label": "更多场线 36 条",
+      "params": {
+        "n_lines": 36
+      },
+      "description": "采样更密"
+    },
+    {
+      "id": "precise-gauss",
+      "label": "高斯积分 8000 点",
+      "params": {
+        "gauss_samples": 8000
+      },
+      "description": "更密球面积分"
+    },
+    {
+      "id": "hot-charge",
+      "label": "更高电荷 12 nC",
+      "params": {
+        "charge_nc": 12
+      },
+      "description": "电通量同倍放大，归一化结论不变"
+    }
+  ],
+  "views": [
+    "lines",
+    "flux"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "lines",
+      "flux"
+    ],
+    "param_formulas": {
+      "charge_nc": [
+        "f_columb",
+        "f_gauss",
+        "f_dipole"
+      ],
+      "separation_mm": [
+        "f_columb",
+        "f_dipole"
+      ],
+      "line_steps": [
+        "f_line_ode"
+      ]
+    },
+    "param_readouts": [
+      "single_plus_flux_vm",
+      "expected_single_plus_vm",
+      "gauss_samples",
+      "n_lines"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "在二维截面上放等量异号点电荷 $+q$、$-q$，等间距 $a$。由库仑场的矢量叠加追踪从正电荷附近发出的电场线，用四阶 Runge–Kutta 积分；同时用 Gauss–Legendre 球面积分计算以 $+q$ 或原点为中心的球面电通量，与高斯定理给出的 $q_{\\mathrm{enc}}/\\epsilon_0$ 对照。",
+    "predict": "高斯球半径小于电荷间距且球心位于 $+q$ 时，通量是否随半径改变？若球心在偶极子中点，电通量为什么为零？把积分点数从 2000 增到 8000，数值通量误差怎样变？",
+    "pitfall": "偶极子是等量异号点电荷的极限模型；二维平面里的场线图只能代表一个截面，真正电通量是三维球面积分。高斯球包含两个异号电荷时净通量为零，并不表示场或能量为零。有限步长与有限步数会让靠外的场线提前截断，边界和近电荷初始半径都会影响可视化，不应把截断当成物理终止。",
+    "formulas": [
+      {
+        "id": "f_columb",
+        "no": 1,
+        "latex": "\\vec E(\\vec r)=k\\sum_i q_i\\frac{\\vec r-\\vec r_i}{|\\vec r-\\vec r_i|^3}",
+        "condition": "真空中的点电荷场强叠加；本模型取 $+q$ 在 $(0,a/2)$、$-q$ 在 $(0,-a/2)$",
+        "symbols": [
+          {
+            "symbol": "q",
+            "meaning": "电荷量",
+            "unit": "C"
+          },
+          {
+            "symbol": "a",
+            "meaning": "两电荷间距",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_line_ode",
+        "no": 2,
+        "latex": "\\frac{d\\vec r}{ds}=\\frac{\\vec E(\\vec r)}{|\\vec E(\\vec r)|}",
+        "condition": "以弧长为参数的电场线方程；沿电场切线方向推进",
+        "symbols": [
+          {
+            "symbol": "s",
+            "meaning": "弧长参数",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_gauss",
+        "no": 3,
+        "latex": "\\Phi_E=\\oint_S\\vec E\\cdot d\\vec S=\\frac{q_{\\rm enc}}{\\epsilon_0}",
+        "condition": "高斯定理；仅球内的净电荷决定电通量，球外电荷净贡献为 0",
+        "symbols": [
+          {
+            "symbol": "\\Phi_E",
+            "meaning": "电通量",
+            "unit": "V m"
+          },
+          {
+            "symbol": "q_{\\rm enc}",
+            "meaning": "球内净电荷",
+            "unit": "C"
+          }
+        ]
+      },
+      {
+        "id": "f_dipole",
+        "no": 4,
+        "latex": "\\vec p=q\\vec a,\\qquad \\varphi_{\\rm far}\\simeq\\frac{k\\vec p\\cdot\\hat r}{r^2}",
+        "condition": "电偶极矩；远场为点偶极近似。本软件同时用精确的两点电荷场追踪",
+        "symbols": [
+          {
+            "symbol": "\\vec p",
+            "meaning": "电偶极矩",
+            "unit": "C m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_lines",
+        "caption": "等量异号点电荷的电场线：正电荷发出、部分终止于负电荷",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，四阶 Runge–Kutta，24 条场线，600 步上限"
+      },
+      {
+        "id": "rf_flux",
+        "caption": "高斯球电通量随半径变化：包含单个电荷时恒为 q/ε0，包含两电荷时为零",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，Gauss–Legendre 球面积分 4096 点，解析对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "gauss-flux-and-coulomb-superposition",
+    "tolerance": 0.02,
+    "checks": [
+      "flux-monopole",
+      "flux-neutral",
+      "line-trace",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

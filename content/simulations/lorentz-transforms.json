@@ -1,0 +1,253 @@
+{
+  "schema_version": "0.1",
+  "id": "lorentz-transforms",
+  "model_id": "lorentz-transforms",
+  "title": "洛伦兹变换、尺缩效应与时间膨胀(μ子与飞船)",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "洛伦兹变换、时间膨胀与长度收缩"
+  ],
+  "engine": "matrix-linear",
+  "params": [
+    {
+      "key": "beta",
+      "label": "速度 $\\beta=v/c$",
+      "unit": "1",
+      "min": 0.01,
+      "max": 0.99999,
+      "default": 0.995,
+      "step": 0.005
+    },
+    {
+      "key": "proper_lifetime_us",
+      "label": "固有寿命 $\\tau_0$",
+      "unit": "μs",
+      "min": 0.1,
+      "max": 10,
+      "default": 2.2,
+      "step": 0.1
+    },
+    {
+      "key": "lab_distance_m",
+      "label": "实验室传播距离",
+      "unit": "m",
+      "min": 1,
+      "max": 1000000,
+      "default": 1000,
+      "step": 10
+    },
+    {
+      "key": "rest_length_m",
+      "label": "飞船固有长度",
+      "unit": "m",
+      "min": 0.1,
+      "max": 10000,
+      "default": 100,
+      "step": 10
+    },
+    {
+      "key": "scan_points",
+      "label": "速度扫描点数",
+      "unit": "点",
+      "min": 21,
+      "max": 501,
+      "default": 101,
+      "step": 10
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "μ子 β=0.995，τ0=2.2 μs",
+      "params": {
+        "beta": 0.995,
+        "proper_lifetime_us": 2.2,
+        "lab_distance_m": 1000,
+        "rest_length_m": 100,
+        "scan_points": 101
+      }
+    },
+    {
+      "id": "muon-low",
+      "label": "较低能 μ子 β=0.9",
+      "params": {
+        "beta": 0.9
+      }
+    },
+    {
+      "id": "ultra",
+      "label": "超高能 β=0.9999",
+      "params": {
+        "beta": 0.9999
+      }
+    },
+    {
+      "id": "long",
+      "label": "传播距离5 km",
+      "params": {
+        "lab_distance_m": 5000
+      }
+    },
+    {
+      "id": "ship",
+      "label": "飞船固有长200 m",
+      "params": {
+        "rest_length_m": 200
+      }
+    },
+    {
+      "id": "slow",
+      "label": "低速对照 β=0.1",
+      "params": {
+        "beta": 0.1
+      }
+    }
+  ],
+  "views": [
+    "gamma",
+    "contraction"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "gamma",
+      "contraction"
+    ],
+    "param_formulas": {
+      "beta": [
+        "f_gamma",
+        "f_survival"
+      ],
+      "proper_lifetime_us": [
+        "f_time",
+        "f_survival"
+      ],
+      "lab_distance_m": [
+        "f_survival"
+      ],
+      "rest_length_m": [
+        "f_length"
+      ]
+    },
+    "param_readouts": [
+      "gamma",
+      "dilated_lifetime_us",
+      "mean_decay_length_m",
+      "survival_probability",
+      "contracted_length_m"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "对速度β计算洛伦兹因子γ=1/sqrt(1-β²)，把μ子固有寿命τ0换算为实验室寿命γτ0，平均衰变长度βcγτ0，穿行给定距离的存活概率 exp(-L/(βcγτ0))；飞船静止长度L0在实验室系收缩为L0/γ。输出β从0.01到0.999的γ与收缩长度扫描。",
+    "predict": "β→1时γ、时间膨胀和长度收缩各怎样变化？为什么高速μ子比按固有寿命2.2μs估计飞得更远？在哪个参考系固有寿命最短？",
+    "pitfall": "仅匀速惯性系狭义相对论；不含加速启动、广义引力红移、Muon g-2或宇宙射线产生过程。μ子寿命以理想指数衰变描述，存活概率仅对给定实验室距离和单粒子均值；'飞船'为假想惯性飞船的固有长度，没有材料在极端加速下的结构限制。",
+    "formulas": [
+      {
+        "id": "f_gamma",
+        "no": 1,
+        "latex": "\\gamma=\\frac1{\\sqrt{1-\\beta^2}},\\qquad \\beta=\\frac{v}{c}",
+        "condition": "洛伦兹因子；真空中光速c=299792458m/s",
+        "symbols": [
+          {
+            "symbol": "\\beta",
+            "meaning": "速度与光速之比",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\gamma",
+            "meaning": "洛伦兹因子",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_time",
+        "no": 2,
+        "latex": "\\tau_{\\rm lab}=\\gamma\\tau_0,\\qquad L_{\\rm decay}=\\beta c\\gamma\\tau_0",
+        "condition": "时间膨胀、实验室系平均衰变长度；tau0为固有寿命",
+        "symbols": [
+          {
+            "symbol": "\\tau_0",
+            "meaning": "固有寿命",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_length",
+        "no": 3,
+        "latex": "L=\\frac{L_0}{\\gamma}",
+        "condition": "长度收缩；L0为静止长度，L为沿运动方向测得的长度",
+        "symbols": [
+          {
+            "symbol": "L_0",
+            "meaning": "固有长度",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_survival",
+        "no": 4,
+        "latex": "P(L_{\\rm lab})=e^{-L_{\\rm lab}/(\\beta c\\gamma\\tau_0)}",
+        "condition": "指数衰变模型下μ子穿过给定实验室距离的存活概率",
+        "symbols": [
+          {
+            "symbol": "L_{\\rm lab}",
+            "meaning": "实验室距离",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_gamma",
+        "caption": "洛伦兹因子随β增大而发散",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_contraction",
+        "caption": "尺缩效应：高速时静止长度被洛伦兹收缩",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "special-relativity-boost-kinematics",
+    "tolerance": 0.01,
+    "checks": [
+      "gamma",
+      "time-dilation",
+      "length-contraction",
+      "survival-monotonic"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

@@ -1,0 +1,282 @@
+{
+  "schema_version": "0.1",
+  "id": "grating-diffraction",
+  "model_id": "grating-diffraction",
+  "title": "光栅衍射强度、缺级与分辨本领",
+  "chapter_id": 6,
+  "chapter": "波动光学",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "光栅方程、缺级与分辨本领"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "wavelength_nm",
+      "label": "波长 $\\lambda$",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "default": 632.8,
+      "step": 1
+    },
+    {
+      "key": "period_um",
+      "label": "光栅常数 $d$",
+      "unit": "μm",
+      "min": 1,
+      "max": 20,
+      "default": 4,
+      "step": 0.5
+    },
+    {
+      "key": "slit_width_um",
+      "label": "单缝宽 $a$",
+      "unit": "μm",
+      "min": 0.2,
+      "max": 10,
+      "default": 2,
+      "step": 0.5
+    },
+    {
+      "key": "n_slits",
+      "label": "缝数 $N$",
+      "unit": "条",
+      "min": 50,
+      "max": 10000,
+      "default": 1000,
+      "step": 50
+    },
+    {
+      "key": "order_max",
+      "label": "考虑的最高级次",
+      "unit": "级",
+      "min": 1,
+      "max": 5,
+      "default": 3,
+      "step": 1
+    },
+    {
+      "key": "angle_span_deg",
+      "label": "观察角范围",
+      "unit": "°",
+      "min": 5,
+      "max": 80,
+      "default": 30,
+      "step": 1
+    },
+    {
+      "key": "samples",
+      "label": "角采样点数",
+      "unit": "点",
+      "min": 400,
+      "max": 30000,
+      "default": 12000,
+      "step": 1000
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "d=4 μm，a=2 μm，N=1000",
+      "params": {
+        "wavelength_nm": 632.8,
+        "period_um": 4,
+        "slit_width_um": 2,
+        "n_slits": 1000,
+        "order_max": 3,
+        "angle_span_deg": 30,
+        "samples": 12000
+      }
+    },
+    {
+      "id": "more-slits",
+      "label": "N=3000",
+      "params": {
+        "n_slits": 3000
+      }
+    },
+    {
+      "id": "narrow",
+      "label": "更窄缝 a=0.5 μm",
+      "params": {
+        "slit_width_um": 0.5
+      }
+    },
+    {
+      "id": "red",
+      "label": "波长400 nm",
+      "params": {
+        "wavelength_nm": 400
+      }
+    },
+    {
+      "id": "wide",
+      "label": "观察±60°",
+      "params": {
+        "angle_span_deg": 60
+      }
+    },
+    {
+      "id": "coarser",
+      "label": "更粗光栅8 μm",
+      "params": {
+        "period_um": 8
+      }
+    }
+  ],
+  "views": [
+    "pattern",
+    "orders"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "pattern",
+      "orders"
+    ],
+    "param_formulas": {
+      "wavelength_nm": [
+        "f_grating"
+      ],
+      "period_um": [
+        "f_grating"
+      ],
+      "slit_width_um": [
+        "f_envelope"
+      ],
+      "n_slits": [
+        "f_intensity",
+        "f_resolving"
+      ],
+      "order_max": [
+        "f_resolving"
+      ],
+      "angle_span_deg": [
+        "f_grating"
+      ]
+    },
+    "param_readouts": [
+      "principal_orders",
+      "missing_orders",
+      "resolving_power",
+      "max_intensity"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "沿角度的光栅强度由单缝衍射因子与N缝多光束干涉因子相乘：I=(sinβ/β)²[sin(Nα)/sinα]²/N²，α=πd sinθ/λ，β=πa sinθ/λ。软件同时列出主极大角、缺级级次与mN分辨本领；主极大周期由光栅方程d sinθ=mλ给出，d/a为整数时相应级次缺级。",
+    "predict": "光栅常数加倍时同级衍射角怎样变？缝数从1000增到3000时主极大宽度和分辨本领怎样变？当d/a=2时哪些级次消失？",
+    "pitfall": "光强公式是理想单色、远场、等宽无限长狭缝标量衍射；实际光栅还有闪耀角、相位台阶、有限深度、偏振与吸收。主极大数学上是极窄的sinc峰，需足够密集角采样才能捕捉峰值；本内核默认采样12000点，并额外给出精确主极大角用于检查。分辨本领R=mN是理想无吸收、两波长相干判据；缺级条件是d/a为整数时对应m为该整数倍数。",
+    "formulas": [
+      {
+        "id": "f_intensity",
+        "no": 1,
+        "latex": "I=I_0\\left(\\frac{\\sin\\beta}{\\beta}\\right)^2\\left(\\frac{\\sin N\\alpha}{\\sin\\alpha}\\right)^2\\frac1{N^2},",
+        "condition": "β=πa sinθ/λ为单缝因子；α=πd sinθ/λ为多缝因子",
+        "symbols": [
+          {
+            "symbol": "N",
+            "meaning": "缝数",
+            "unit": "1"
+          },
+          {
+            "symbol": "a",
+            "meaning": "单缝宽度",
+            "unit": "m"
+          },
+          {
+            "symbol": "d",
+            "meaning": "光栅常数",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_envelope",
+        "no": 2,
+        "latex": "I_{\\rm single}=\\left(\\frac{\\sin(\\pi a\\sin\\theta/\\lambda)}{\\pi a\\sin\\theta/\\lambda}\\right)^2",
+        "condition": "单缝包络；包络零点使部分主极大缺级",
+        "symbols": [
+          {
+            "symbol": "\\theta",
+            "meaning": "衍射角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_grating",
+        "no": 3,
+        "latex": "d\\sin\\theta_m=m\\lambda,\\qquad m=\\frac{d}{a}k\\ \\text{时缺级}",
+        "condition": "主极大方程；d/a为整数时m=d/a,2d/a,...缺级",
+        "symbols": [
+          {
+            "symbol": "m",
+            "meaning": "衍射级次",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_resolving",
+        "no": 4,
+        "latex": "R=\\frac{\\lambda}{\\Delta\\lambda}=mN",
+        "condition": "光栅色分辨本领；m为衍射级次，N为总缝数",
+        "symbols": [
+          {
+            "symbol": "R",
+            "meaning": "分辨本领",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_pattern",
+        "caption": "1000缝光栅角分布：窄主极大受单缝包络调制",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_orders",
+        "caption": "主极大角、缺级级次与分辨本领 mN 汇总",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "N-slit-grating-envelope-missing-orders",
+    "tolerance": 0.02,
+    "checks": [
+      "grating-equation",
+      "missing-order",
+      "resolving-power",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

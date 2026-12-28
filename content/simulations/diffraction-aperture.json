@@ -1,0 +1,239 @@
+{
+  "schema_version": "0.1",
+  "id": "diffraction-aperture",
+  "model_id": "diffraction-aperture",
+  "title": "单缝与圆孔衍射的角谱法模拟",
+  "chapter_id": 6,
+  "chapter": "波动光学",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "单缝与圆孔远场衍射"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "wavelength_nm",
+      "label": "波长 $\\lambda$",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "default": 532,
+      "step": 10
+    },
+    {
+      "key": "slit_width_um",
+      "label": "单缝宽度 $a$",
+      "unit": "μm",
+      "min": 1,
+      "max": 50,
+      "default": 10,
+      "step": 1
+    },
+    {
+      "key": "aperture_radius_um",
+      "label": "圆孔半径 $R$",
+      "unit": "μm",
+      "min": 1,
+      "max": 50,
+      "default": 10,
+      "step": 1
+    },
+    {
+      "key": "angle_span_deg",
+      "label": "观察半角",
+      "unit": "°",
+      "min": 1,
+      "max": 30,
+      "default": 10,
+      "step": 1
+    },
+    {
+      "key": "samples",
+      "label": "角采样点数",
+      "unit": "点",
+      "min": 200,
+      "max": 3000,
+      "default": 800,
+      "step": 100
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认 a=10 μm，R=10 μm",
+      "params": {
+        "wavelength_nm": 532,
+        "slit_width_um": 10,
+        "aperture_radius_um": 10,
+        "angle_span_deg": 10,
+        "samples": 800
+      }
+    },
+    {
+      "id": "narrow-slit",
+      "label": "更窄单缝 5 μm",
+      "params": {
+        "slit_width_um": 5
+      }
+    },
+    {
+      "id": "small-hole",
+      "label": "更小圆孔 5 μm",
+      "params": {
+        "aperture_radius_um": 5
+      }
+    },
+    {
+      "id": "red",
+      "label": "红光 630 nm",
+      "params": {
+        "wavelength_nm": 630
+      }
+    },
+    {
+      "id": "wide-angle",
+      "label": "观察±20°",
+      "params": {
+        "angle_span_deg": 20
+      }
+    }
+  ],
+  "views": [
+    "slit",
+    "airy"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "slit",
+      "airy"
+    ],
+    "param_formulas": {
+      "wavelength_nm": [
+        "f_slit",
+        "f_airy"
+      ],
+      "slit_width_um": [
+        "f_slit"
+      ],
+      "aperture_radius_um": [
+        "f_airy"
+      ]
+    },
+    "param_readouts": [
+      "slit_first_zero_deg",
+      "airy_first_zero_deg",
+      "airy_center_fwhm_deg",
+      "samples"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "用远场角谱(Fourier 变换)关系计算单缝与圆孔的衍射强度：单缝为 sinc²(πa sinθ/λ)，圆孔为 [2J1(x)/x]²，x=2πR sinθ/λ。数值用柱对称 Bessel J1 级数求和、等角采样和半高全宽搜索。对照第一极小角、Airy 斑半径与中央峰宽，验证波长或孔径增大/减小使衍射角反比缩放。",
+    "predict": "缝宽加倍时单缝第一极小角怎样变？圆孔半径减半时 Airy 中央斑半径怎样变？把波长从532 nm换到600 nm，角谱的衍射角如何变化？",
+    "pitfall": "这里所谓角谱法是远场 Fraunhofer 关系，不是近场角谱传播；圆孔公式假设理想圆孔、远场、标量标量波，J1级数在角度很大时也需更多项。单缝第一极小 sinθ=λ/a 和圆孔第一极小 x=3.8317 是理想公式；当前角度范围大时空间采样可能漏掉中心，内核会将角采样点数取奇数以包含0°。",
+    "formulas": [
+      {
+        "id": "f_slit",
+        "no": 1,
+        "latex": "I_{\\rm slit}=I_0\\left(\\frac{\\sin(\\pi a\\sin\\theta/\\lambda)}{\\pi a\\sin\\theta/\\lambda}\\right)^2",
+        "condition": "远场单缝；a为缝宽，θ相对于光轴",
+        "symbols": [
+          {
+            "symbol": "a",
+            "meaning": "单缝宽度",
+            "unit": "m"
+          },
+          {
+            "symbol": "\\theta",
+            "meaning": "衍射角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_airy",
+        "no": 2,
+        "latex": "I_{\\rm Airy}=I_0\\left(\\frac{2J_1(x)}{x}\\right)^2,\\qquad x=\\frac{2\\pi R\\sin\\theta}{\\lambda}",
+        "condition": "远场圆孔 Airy 斑；R为圆孔半径，J1为第一类一阶 Bessel 函数",
+        "symbols": [
+          {
+            "symbol": "R",
+            "meaning": "圆孔半径",
+            "unit": "m"
+          },
+          {
+            "symbol": "J_1",
+            "meaning": "一阶 Bessel 函数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_zero",
+        "no": 3,
+        "latex": "a\\sin\\theta_{1,\\rm slit}=\\lambda,\\qquad D\\sin\\theta_{1,\\rm Airy}=1.22\\lambda",
+        "condition": "第一极小/第一暗环条件；D=2R为圆孔直径",
+        "symbols": [
+          {
+            "symbol": "D",
+            "meaning": "圆孔直径",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_slit",
+        "caption": "单缝衍射角谱：中央极大和沿角度 sinc² 分布",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_airy",
+        "caption": "圆孔 Airy 斑衍射强度：中央峰与旁瓣",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "fraunhofer-slit-and-airy",
+    "tolerance": 0.01,
+    "checks": [
+      "first-zero",
+      "central-max",
+      "wavelength-scaling",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

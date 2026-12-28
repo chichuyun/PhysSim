@@ -1,0 +1,249 @@
+{
+  "schema_version": "0.1",
+  "id": "barrier-tunneling",
+  "model_id": "barrier-tunneling-cn",
+  "title": "方势垒量子隧穿的数值模拟",
+  "chapter_id": 0,
+  "chapter": "绪论",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "方势垒量子隧穿"
+  ],
+  "engine": "matrix-linear",
+  "params": [
+    {
+      "key": "v0_ev",
+      "label": "势垒高度 $V_0$",
+      "unit": "eV",
+      "min": 0.1,
+      "max": 1.5,
+      "default": 0.8,
+      "step": 0.05
+    },
+    {
+      "key": "width_nm",
+      "label": "势垒宽度 $a$",
+      "unit": "nm",
+      "min": 0.2,
+      "max": 2.0,
+      "default": 0.8,
+      "step": 0.05
+    },
+    {
+      "key": "energy_ev",
+      "label": "入射能量 $E_0$",
+      "unit": "eV",
+      "min": 0.15,
+      "max": 1.0,
+      "default": 0.5,
+      "step": 0.05
+    },
+    {
+      "key": "sigma_nm",
+      "label": "波包宽度 $\\sigma$",
+      "unit": "nm",
+      "min": 3,
+      "max": 10,
+      "default": 6,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "default-barrier",
+      "label": "默认势垒",
+      "params": {
+        "v0_ev": 0.8,
+        "width_nm": 0.8,
+        "energy_ev": 0.5,
+        "sigma_nm": 6
+      }
+    },
+    {
+      "id": "thin-barrier",
+      "label": "薄势垒",
+      "params": {
+        "width_nm": 0.4
+      },
+      "description": "隧穿概率显著增大"
+    },
+    {
+      "id": "high-barrier",
+      "label": "高势垒",
+      "params": {
+        "v0_ev": 1.2
+      },
+      "description": "隧穿概率指数衰减"
+    },
+    {
+      "id": "above-barrier",
+      "label": "越过势垒",
+      "params": {
+        "energy_ev": 0.95
+      },
+      "description": "$E>V_0$ 出现量子反射与干涉振荡"
+    }
+  ],
+  "views": [
+    "wavepacket",
+    "te_curve",
+    "probability"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "wavepacket",
+      "probability"
+    ],
+    "param_formulas": {
+      "v0_ev": [
+        "f_transmission",
+        "f_schro"
+      ],
+      "width_nm": [
+        "f_transmission"
+      ],
+      "energy_ev": [
+        "f_transmission",
+        "f_wavepacket"
+      ],
+      "sigma_nm": [
+        "f_wavepacket"
+      ]
+    },
+    "param_readouts": [
+      "t_cn",
+      "t_weighted",
+      "t_at_e0",
+      "norm"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "一束高斯电子波包从左侧射向矩形势垒:能量低于势垒时,一部分被反射、一部分以指数小的概率穿透。调势垒高度、宽度和入射能量,同时对照传输矩阵的 $T(E)$ 曲线与 Crank-Nicolson 波包演化的透射率。",
+    "predict": "势垒宽度从 0.8 nm 增到 1.2 nm,$T(E_0)$ 会按 $1/a$ 还是指数下降?",
+    "pitfall": "$E<V_0$ 时透射系数不为零是量子效应,不是数值泄漏;但数值网格过粗也会产生假透射,必须检查网格收敛与总概率守恒。",
+    "formulas": [
+      {
+        "id": "f_schro",
+        "no": 1,
+        "latex": "i\\hbar\\frac{\\partial\\psi}{\\partial t}=-\\frac{\\hbar^2}{2m}\\frac{\\partial^2\\psi}{\\partial x^2}+V(x)\\psi",
+        "condition": "一维、非相对论电子、势垒为理想矩形、无自旋与温度效应",
+        "symbols": [
+          {
+            "symbol": "psi",
+            "meaning": "波函数",
+            "unit": "nm^-1/2"
+          },
+          {
+            "symbol": "V",
+            "meaning": "势能",
+            "unit": "eV"
+          },
+          {
+            "symbol": "m",
+            "meaning": "电子质量",
+            "unit": "kg"
+          }
+        ]
+      },
+      {
+        "id": "f_transmission",
+        "no": 2,
+        "latex": "T=\\left[1+\\frac{V_0^2\\sinh^2(\\kappa a)}{4E(V_0-E)}\\right]^{-1},\\quad \\kappa=\\frac{\\sqrt{2m(V_0-E)}}{\\hbar}",
+        "condition": "$E < V_0$ 的矩形势垒、稳态;$E > V_0$ 时将 $\\sinh$ 换为 $\\sin$ 且 $V_0-E$ 换为 $E-V_0$",
+        "symbols": [
+          {
+            "symbol": "T",
+            "meaning": "透射系数",
+            "unit": "1"
+          },
+          {
+            "symbol": "a",
+            "meaning": "势垒宽度",
+            "unit": "nm"
+          },
+          {
+            "symbol": "E",
+            "meaning": "入射能量",
+            "unit": "eV"
+          }
+        ]
+      },
+      {
+        "id": "f_wavepacket",
+        "no": 3,
+        "latex": "\\psi(x,0)\\propto \\exp\\!\\left[-\\frac{(x-x_0)^2}{4\\sigma^2}\\right]e^{ik_0x},\\quad k_0=\\frac{\\sqrt{2mE_0}}{\\hbar}",
+        "condition": "向右入射的高斯波包、中心距势垒足够远、最小不确定度",
+        "symbols": [
+          {
+            "symbol": "sigma",
+            "meaning": "波包空间宽度",
+            "unit": "nm"
+          },
+          {
+            "symbol": "x0",
+            "meaning": "波包初始中心",
+            "unit": "nm"
+          },
+          {
+            "symbol": "k0",
+            "meaning": "中心波数",
+            "unit": "nm^-1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_te_curve",
+        "caption": "三种势垒参数下 $\\log_{10} T$ 随入射能量的变化与 $E_0$ 标记",
+        "kind": "sweep_or_validation",
+        "source": "软件复算:phys-core 0.1.0,传输矩阵与解析式核对"
+      },
+      {
+        "id": "rf_wavepacket",
+        "caption": "高斯波包入射方势垒的五个时刻概率密度",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,Crank-Nicolson,默认参数"
+      },
+      {
+        "id": "rf_probability",
+        "caption": "左区、势垒区与右区概率随时间的演化",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,总概率守恒误差约 $1\\times 10^{-10}$"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "rectangular-barrier-transmission",
+    "tolerance": 0.05,
+    "expected_order": 2,
+    "checks": [
+      "analytic",
+      "conservation",
+      "convergence"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

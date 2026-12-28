@@ -1,0 +1,325 @@
+{
+  "schema_version": "0.1",
+  "id": "conductor-frame-braking",
+  "model_id": "conductor-frame-braking",
+  "title": "导体框进出磁场的制动",
+  "chapter_id": 5,
+  "chapter": "磁场与电磁感应",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "法拉第电磁感应与自感制动"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "field_t",
+      "label": "磁感应强度 $B$",
+      "unit": "T",
+      "min": 0.05,
+      "max": 2,
+      "default": 0.5,
+      "step": 0.05
+    },
+    {
+      "key": "side_mm",
+      "label": "方框边长 $l$",
+      "unit": "mm",
+      "min": 20,
+      "max": 200,
+      "default": 100,
+      "step": 5
+    },
+    {
+      "key": "mass_kg",
+      "label": "方框质量 $m$",
+      "unit": "kg",
+      "min": 0.005,
+      "max": 0.1,
+      "default": 0.02,
+      "step": 0.005
+    },
+    {
+      "key": "resistance_ohm",
+      "label": "总电阻 $R$",
+      "unit": "Ω",
+      "min": 0.002,
+      "max": 1,
+      "default": 0.01,
+      "step": 0.002
+    },
+    {
+      "key": "inductance_h",
+      "label": "自感 $L$",
+      "unit": "H",
+      "min": 1e-05,
+      "max": 0.01,
+      "default": 0.0001,
+      "step": 5e-05
+    },
+    {
+      "key": "field_length_mm",
+      "label": "磁场区长度 $d$",
+      "unit": "mm",
+      "min": 100,
+      "max": 800,
+      "default": 300,
+      "step": 20
+    },
+    {
+      "key": "speed_m_s",
+      "label": "初速度 $v_0$",
+      "unit": "m/s",
+      "min": 0.5,
+      "max": 10,
+      "default": 3,
+      "step": 0.5
+    },
+    {
+      "key": "initial_offset_mm",
+      "label": "初始左边界位置",
+      "unit": "mm",
+      "min": -300,
+      "max": 0,
+      "default": -50,
+      "step": 5
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认 3 m/s 进入 0.5 T 磁场",
+      "params": {
+        "field_t": 0.5,
+        "side_mm": 100,
+        "mass_kg": 0.02,
+        "resistance_ohm": 0.01,
+        "inductance_h": 0.0001,
+        "field_length_mm": 300,
+        "speed_m_s": 3,
+        "initial_offset_mm": -50
+      }
+    },
+    {
+      "id": "strong",
+      "label": "更强磁场 1.0 T",
+      "params": {
+        "field_t": 1
+      }
+    },
+    {
+      "id": "low-r",
+      "label": "更低电阻 0.003 Ω",
+      "params": {
+        "resistance_ohm": 0.003
+      }
+    },
+    {
+      "id": "inductance",
+      "label": "更大自感 0.001 H",
+      "params": {
+        "inductance_h": 0.001
+      }
+    },
+    {
+      "id": "slow",
+      "label": "初速 2 m/s",
+      "params": {
+        "speed_m_s": 2
+      }
+    },
+    {
+      "id": "long-field",
+      "label": "更长磁场区 500 mm",
+      "params": {
+        "field_length_mm": 500
+      }
+    }
+  ],
+  "views": [
+    "motion",
+    "circuit",
+    "energy"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "motion",
+      "circuit",
+      "energy"
+    ],
+    "param_formulas": {
+      "field_t": [
+        "f_emf",
+        "f_force",
+        "f_circuit"
+      ],
+      "side_mm": [
+        "f_emf",
+        "f_force"
+      ],
+      "mass_kg": [
+        "f_force"
+      ],
+      "resistance_ohm": [
+        "f_circuit"
+      ],
+      "inductance_h": [
+        "f_circuit"
+      ],
+      "speed_m_s": [
+        "f_emf",
+        "f_force"
+      ]
+    },
+    "param_readouts": [
+      "final_v_m_s",
+      "peak_current_a",
+      "exited_field",
+      "energy_balance_rel_error"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "边长 l、质量 m、电阻 R、自感 L 的方形导体框从无场区沿 x 方向进入宽 d 的匀强磁场区。框与磁场重叠长度决定外磁通 Φ=Bl\\,overlap(x)。由法拉第定律得动生电动势 ε=-dΦ/dt，列 RL 方程 L di/dt=ε-Ri；安培力 F=i\\,dΦ/dx 反作用于速度，积分三阶段运动并核对初动能=末动能+磁场能+焦耳热。",
+    "predict": "为什么导体框完全在均匀磁场内时电流会按 L/R 衰减而没有持续驱动力？增大电阻或自感会怎样改变制动？进入和离开阶段感生电流方向为何相反，但安培力都阻碍运动？",
+    "pitfall": "本模型仅一个集总电流回路，假设磁场边界理想突变、线框刚性且忽略辐射与温升改变电阻。进入/离开时只有一竖边在磁场内，完全进入后磁通不变，但因自感电流不会立刻消失；若初速不足以穿出，会在离开段中途停下。方程在边界重叠处用光滑数值导数近似，极小尺度存在边界离散误差。",
+    "formulas": [
+      {
+        "id": "f_emf",
+        "no": 1,
+        "latex": "\\varepsilon=-\\frac{d\\Phi}{dt}=-Blv\\,s(x),\\qquad \\Phi=Bl\\,\\mathrm{overlap}(x)",
+        "condition": "仅在框边跨过磁场边界时；s(x)=d overlap/dx=±1 进入/离开，完全在磁场内 s=0",
+        "symbols": [
+          {
+            "symbol": "B",
+            "meaning": "磁感应强度",
+            "unit": "T"
+          },
+          {
+            "symbol": "l",
+            "meaning": "方框边长",
+            "unit": "m"
+          },
+          {
+            "symbol": "v",
+            "meaning": "速度",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_circuit",
+        "no": 2,
+        "latex": "L\\frac{di}{dt}+Ri=\\varepsilon",
+        "condition": "一匝闭合回路自感与电阻；初始电流为0",
+        "symbols": [
+          {
+            "symbol": "L",
+            "meaning": "自感",
+            "unit": "H"
+          },
+          {
+            "symbol": "i",
+            "meaning": "感生电流",
+            "unit": "A"
+          },
+          {
+            "symbol": "R",
+            "meaning": "电阻",
+            "unit": "Ω"
+          }
+        ]
+      },
+      {
+        "id": "f_force",
+        "no": 3,
+        "latex": "m\\frac{dv}{dt}=iBl\\,s(x),\\qquad x<0\\ \\text{或}\\ x+l>d\\ \\text{时}\\ s\\ne0",
+        "condition": "楞次定律：安培力方向始终与相对运动相反；完全进入后净磁力为0",
+        "symbols": [
+          {
+            "symbol": "m",
+            "meaning": "方框质量",
+            "unit": "kg"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 4,
+        "latex": "\\frac12mv_0^2=\\frac12mv^2+\\frac12Li^2+\\int_0^{t}R i^2\\,dt",
+        "condition": "能量守恒；数值积分同时累计焦耳热，报告相对闭合误差",
+        "symbols": [
+          {
+            "symbol": "v_0",
+            "meaning": "初速度",
+            "unit": "m/s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_position",
+        "caption": "导体框进入、完全在磁场内与离开三阶段的位置—时间曲线",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4 3000 步，自感 0.1 mH"
+      },
+      {
+        "id": "rf_velocity",
+        "caption": "导体框受安培阻力减速，离开磁场后速度平台",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，初速3 m/s，末速约1.65 m/s"
+      },
+      {
+        "id": "rf_current",
+        "caption": "感生电流随进入/离开反向，完全在磁场内按 L/R 衰减",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，峰值约11.6 A"
+      },
+      {
+        "id": "rf_energy",
+        "kind": "software_recompute",
+        "caption": "导体框制动过程的动能衰减与自感磁场能储存",
+        "source": "软件复算扩展：data/m32/frame_energy.csv；综合同题学生论文的楞次定律、RL 电流与能量守恒结果"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "lumped-rl-frame-energy-balance",
+    "tolerance": 0.01,
+    "checks": [
+      "lorentz-braking",
+      "rl-current",
+      "energy-balance",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

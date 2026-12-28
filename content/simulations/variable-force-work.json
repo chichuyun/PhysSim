@@ -1,0 +1,269 @@
+{
+  "schema_version": "0.1",
+  "id": "variable-force-work",
+  "model_id": "variable-force-work",
+  "title": "变力做功、功率与动能定理",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "变力做功、功率与动能定理"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "mass",
+      "label": "质量 $m$",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 5,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "f0",
+      "label": "恒力分量 $F_0$",
+      "unit": "N",
+      "min": -10,
+      "max": 20,
+      "default": 2.0,
+      "step": 0.5
+    },
+    {
+      "key": "k",
+      "label": "刚度 $k$",
+      "unit": "N/m",
+      "min": -5,
+      "max": 20,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "v0",
+      "label": "初速度 $v_0$",
+      "unit": "m/s",
+      "min": -5,
+      "max": 5,
+      "default": 0.0,
+      "step": 0.1
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 0.5,
+      "max": 8,
+      "default": 4.0,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认",
+      "params": {
+        "mass": 1.0,
+        "f0": 2.0,
+        "k": 1.0,
+        "v0": 0.0,
+        "t_end": 4.0
+      }
+    },
+    {
+      "id": "spring",
+      "label": "弹簧回复力",
+      "params": {
+        "f0": 0.0,
+        "k": 2.0,
+        "v0": 4.0,
+        "t_end": 3.0
+      },
+      "description": "$W$ 与 $E_k$ 交替换号,机械能守恒"
+    },
+    {
+      "id": "constant",
+      "label": "恒力",
+      "params": {
+        "f0": 4.0,
+        "k": 0.0,
+        "v0": 0.0,
+        "t_end": 2.0
+      },
+      "description": "匀加速直线运动"
+    },
+    {
+      "id": "opposing",
+      "label": "减速变力",
+      "params": {
+        "f0": -2.0,
+        "k": 2.0,
+        "v0": 3.0,
+        "t_end": 2.0
+      }
+    }
+  ],
+  "views": [
+    "motion",
+    "power_time",
+    "work_energy"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "motion",
+      "power_time",
+      "work_energy"
+    ],
+    "param_formulas": {
+      "mass": [
+        "f_newton",
+        "f_work"
+      ],
+      "f0": [
+        "f_force",
+        "f_power"
+      ],
+      "k": [
+        "f_force"
+      ],
+      "v0": [
+        "f_work"
+      ],
+      "t_end": [
+        "f_work"
+      ]
+    },
+    "param_readouts": [
+      "x",
+      "v",
+      "power",
+      "work_residual"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "质点在位置相关力 $F(x)=F_0-kx$ 作用下做直线运动:观察力、速度、功率 $P=Fv$、累计功 $W=\\int F\\,\\mathrm{d}x$ 与动能 $E_k$ 的同步变化,验证动能定理 $W=\\Delta E_k$。",
+    "predict": "功率在何时变号?弹簧模型中 $W(t)$ 与 $E_k(t)$ 互补时总机械能是否守恒?",
+    "pitfall": "功与功率都是标量但可为负;$W=Fx$ 只适用于恒力;必须沿轨迹积分 $F\\,\\mathrm{d}x$ 并与末动能减初动能比较,而不是只看末时刻的力。",
+    "formulas": [
+      {
+        "id": "f_force",
+        "no": 1,
+        "latex": "F(x)=F_0-kx",
+        "condition": "一维、力只与位置有关(线性弹簧+恒力)",
+        "symbols": [
+          {
+            "symbol": "F0",
+            "meaning": "恒力分量",
+            "unit": "N"
+          },
+          {
+            "symbol": "k",
+            "meaning": "刚度",
+            "unit": "N/m"
+          },
+          {
+            "symbol": "x",
+            "meaning": "位置",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_newton",
+        "no": 2,
+        "latex": "m\\ddot x=F(x)",
+        "condition": "质点、忽略摩擦,初速度 $v_0$",
+        "symbols": [
+          {
+            "symbol": "m",
+            "meaning": "质量",
+            "unit": "kg"
+          }
+        ]
+      },
+      {
+        "id": "f_power",
+        "no": 3,
+        "latex": "P=F(x)\\,v",
+        "condition": "瞬时功率定义",
+        "symbols": [
+          {
+            "symbol": "P",
+            "meaning": "功率",
+            "unit": "W"
+          },
+          {
+            "symbol": "v",
+            "meaning": "速度",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_work",
+        "no": 4,
+        "latex": "W=\\int_{x_0}^{x}F(x')\\,dx'=\\tfrac12mv^2-\\tfrac12mv_0^2",
+        "condition": "质点、只有该变力做功",
+        "symbols": [
+          {
+            "symbol": "W",
+            "meaning": "功",
+            "unit": "J"
+          },
+          {
+            "symbol": "v0",
+            "meaning": "初速度",
+            "unit": "m/s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_power",
+        "caption": "变力 $F(t)$ 与瞬时功率 $P(t)=Fv$(默认参数)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s"
+      },
+      {
+        "id": "rf_work_energy",
+        "caption": "累计功 $W(t)$ 与动能 $E_k(t)$ 对照:差值 $2.9\\times10^{-15}\\ \\mathrm{J}$",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0;弹簧预设下显示能量交替转化"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "constant-force-kinematics",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "work-energy",
+      "conservation"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

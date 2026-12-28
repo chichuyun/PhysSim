@@ -1,0 +1,296 @@
+{
+  "schema_version": "0.1",
+  "id": "beats-timbre-spectrum",
+  "model_id": "beats-timbre-spectrum",
+  "title": "拍与乐器音的时域合成频谱",
+  "chapter_id": 2,
+  "chapter": "简谐振动与机械波",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "同方向振动合成、拍与频谱"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "f1",
+      "label": "基音频率 $f_1$",
+      "unit": "Hz",
+      "min": 100,
+      "max": 440,
+      "default": 440.0,
+      "step": 1
+    },
+    {
+      "key": "beat_hz",
+      "label": "拍频 $\\Delta f$",
+      "unit": "Hz",
+      "min": 1,
+      "max": 12,
+      "default": 4.0,
+      "step": 0.1
+    },
+    {
+      "key": "harmonics",
+      "label": "谐波数 $K$",
+      "unit": "1",
+      "min": 1,
+      "max": 8,
+      "default": 1,
+      "step": 1
+    },
+    {
+      "key": "rolloff",
+      "label": "谱衰减指数 $p$",
+      "unit": "1",
+      "min": 0.5,
+      "max": 2.5,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "even_gain",
+      "label": "偶次谐波增益 $g_e$",
+      "unit": "1",
+      "min": 0,
+      "max": 1,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "duration",
+      "label": "观测时长",
+      "unit": "s",
+      "min": 0.5,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.25
+    }
+  ],
+  "presets": [
+    {
+      "id": "pure",
+      "label": "纯双音拍频",
+      "params": {
+        "f1": 440,
+        "beat_hz": 4,
+        "harmonics": 1
+      },
+      "description": "时域包络周期 $1/\\Delta f=0.25\\ \\mathrm{s}$"
+    },
+    {
+      "id": "flute",
+      "label": "柔和长笛音色",
+      "params": {
+        "harmonics": 4,
+        "rolloff": 2.0
+      },
+      "description": "高次谐波快速衰减"
+    },
+    {
+      "id": "guitar",
+      "label": "明亮拨弦音色",
+      "params": {
+        "harmonics": 8,
+        "rolloff": 0.8
+      },
+      "description": "高次谐波丰富，频谱质心升高"
+    },
+    {
+      "id": "clarinet",
+      "label": "近似单簧管奇次谐波",
+      "params": {
+        "harmonics": 7,
+        "rolloff": 1.2,
+        "even_gain": 0.0
+      },
+      "description": "偶次谐波被抑制"
+    },
+    {
+      "id": "slow",
+      "label": "慢拍 2 Hz",
+      "params": {
+        "beat_hz": 2.0,
+        "duration": 2.0
+      },
+      "description": "拍周期变为 0.5 s"
+    }
+  ],
+  "views": [
+    "waveform",
+    "spectrum",
+    "timbre"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "waveform",
+      "spectrum",
+      "timbre"
+    ],
+    "param_formulas": {
+      "f1": [
+        "f_pair",
+        "f_beat"
+      ],
+      "beat_hz": [
+        "f_pair",
+        "f_beat"
+      ],
+      "harmonics": [
+        "f_pair"
+      ],
+      "rolloff": [
+        "f_amp"
+      ],
+      "even_gain": [
+        "f_amp"
+      ],
+      "duration": [
+        "f_resolution"
+      ]
+    },
+    "param_readouts": [
+      "wave",
+      "rms",
+      "peak1_hz",
+      "peak2_hz"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "两个频率相差 $\\Delta f$ 的谐波梳叠加：基频附近形成拍振，谐波阶数与谱衰减指数决定乐器音色。内核按 8192 Hz 采样，合成时域波形，并用 Hann 窗 FFT 同时读出差拍、基频双峰、谱质心与 Parseval 能量误差。",
+    "predict": "谐波数为 1 时，包络相邻极小值相隔多少秒？把衰减指数 $p$ 从 0.8 调到 2.0，谱质心与听感明暗怎样变化？为何偶次谐波增益为 0 时，波形仍不等于纯正弦？",
+    "pitfall": "观测时长 $T$ 决定频率分辨率 $\\Delta f_{\\mathrm{res}}=1/T$，补零只能插值谱线，不能提高物理分辨本领；高于 Nyquist 频率的谐波会混叠。拍频是两音频率之差，不是平均频率；音色由各谐波相对幅度决定，不是由基频决定。",
+    "formulas": [
+      {
+        "id": "f_pair",
+        "no": 1,
+        "latex": "x(t)=\\frac{1}{\\sum_{k=1}^{K}a_k}\\sum_{k=1}^{K}a_k\\left[\\sin(2\\pi k f_1t)+\\sin(2\\pi k(f_1+\\Delta f)t)\\right]",
+        "condition": "两个同相起振的谐波梳，采样率 8192 Hz；第 $k$ 次谐波幅值为 $a_k$",
+        "symbols": [
+          {
+            "symbol": "K",
+            "meaning": "谐波总数",
+            "unit": "1"
+          },
+          {
+            "symbol": "f_1",
+            "meaning": "较低音的基频",
+            "unit": "Hz"
+          },
+          {
+            "symbol": "\\Delta f",
+            "meaning": "拍频",
+            "unit": "Hz"
+          },
+          {
+            "symbol": "a_k",
+            "meaning": "第 k 次谐波幅值",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_amp",
+        "no": 2,
+        "latex": "a_k=k^{-p}g_k,\\qquad g_k=\\begin{cases}1,&k\\ \\text{odd}\\\\g_e,&k\\ \\text{even}\\end{cases}",
+        "condition": "$k=1,\\ldots,K$；$p$ 控制谐波滚降，$g_e=0$ 时只保留奇次谐波",
+        "symbols": [
+          {
+            "symbol": "p",
+            "meaning": "谱衰减指数",
+            "unit": "1"
+          },
+          {
+            "symbol": "g_e",
+            "meaning": "偶次谐波增益",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_beat",
+        "no": 3,
+        "latex": "\\nu_{\\mathrm{beat}}=|\\Delta f|,\\qquad T_{\\mathrm{beat}}=\\frac{1}{|\\Delta f|}",
+        "condition": "等幅双音、无多谐波时包络严格按此周期起伏；多谐波时各对谐波有各自的拍频",
+        "symbols": [
+          {
+            "symbol": "\\nu_{\\mathrm{beat}}",
+            "meaning": "拍频",
+            "unit": "Hz"
+          },
+          {
+            "symbol": "T_{\\mathrm{beat}}",
+            "meaning": "拍周期",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_resolution",
+        "no": 4,
+        "latex": "\\Delta f_{\\mathrm{res}}=\\frac{1}{T_{\\mathrm{obs}}}",
+        "condition": "矩形窗的主瓣分辨率量级；Hann 窗会加宽主瓣但压低旁瓣",
+        "symbols": [
+          {
+            "symbol": "T_{\\mathrm{obs}}",
+            "meaning": "观测时长",
+            "unit": "s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_waveform",
+        "caption": "纯双音 440 Hz 与 444 Hz 的时域波形及拍频包络($|\\cos(\\pi\\Delta ft)|$ 上界)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，$f_1=440\\ \\mathrm{Hz}$，$\\Delta f=4\\ \\mathrm{Hz}$，8192 Hz 采样"
+      },
+      {
+        "id": "rf_spectrum",
+        "caption": "四种音色的归一化幅度谱：纯音、柔和、明亮与偶次抑制",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，Hann 窗 FFT，基频 440 Hz，拍频 4 Hz"
+      },
+      {
+        "id": "rf_timbre",
+        "caption": "谱质心随谱衰减指数 $p$ 的变化($K=8$，基频 440 Hz)",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，$p\\in[0.5,2.5]$"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "two-tone-beat-and-parseval",
+    "tolerance": 0.01,
+    "expected_order": 1,
+    "checks": [
+      "analytic",
+      "parseval",
+      "spectrum-peaks"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

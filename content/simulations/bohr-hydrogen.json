@@ -1,0 +1,239 @@
+{
+  "schema_version": "0.1",
+  "id": "bohr-hydrogen",
+  "model_id": "bohr-hydrogen",
+  "title": "玻尔氢原子模型与光谱跃迁(巴尔末系与里德伯常数)",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "玻尔氢原子模型与能级跃迁"
+  ],
+  "engine": "matrix-linear",
+  "params": [
+    {
+      "key": "n_low",
+      "label": "低能级主量子数 $n_f$",
+      "unit": "1",
+      "min": 1,
+      "max": 8,
+      "default": 2,
+      "step": 1
+    },
+    {
+      "key": "n_max",
+      "label": "最高跃迁主量子数",
+      "unit": "1",
+      "min": 2,
+      "max": 20,
+      "default": 8,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "巴尔末系 n=2，到8",
+      "params": {
+        "n_low": 2,
+        "n_max": 8
+      }
+    },
+    {
+      "id": "lyman",
+      "label": "赖曼系 n=1",
+      "params": {
+        "n_low": 1,
+        "n_max": 8
+      }
+    },
+    {
+      "id": "paschen",
+      "label": "帕邢系 n=3",
+      "params": {
+        "n_low": 3,
+        "n_max": 10
+      }
+    },
+    {
+      "id": "balmer-more",
+      "label": "巴尔末到12",
+      "params": {
+        "n_low": 2,
+        "n_max": 12
+      }
+    },
+    {
+      "id": "bracket",
+      "label": "布拉开系 n=4",
+      "params": {
+        "n_low": 4,
+        "n_max": 12
+      }
+    },
+    {
+      "id": "high",
+      "label": "高激发到15",
+      "params": {
+        "n_low": 2,
+        "n_max": 15
+      }
+    }
+  ],
+  "views": [
+    "levels",
+    "spectrum"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "levels",
+      "spectrum"
+    ],
+    "param_formulas": {
+      "n_low": [
+        "f_rydberg",
+        "f_energy"
+      ],
+      "n_max": [
+        "f_rydberg",
+        "f_energy"
+      ]
+    },
+    "param_readouts": [
+      "series_name",
+      "n_low",
+      "n_max",
+      "wavelength_nm",
+      "photon_energy_ev",
+      "ground_energy_ev",
+      "series_limit_nm"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "由玻尔假设得定态能量 En=-R_H hc/n²、频率跃迁 hν=En-Em=R_H hc(1/n_f²-1/n_i²)。本实现采用氢原子Rydberg常数R_H=10967758.34m^-1，取约化质量修正；列出能级n=1..n_max以及n_low固定、n_i=n_low+1..n_max的谱线波长、光子能量、频率和线系极限。",
+    "predict": "巴尔末Hα线约656 nm对应哪两个能级跃迁？n_i→∞时同一线系波长极限怎样由Rydberg公式给出？如果改用R∞而不按氢核约化质量修正，波长会偏多少？",
+    "pitfall": "玻尔模型只适用于单电子类氢离子且忽略精细结构、超精细、兰姆位移、轨道椭圆与相对论Dirac修正；波长是真空值，未换算空气中折射率。R_H采用氢约化质量，与R∞略有差异；由于玻尔模型能级按1/n²，谱线为理想无限窄δ线，实际有自然展宽、多普勒与压力展宽。",
+    "formulas": [
+      {
+        "id": "f_energy",
+        "no": 1,
+        "latex": "E_n=-\\frac{R_Hhc}{n^2},\\qquad E_1\\simeq-13.598287\\,\\mathrm{eV}",
+        "condition": "玻尔氢原子定态能级；R_H为氢Rydberg常数(约化质量修正)",
+        "symbols": [
+          {
+            "symbol": "n",
+            "meaning": "主量子数",
+            "unit": "1"
+          },
+          {
+            "symbol": "R_H",
+            "meaning": "氢里德伯常数",
+            "unit": "m^-1"
+          }
+        ]
+      },
+      {
+        "id": "f_rydberg",
+        "no": 2,
+        "latex": "\\frac1\\lambda=R_H\\left(\\frac1{n_f^2}-\\frac1{n_i^2}\\right),\\qquad n_i>n_f",
+        "condition": "里德伯公式；氢原子巴尔末系n_f=2为可见光",
+        "symbols": [
+          {
+            "symbol": "\\lambda",
+            "meaning": "真空波长",
+            "unit": "m"
+          },
+          {
+            "symbol": "n_f",
+            "meaning": "低能级",
+            "unit": "1"
+          },
+          {
+            "symbol": "n_i",
+            "meaning": "高能级",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_freq",
+        "no": 3,
+        "latex": "h\\nu=E_{n_i}-E_{n_f}=R_Hhc\\left(\\frac1{n_f^2}-\\frac1{n_i^2}\\right)",
+        "condition": "频率条件；c=λν，光子能量用MeV或eV换算",
+        "symbols": [
+          {
+            "symbol": "\\nu",
+            "meaning": "频率",
+            "unit": "Hz"
+          },
+          {
+            "symbol": "h",
+            "meaning": "普朗克常数",
+            "unit": "J s"
+          }
+        ]
+      },
+      {
+        "id": "f_limit",
+        "no": 4,
+        "latex": "\\lambda_\\infty=\\frac{n_f^2}{R_H}",
+        "condition": "线系极限(n_i→∞)；默认巴尔末系n_f=2对应约364.7nm",
+        "symbols": [
+          {
+            "symbol": "\\lambda_\\infty",
+            "meaning": "线系限波长",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_levels",
+        "caption": "玻尔氢原子能级：En=-13.6eV/n2负能级",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_spectrum",
+        "caption": "巴尔末系发射谱线波长",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "bohr-rydberg-series",
+    "tolerance": 0.01,
+    "checks": [
+      "energy-levels",
+      "balmer-alpha",
+      "rydberg",
+      "series-limit"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

@@ -1,0 +1,320 @@
+{
+  "schema_version": "0.1",
+  "id": "charged-droplet-deflection",
+  "model_id": "charged-droplet-deflection",
+  "title": "静电偏转场中带电液滴的轨迹模拟",
+  "chapter_id": 4,
+  "chapter": "静电场",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "带电粒子在匀强电场中的偏转"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "voltage_v",
+      "label": "偏转电压 $U$",
+      "unit": "V",
+      "min": 10,
+      "max": 500,
+      "default": 50,
+      "step": 5
+    },
+    {
+      "key": "gap_mm",
+      "label": "板间距 $d$",
+      "unit": "mm",
+      "min": 10,
+      "max": 30,
+      "default": 20,
+      "step": 1
+    },
+    {
+      "key": "plate_length_mm",
+      "label": "偏转板长度 $L$",
+      "unit": "mm",
+      "min": 40,
+      "max": 200,
+      "default": 80,
+      "step": 5
+    },
+    {
+      "key": "drift_mm",
+      "label": "出口到屏幕漂移距离 $D$",
+      "unit": "mm",
+      "min": 0,
+      "max": 200,
+      "default": 60,
+      "step": 5
+    },
+    {
+      "key": "speed_m_s",
+      "label": "入口水平速度 $v_0$",
+      "unit": "m/s",
+      "min": 0.5,
+      "max": 5,
+      "default": 2,
+      "step": 0.1
+    },
+    {
+      "key": "radius_um",
+      "label": "液滴半径 $r$",
+      "unit": "μm",
+      "min": 2,
+      "max": 30,
+      "default": 8,
+      "step": 0.5
+    },
+    {
+      "key": "charge_fc",
+      "label": "液滴电荷 $q$",
+      "unit": "fC",
+      "min": 1,
+      "max": 50,
+      "default": 10,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认 50 V、20 mm 板距",
+      "params": {
+        "voltage_v": 50,
+        "gap_mm": 20,
+        "plate_length_mm": 80,
+        "drift_mm": 60,
+        "speed_m_s": 2,
+        "radius_um": 8,
+        "charge_fc": 10
+      },
+      "description": "出射偏转 1.48 mm，屏幕 3.70 mm"
+    },
+    {
+      "id": "higher",
+      "label": "更高电压 60 V",
+      "params": {
+        "voltage_v": 60
+      },
+      "description": "偏转更大但尚未撞板"
+    },
+    {
+      "id": "impact",
+      "label": "强电场 300 V",
+      "params": {
+        "voltage_v": 300
+      },
+      "description": "液滴撞击上极板"
+    },
+    {
+      "id": "heavy",
+      "label": "较大液滴 12 μm",
+      "params": {
+        "radius_um": 12
+      },
+      "description": "质量大、重力相对更强"
+    },
+    {
+      "id": "high-charge",
+      "label": "更高电荷 20 fC",
+      "params": {
+        "charge_fc": 20
+      },
+      "description": "字段力更强，可能撞板"
+    },
+    {
+      "id": "slow",
+      "label": "更慢入口 1 m/s",
+      "params": {
+        "voltage_v": 10,
+        "speed_m_s": 1,
+        "plate_length_mm": 100
+      },
+      "description": "重力使液滴撞击下极板"
+    }
+  ],
+  "views": [
+    "trajectory",
+    "force"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "trajectory",
+      "force"
+    ],
+    "param_formulas": {
+      "voltage_v": [
+        "f_field",
+        "f_force",
+        "f_exit"
+      ],
+      "gap_mm": [
+        "f_field",
+        "f_force",
+        "f_exit"
+      ],
+      "plate_length_mm": [
+        "f_exit"
+      ],
+      "speed_m_s": [
+        "f_exit"
+      ],
+      "charge_fc": [
+        "f_force",
+        "f_exit"
+      ],
+      "radius_um": [
+        "f_mass"
+      ]
+    },
+    "param_readouts": [
+      "screen_y_mm",
+      "exit_y_mm",
+      "accel_m_s2",
+      "hits_plate"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "半径 $r$、电荷 $q$ 的液滴以水平速度 $v_0$ 进入间距 $d$、长度 $L$ 的平行板偏转场。板间电场 $E=U/d$ 取竖直向上，液滴受向上电场力与向下重力，内部做类平抛运动；出射后无场区做匀速直线运动到屏幕。若液滴在到达出口前撞上极板则轨迹终止。",
+    "predict": "保持几何不变，把电压从 10 V 增到 60 V，液滴偏转方向可能怎样改变？求使电场力恰好平衡重力的电压，并解释为什么它可能是几十伏。把液滴半径增至 12 μm 时加速度怎样变？",
+    "pitfall": "这里把液滴看成一个带电点粒子，半径只用于求质量 $m=4\\pi\\rho r^3/3$，不模拟内部电荷分布、表面张力或蒸发。匀强场忽略边缘效应且忽略空气阻力与浮力；电压过低时重力使液滴撞下板，电压过高时撞上板。平衡电压 $U_{\\rm eq}=mgd/q$ 不是零；液滴电荷取 fC 量级，不能把宏观带电体参数直接套用。",
+    "formulas": [
+      {
+        "id": "f_field",
+        "no": 1,
+        "latex": "E=\\frac{U}{d}",
+        "condition": "板间匀强电场近似；本模型取电场向上，电压为正",
+        "symbols": [
+          {
+            "symbol": "U",
+            "meaning": "板间电压",
+            "unit": "V"
+          },
+          {
+            "symbol": "d",
+            "meaning": "板间距",
+            "unit": "m"
+          },
+          {
+            "symbol": "E",
+            "meaning": "电场强度",
+            "unit": "V/m"
+          }
+        ]
+      },
+      {
+        "id": "f_mass",
+        "no": 2,
+        "latex": "m=\\frac{4}{3}\\pi\\rho r^3",
+        "condition": "液滴近似为密度 $\\rho=1000$ kg/m³ 的球形水滴；半径变化只通过质量影响动力学",
+        "symbols": [
+          {
+            "symbol": "m",
+            "meaning": "液滴质量",
+            "unit": "kg"
+          },
+          {
+            "symbol": "r",
+            "meaning": "液滴半径",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_force",
+        "no": 3,
+        "latex": "F_y=qE-mg,\\qquad a_y=\\frac{qE-mg}{m}",
+        "condition": "坚直向上为正；水平方向无电场力，$v_x=v_0$ 恒定",
+        "symbols": [
+          {
+            "symbol": "q",
+            "meaning": "液滴电荷",
+            "unit": "C"
+          },
+          {
+            "symbol": "g",
+            "meaning": "重力加速度",
+            "unit": "m/s²"
+          }
+        ]
+      },
+      {
+        "id": "f_exit",
+        "no": 4,
+        "latex": "y_{\\rm exit}=\\frac{(qU/d-mg)L^2}{2mv_0^2},\\qquad y_{\\rm screen}=y_{\\rm exit}+\\frac{(qU/d-mg)L}{mv_0}\\frac{D}{v_0}",
+        "condition": "液滴不撞板的出射偏转与屏幕偏转；若预计 $|y(t)|>d/2$ 且发生在 $x<L$ 内，则按撞板事件终止",
+        "symbols": [
+          {
+            "symbol": "L",
+            "meaning": "偏转板长度",
+            "unit": "m"
+          },
+          {
+            "symbol": "v_0",
+            "meaning": "入口速度",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "D",
+            "meaning": "漂移距离",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_trajectory",
+        "caption": "默认液滴在偏转板内向上弯曲、出射后匀速漂移到屏幕",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，出射 y=1.48 mm，屏幕 y=3.70 mm"
+      },
+      {
+        "id": "rf_voltage",
+        "caption": "屏幕偏转随电压的变化与撞板阈值",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，16 个电压点；高电压撞击上板"
+      },
+      {
+        "id": "rf_charge",
+        "caption": "屏幕偏转随液滴电荷的变化",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，12 个电荷点；默认 10 fC 标记"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "uniform-field-projectile-and-impact-event",
+    "tolerance": 0.01,
+    "checks": [
+      "analytic-deflection",
+      "hit-boundary-event",
+      "force-balance",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

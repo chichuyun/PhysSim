@@ -1,0 +1,250 @@
+{
+  "schema_version": "0.1",
+  "id": "driven-pendulum-chaos",
+  "model_id": "driven-damped-pendulum",
+  "title": "受迫阻尼单摆的倍周期分岔与混沌阈值",
+  "chapter_id": 2,
+  "chapter": "简谐振动与机械波",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "受迫振动、共振与混沌分岔"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "f",
+      "label": "驱动力幅值 $F$",
+      "unit": "1",
+      "min": 0.4,
+      "max": 1.6,
+      "default": 1.1,
+      "step": 0.01
+    },
+    {
+      "key": "gamma",
+      "label": "阻尼系数 $\\gamma$",
+      "unit": "1",
+      "min": 0.05,
+      "max": 0.6,
+      "default": 0.2,
+      "step": 0.01
+    },
+    {
+      "key": "wd",
+      "label": "驱动频率比 $\\omega_d$",
+      "unit": "1",
+      "min": 0.4,
+      "max": 1.4,
+      "default": 0.6667,
+      "step": 0.01
+    },
+    {
+      "key": "theta0_deg",
+      "label": "初始角 $\\theta_0$",
+      "unit": "°",
+      "min": -50,
+      "max": 50,
+      "default": 20,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "chaotic",
+      "label": "混沌$(F=1.10)$",
+      "params": {
+        "f": 1.1,
+        "gamma": 0.2,
+        "wd": 0.6667,
+        "theta0_deg": 20
+      },
+      "description": "$\\lambda=0.111\\ \\mathrm{s^{-1}}$"
+    },
+    {
+      "id": "periodic",
+      "label": "周期窗口$(F=0.90)$",
+      "params": {
+        "f": 0.9
+      },
+      "description": "$\\lambda<0$,庞加莱截面为闭合环"
+    },
+    {
+      "id": "small-drive",
+      "label": "小驱动周期",
+      "params": {
+        "f": 0.5,
+        "gamma": 0.3,
+        "theta0_deg": 10
+      },
+      "description": "准线性受迫振动"
+    },
+    {
+      "id": "deep-chaos",
+      "label": "强驱动$(F=1.30)$",
+      "params": {
+        "f": 1.3
+      },
+      "description": "最大摆角更大"
+    }
+  ],
+  "views": [
+    "pendulum",
+    "poincare",
+    "bifurcation",
+    "spectrum"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "pendulum",
+      "poincare"
+    ],
+    "param_formulas": {
+      "f": [
+        "f_eq",
+        "f_lyap"
+      ],
+      "gamma": [
+        "f_eq"
+      ],
+      "wd": [
+        "f_eq",
+        "f_poincare"
+      ],
+      "theta0_deg": [
+        "f_eq"
+      ]
+    },
+    "param_readouts": [
+      "lambda",
+      "max_theta",
+      "poincare_points",
+      "period"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "受迫阻尼单摆在驱动力幅值 $F$ 变化时经历周期运动、倍周期分岔与混沌。摆动模式显示受迫摆与驱动力；庞加莱截面、分岔图($48\\times 48$)与功率谱三种模式分别给出频闪采样、通向混沌的倍周期路径，以及“离散峰/连续宽带”的谱判据；默认 $F=1.10$ 时 $\\lambda>0$，$F=0.90$ 处于周期窗口。",
+    "predict": "$F$ 从 0.90 增到 1.10 时,庞加莱截面从几个点变成什么?$\\lambda$ 的符号怎样改变?分岔图上周期 1、2、4 的分岔点在哪里?",
+    "pitfall": "固定 $(\\gamma,\\omega_d)$ 时存在周期窗口(如 $F=0.90$ 落入周期窗,$\\lambda<0$);混沌区间与周期窗交替,判断阈值需要扫描而不是单点测试;倍周期分岔只是通向混沌的一条路径,有限分辨率的分岔图可能漏掉窄周期窗。",
+    "formulas": [
+      {
+        "id": "f_eq",
+        "no": 1,
+        "latex": "\\ddot\\theta+\\gamma\\dot\\theta+\\sin\\theta=F\\cos(\\omega_d t)",
+        "condition": "无量纲单位 $\\omega_0=1$;单摆受周期力矩与线性阻尼",
+        "symbols": [
+          {
+            "symbol": "theta",
+            "meaning": "摆角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "F",
+            "meaning": "驱动力幅值",
+            "unit": "1"
+          },
+          {
+            "symbol": "gamma",
+            "meaning": "阻尼系数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_poincare",
+        "no": 2,
+        "latex": "\\theta_n=\\theta(t_0+nT_d)\\bmod 2\\pi,\\quad \\omega_n=\\dot\\theta(t_0+nT_d),\\quad T_d=\\frac{2\\pi}{\\omega_d}",
+        "condition": "每个驱动周期同一相位的频闪采样(庞加莱截面)",
+        "symbols": [
+          {
+            "symbol": "T_d",
+            "meaning": "驱动周期",
+            "unit": "1"
+          },
+          {
+            "symbol": "theta_n",
+            "meaning": "采样摆角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_lyap",
+        "no": 3,
+        "latex": "\\lambda=\\frac1T\\ln\\frac{|\\delta\\mathbf z(T)|}{|\\delta\\mathbf z(0)|}",
+        "condition": "重正化后的最大李雅普诺夫指数;$\\lambda>0$ 为混沌的必要判据",
+        "symbols": [
+          {
+            "symbol": "delta z",
+            "meaning": "相空间偏差",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_poincare",
+        "caption": "默认参数($F=1.10,\\gamma=0.20,\\omega_d=2/3$)的庞加莱截面:90 个散射点",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=P/48,预热 60 周期"
+      },
+      {
+        "id": "rf_lyapunov_scan",
+        "caption": "最大李雅普诺夫指数随驱动力幅值 $F$ 的扫描(36 点)",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描:phys-core 0.1.0"
+      },
+      {
+        "id": "rf_bifurcation",
+        "caption": "倍周期分岔图:$F\\in[0.60,1.50]$ 的 48 个值,每个 $F$ 记录 48 个频闪点",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描:phys-core 0.1.0,RK4 每驱动周期 48 步"
+      },
+      {
+        "id": "rf_spectrum",
+        "caption": "稳态摆角的功率谱(相对 dB):离散谐波峰与连续宽带",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,1024 点 Hann 窗 DFT"
+      },
+      {
+        "id": "rf_wave",
+        "kind": "software_recompute",
+        "caption": "受迫阻尼单摆角位移时域波形：稳态周期响应",
+        "source": "软件复算扩展：data/m13/driven_wave.csv；综合学生论文中的受迫振动、倍周期与混沌阈值讨论"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "small-amplitude-linear-response",
+    "tolerance": 0.02,
+    "checks": [
+      "lyapunov",
+      "poincare",
+      "period-doubling"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

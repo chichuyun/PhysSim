@@ -1,0 +1,237 @@
+{
+  "schema_version": "0.1",
+  "id": "blackbody-planck",
+  "model_id": "blackbody-planck",
+  "title": "黑体辐射与普朗克公式(温度、峰值与总辐出度)",
+  "chapter_id": 0,
+  "chapter": "绪论",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "黑体辐射与普朗克量子假设"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "temperature_k",
+      "label": "绝对温度 $T$",
+      "unit": "K",
+      "min": 100,
+      "max": 20000,
+      "default": 5800,
+      "step": 100
+    },
+    {
+      "key": "wavelength_max_nm",
+      "label": "波长上限",
+      "unit": "nm",
+      "min": 500,
+      "max": 10000,
+      "default": 2000,
+      "step": 100
+    },
+    {
+      "key": "samples",
+      "label": "波长采样点数",
+      "unit": "点",
+      "min": 100,
+      "max": 5000,
+      "default": 800,
+      "step": 50
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "5800 K太阳表面",
+      "params": {
+        "temperature_k": 5800,
+        "wavelength_max_nm": 2000,
+        "samples": 800
+      }
+    },
+    {
+      "id": "cool",
+      "label": "3000 K暖星",
+      "params": {
+        "temperature_k": 3000
+      }
+    },
+    {
+      "id": "hot",
+      "label": "9000 K热星",
+      "params": {
+        "temperature_k": 9000
+      }
+    },
+    {
+      "id": "room",
+      "label": "室温300 K",
+      "params": {
+        "temperature_k": 300,
+        "wavelength_max_nm": 10000
+      }
+    },
+    {
+      "id": "wide",
+      "label": "更宽波段5000 nm",
+      "params": {
+        "wavelength_max_nm": 5000,
+        "samples": 2500
+      }
+    },
+    {
+      "id": "fine",
+      "label": "更密采样2000点",
+      "params": {
+        "samples": 2000
+      }
+    }
+  ],
+  "views": [
+    "spectrum",
+    "temperatures"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "spectrum",
+      "temperatures"
+    ],
+    "param_formulas": {
+      "temperature_k": [
+        "f_planck",
+        "f_wien",
+        "f_stefan"
+      ],
+      "wavelength_max_nm": [
+        "f_planck"
+      ],
+      "samples": [
+        "f_planck"
+      ]
+    },
+    "param_readouts": [
+      "peak_wavelength_nm",
+      "peak_exitance_w_m2_per_nm",
+      "total_exitance_w_m2",
+      "integrated_exitance_w_m2",
+      "stefan_relative_error"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "用普朗克定律 Mλ=2πhc²/[λ^5(exp(hc/(λkT))-1)] 计算黑体单色辐出度(W m^-2 nm^-1)；同一图中叠加Rayleigh-Jeans经典式作紫外灾难对照。解析给出Wien峰值λmax=b/T、总辐出度M=σT^4，并对数值曲线做梯形积分验证Stefan-Boltzmann；返回不同温度谱和谱峰。",
+    "predict": "温度从3000 K升到9000 K时峰值波长与总辐出度分别怎样变？短波端Rayleigh-Jeans公式为什么发散而普朗克有限？曲线下面积与σT^4关系如何验证？",
+    "pitfall": "模型为真空黑体/理想热辐射体，发射率ε=1、各向同性且无介质吸收/反射；实际恒星有光谱线、大气吸收和非黑体连续谱。数值梯形积分在默认波长上限仅到2000 nm，会少计长波尾部约6%，因此验证Stefan-Boltzmann时需提高wavelength_max_nm到5000 nm；解析总辐出度独立于波长采样范围。",
+    "formulas": [
+      {
+        "id": "f_planck",
+        "no": 1,
+        "latex": "M_\\lambda=\\frac{2\\pi hc^2}{\\lambda^5}\\frac1{e^{hc/(\\lambda k_BT)}-1}",
+        "condition": "黑体单色辐出度；乘1e-9换算为每nm",
+        "symbols": [
+          {
+            "symbol": "T",
+            "meaning": "绝对温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "\\lambda",
+            "meaning": "波长",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_wien",
+        "no": 2,
+        "latex": "\\lambda_{\\max}T=b,\\quad b=2.897771955\\times10^{-3}\\,\\mathrm{m\\,K}",
+        "condition": "维恩位移定律，普朗克谱峰值在波长坐标",
+        "symbols": [
+          {
+            "symbol": "b",
+            "meaning": "维恩常数",
+            "unit": "m K"
+          }
+        ]
+      },
+      {
+        "id": "f_stefan",
+        "no": 3,
+        "latex": "M=\\int_0^\\infty M_\\lambda\\,d\\lambda=\\sigma T^4",
+        "condition": "斯特藩-玻尔兹曼定律，σ为黑体辐射常数",
+        "symbols": [
+          {
+            "symbol": "\\sigma",
+            "meaning": "斯特藩常数",
+            "unit": "W m^-2 K^-4"
+          }
+        ]
+      },
+      {
+        "id": "f_rj",
+        "no": 4,
+        "latex": "M_\\lambda^{\\rm RJ}=\\frac{2ck_BT}{\\lambda^4}",
+        "condition": "Rayleigh-Jeans紫外灾难；长波极限与普朗克一致、短波发散",
+        "symbols": [
+          {
+            "symbol": "k_B",
+            "meaning": "玻尔兹曼常数",
+            "unit": "J/K"
+          },
+          {
+            "symbol": "c",
+            "meaning": "光速",
+            "unit": "m/s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_spectrum",
+        "caption": "5800 K黑体辐射谱：普朗克公式消除紫外发散",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_temperatures",
+        "caption": "温度升高：峰值向短波移动且总辐出度迅速增大",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "planck-wien-stefan",
+    "tolerance": 0.02,
+    "checks": [
+      "wien-peak",
+      "stefan-integral",
+      "temperature-scaling",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

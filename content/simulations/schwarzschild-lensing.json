@@ -1,0 +1,244 @@
+{
+  "schema_version": "0.1",
+  "id": "schwarzschild-lensing",
+  "model_id": "schwarzschild-lensing",
+  "title": "史瓦西黑洞引力透镜效应的数值模拟与光线追踪",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "史瓦西时空与引力透镜"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "impact_b",
+      "label": "碰撞参数 $b/M$",
+      "unit": "M",
+      "min": 2,
+      "max": 30,
+      "default": 10,
+      "step": 0.5
+    },
+    {
+      "key": "max_phi_deg",
+      "label": "最大积分方位角",
+      "unit": "°",
+      "min": 180,
+      "max": 1440,
+      "default": 720,
+      "step": 60
+    },
+    {
+      "key": "steps",
+      "label": "RK4 积分步数",
+      "unit": "步",
+      "min": 1000,
+      "max": 30000,
+      "default": 6000,
+      "step": 500
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "b=10 M",
+      "params": {
+        "impact_b": 10,
+        "max_phi_deg": 720,
+        "steps": 6000
+      }
+    },
+    {
+      "id": "weak",
+      "label": "弱场 b=30 M",
+      "params": {
+        "impact_b": 30
+      }
+    },
+    {
+      "id": "strong",
+      "label": "强场 b=5.21 M",
+      "params": {
+        "impact_b": 5.21,
+        "max_phi_deg": 1080,
+        "steps": 10000
+      }
+    },
+    {
+      "id": "capture",
+      "label": "低于临界 b=5.19 M 被捕获",
+      "params": {
+        "impact_b": 5.19
+      }
+    },
+    {
+      "id": "photon",
+      "label": "近临界多圈 b=5.201 M",
+      "params": {
+        "impact_b": 5.201,
+        "max_phi_deg": 1440,
+        "steps": 14000
+      }
+    }
+  ],
+  "views": [
+    "ray",
+    "deflection"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "ray",
+      "deflection"
+    ],
+    "param_formulas": {
+      "impact_b": [
+        "f_orbit",
+        "f_weak",
+        "f_critical"
+      ],
+      "max_phi_deg": [
+        "f_orbit"
+      ],
+      "steps": [
+        "f_orbit"
+      ]
+    },
+    "param_readouts": [
+      "impact_b",
+      "critical_b",
+      "captured",
+      "deflection_deg",
+      "min_r",
+      "windings"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "采用 G=c=M=1 的单位制。零测地线轨道方程 d²u/dφ²+u=3Mu²，u=1/r；初值由远场 b 与 u=1/R 给出，RK4 固定方位角步长积分。若 u 到达视界附近判为捕获，否则越过转向点返回远场并由总方位角减去有限半径直射基线得偏折角。返回主光线轨迹、b 从2到30M的扫描、临界值3sqrt(3)M和绕行圈数。",
+    "predict": "碰撞参数从30M减小到10M时偏折角怎样增大？b为什么在约5.2M两侧发生捕获/逃逸突变？临界附近的光线为什么会绕黑洞多圈？",
+    "pitfall": "仅模拟史瓦西真空球对称静态黑洞的零测地线，不含自旋Kerr、吸积盘辐射转移、等离子体折射、观测者有限频率和星系源分布；光线偏折角测量依赖有限起点R=1000M和修正基线。b在临界附近对步长非常敏感，图中扫描在b=5.2附近分辨率有限；默认图不宣称与某篇论文逐点叠图。",
+    "formulas": [
+      {
+        "id": "f_orbit",
+        "no": 1,
+        "latex": "\\frac{d^2u}{d\\varphi^2}+u=3Mu^2,\\qquad u=\\frac{1}{r}",
+        "condition": "史瓦西时空零测地线轨道方程，长度单位为 M=GM/c²",
+        "symbols": [
+          {
+            "symbol": "u",
+            "meaning": "逆半径",
+            "unit": "M^-1"
+          },
+          {
+            "symbol": "\\varphi",
+            "meaning": "方位角",
+            "unit": "rad"
+          },
+          {
+            "symbol": "M",
+            "meaning": "黑洞质量长度",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_weak",
+        "no": 2,
+        "latex": "\\alpha\\simeq\\frac{4GM}{c^2b}=\\frac{4M}{b}",
+        "condition": "弱场小偏折极限；b为碰撞参数",
+        "symbols": [
+          {
+            "symbol": "b",
+            "meaning": "碰撞参数",
+            "unit": "M"
+          },
+          {
+            "symbol": "\\alpha",
+            "meaning": "偏折角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_critical",
+        "no": 3,
+        "latex": "b_c=3\\sqrt{3}M\\simeq5.196M",
+        "condition": "光子球对应的临界碰撞参数；小于它时零测地线坠入视界",
+        "symbols": [
+          {
+            "symbol": "b_c",
+            "meaning": "临界碰撞参数",
+            "unit": "M"
+          }
+        ]
+      },
+      {
+        "id": "f_turn",
+        "no": 4,
+        "latex": "\\left(\\frac{du}{d\\varphi}\\right)^2=\\frac{1}{b^2}-u^2+2Mu^3",
+        "condition": "零测地线首次积分；转向点满足 du/dφ=0",
+        "symbols": [
+          {
+            "symbol": "M",
+            "meaning": "质量参数",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_ray",
+        "caption": "史瓦西黑洞周围光线偏折轨迹 b=10M",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_deflection",
+        "caption": "引力透镜偏折角随碰撞参数变化：临界值附近急剧增大",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "schwarzschild-null-geodesics",
+    "tolerance": 0.03,
+    "checks": [
+      "weak-field",
+      "critical-b",
+      "multiple-windings",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

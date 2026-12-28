@@ -1,0 +1,271 @@
+{
+  "schema_version": "0.1",
+  "id": "debroglie-electron",
+  "model_id": "debroglie-electron",
+  "title": "德布罗意波与电子衍射(戴维孙–革末实验)",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "德布罗意波与电子衍射"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "accelerating_voltage_v",
+      "label": "加速电压 $U$",
+      "unit": "V",
+      "min": 1,
+      "max": 10000,
+      "default": 54,
+      "step": 1
+    },
+    {
+      "key": "crystal_spacing_nm",
+      "label": "晶面间距 $d$",
+      "unit": "nm",
+      "min": 0.05,
+      "max": 2,
+      "default": 0.215,
+      "step": 0.005
+    },
+    {
+      "key": "order_max",
+      "label": "最高衍射级次",
+      "unit": "级",
+      "min": 1,
+      "max": 4,
+      "default": 3,
+      "step": 1
+    },
+    {
+      "key": "angle_span_deg",
+      "label": "散射角显示范围",
+      "unit": "°",
+      "min": 20,
+      "max": 180,
+      "default": 120,
+      "step": 10
+    },
+    {
+      "key": "samples",
+      "label": "角采样点数",
+      "unit": "点",
+      "min": 100,
+      "max": 2000,
+      "default": 600,
+      "step": 50
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "54 V，Ni d=0.215 nm",
+      "params": {
+        "accelerating_voltage_v": 54,
+        "crystal_spacing_nm": 0.215,
+        "order_max": 3,
+        "angle_span_deg": 120,
+        "samples": 600
+      }
+    },
+    {
+      "id": "davisson",
+      "label": "原始54V级次只到2",
+      "params": {
+        "order_max": 2
+      }
+    },
+    {
+      "id": "low-v",
+      "label": "低电压20V",
+      "params": {
+        "accelerating_voltage_v": 20
+      }
+    },
+    {
+      "id": "high-v",
+      "label": "高电压200V",
+      "params": {
+        "accelerating_voltage_v": 200
+      }
+    },
+    {
+      "id": "other-crystal",
+      "label": "不同晶面间距0.15nm",
+      "params": {
+        "crystal_spacing_nm": 0.15
+      }
+    },
+    {
+      "id": "wide",
+      "label": "显示到180°",
+      "params": {
+        "angle_span_deg": 180
+      }
+    }
+  ],
+  "views": [
+    "pattern",
+    "voltage"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "pattern",
+      "voltage"
+    ],
+    "param_formulas": {
+      "accelerating_voltage_v": [
+        "f_wave",
+        "f_bragg"
+      ],
+      "crystal_spacing_nm": [
+        "f_bragg"
+      ],
+      "order_max": [
+        "f_bragg",
+        "f_orders"
+      ],
+      "angle_span_deg": [
+        "f_bragg"
+      ],
+      "samples": [
+        "f_orders"
+      ]
+    },
+    "param_readouts": [
+      "wavelength_nm",
+      "electron_momentum_kg_m_s",
+      "bragg_theta_deg",
+      "scattering_angle_deg",
+      "bragg_orders"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "将加速电子动能视为eU，用非相对论关系λ=h/sqrt(2m_eeU)≈1.226426 nm/sqrt(U/V)。按布拉格条件2d sinθ_n=nλ求允许级次θ_n，散射峰出现在2θ_n方向，用固定宽度3°的高斯峰叠加画出相对强度。输出λ、电子动量、首级布拉格角θ1、散射角2θ1、允许级次和随电压扫描的λ与2θ。",
+    "predict": "加速电压从54 V升到200 V时电子波长和第一衍射峰散射角怎样变？为什么说这些峰支持电子具有波动性？如果晶面间距取错，按峰角反推的λ会怎样偏离h/sqrt(2meU)？",
+    "pitfall": "采用非相对论动能和理想晶格镜面反射布拉格模型，峰形用高斯示意而非从第一性原理原子散射结构因子计算；真实戴维孙-革末使用镍多晶表面，峰强与角度、德拜-瓦尔效应、晶体结构有关。高电压下电子速度可能需相对论修正；模型只给首级/不同级次峰位，不替代实验拟合。",
+    "formulas": [
+      {
+        "id": "f_wave",
+        "no": 1,
+        "latex": "\\lambda=\\frac{h}{p}=\\frac{h}{\\sqrt{2m_eeU}}\\simeq\\frac{1.22642599\\,\\mathrm{nm}}{\\sqrt{U/\\mathrm V}}",
+        "condition": "非相对论电子德布罗意波长；hPlanck，m_e电子质量，e元电荷",
+        "symbols": [
+          {
+            "symbol": "U",
+            "meaning": "加速电压",
+            "unit": "V"
+          },
+          {
+            "symbol": "\\lambda",
+            "meaning": "电子波长",
+            "unit": "nm"
+          }
+        ]
+      },
+      {
+        "id": "f_bragg",
+        "no": 2,
+        "latex": "2d\\sin\\theta_n=n\\lambda,\\qquad \\phi_n=2\\theta_n",
+        "condition": "晶面布拉格条件；θ为布拉格角，实验散射角φ=2θ",
+        "symbols": [
+          {
+            "symbol": "d",
+            "meaning": "晶面间距",
+            "unit": "nm"
+          },
+          {
+            "symbol": "n",
+            "meaning": "衍射级次",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\theta_n",
+            "meaning": "布拉格角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_orders",
+        "no": 3,
+        "latex": "\\sin\\theta_n=\\frac{n\\lambda}{2d}\\le1",
+        "condition": "允许出现的级次需要满足此条件；超过时该峰不显示",
+        "symbols": [
+          {
+            "symbol": "\\theta_n",
+            "meaning": "第n级布拉格角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_peaks",
+        "no": 4,
+        "latex": "I(\\phi)\\propto\\sum_n\\exp\\left[-\\frac{(\\phi-2\\theta_n)^2}{2\\sigma_\\phi^2}\\right]",
+        "condition": "有限峰宽的高斯示意；σφ=3°仅用于显示，峰位由布拉格方程严格决定",
+        "symbols": [
+          {
+            "symbol": "I",
+            "meaning": "相对衍射强度",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\sigma_\\phi",
+            "meaning": "峰宽参数",
+            "unit": "deg"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_pattern",
+        "caption": "54 V电子被镍晶体衍射：散射峰会聚在布拉格角附近",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_voltage",
+        "caption": "加速电压升高时电子波长缩短、布拉格角减小",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "de-broglie-bragg",
+    "tolerance": 0.01,
+    "checks": [
+      "wavelength",
+      "bragg-angle",
+      "voltage-scaling",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

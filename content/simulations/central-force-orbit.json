@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "id": "central-force-orbit",
+  "model_id": "central-force-verlet",
+  "title": "有心力场中质点轨道的数值模拟",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "中心力场中的轨道与角动量守恒"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "a_au",
+      "label": "参考半径 $a$",
+      "unit": "AU",
+      "min": 0.3,
+      "max": 5.0,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "e",
+      "label": "偏心率 $e$",
+      "unit": "1",
+      "min": 0,
+      "max": 0.85,
+      "default": 0.1,
+      "step": 0.05
+    },
+    {
+      "key": "power",
+      "label": "力指数 $p$",
+      "unit": "1",
+      "min": 1.0,
+      "max": 3.0,
+      "default": 2.0,
+      "step": 0.1
+    },
+    {
+      "key": "steps_per_orbit",
+      "label": "每轨道步数",
+      "unit": "1",
+      "min": 200,
+      "max": 3000,
+      "default": 1200,
+      "step": 50
+    }
+  ],
+  "presets": [
+    {
+      "id": "inverse-square",
+      "label": "平方反比(闭合)",
+      "params": {
+        "a_au": 1.0,
+        "e": 0.3,
+        "power": 2.0
+      },
+      "description": "闭合椭圆,进动$\\approx 0$"
+    },
+    {
+      "id": "p15",
+      "label": "$p=1.5$",
+      "params": {
+        "e": 0.1,
+        "power": 1.5
+      },
+      "description": "反向进动约 $-66^\\circ/\\mathrm{orbit}$"
+    },
+    {
+      "id": "p25",
+      "label": "$p=2.5$",
+      "params": {
+        "e": 0.1,
+        "power": 2.5
+      },
+      "description": "正向进动约 $+151^\\circ/\\mathrm{orbit}$"
+    },
+    {
+      "id": "p30",
+      "label": "$p=3.0$(临界)",
+      "params": {
+        "e": 0.1,
+        "power": 3.0
+      },
+      "description": "近圆轨道失稳,近点强烈进动"
+    }
+  ],
+  "views": [
+    "orbit",
+    "precession_power",
+    "energy_time"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "orbit",
+      "energy_time"
+    ],
+    "param_formulas": {
+      "a_au": [
+        "f_force",
+        "f_energy"
+      ],
+      "e": [
+        "f_apsidal"
+      ],
+      "power": [
+        "f_force",
+        "f_apsidal"
+      ],
+      "steps_per_orbit": [
+        "f_verlet"
+      ]
+    },
+    "param_readouts": [
+      "precession",
+      "r_min",
+      "r_max",
+      "energy_rel"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "质点在幂律有心力 $F\\propto r^{-p}$ 下运动:改变力指数 $p$ 与偏心率 $e$,观察轨道从闭合椭圆变为花瓣形进动轨道。$p=2$ 时轨道闭合,进动仅来自数值误差;$p\\neq 2$ 时每轨道进动角与近圆公式 $2\\pi/\\sqrt{3-p}$ 的符号与量级一致。",
+    "predict": "$p$ 从 1.5 到 2.5,进动方向如何变化?哪一个 $p$ 给出闭合轨道?$p=3$ 会发生什么?",
+    "pitfall": "只有平方反比 $p=2$(以及谐振子 $p=-1$)给出闭合轨道;$p>3$ 时近圆轨道径向不稳定;进动角测量要扣除 $2\\pi$ 并做插值。",
+    "formulas": [
+      {
+        "id": "f_force",
+        "no": 1,
+        "latex": "\\vec F=-\\frac{\\mu_p}{r^p}\\hat r,\\qquad \\mu_p=\\mu_\\odot a^{2-p}",
+        "condition": "平面有心力,势能 $V=-\\mu_p/((p-1)r^{p-1})$($p\\neq 1$)",
+        "symbols": [
+          {
+            "symbol": "p",
+            "meaning": "力指数",
+            "unit": "1"
+          },
+          {
+            "symbol": "mu_p",
+            "meaning": "有效引力参数",
+            "unit": "AU^3/yr^2"
+          }
+        ]
+      },
+      {
+        "id": "f_apsidal",
+        "no": 2,
+        "latex": "\\Delta\\theta\\approx\\frac{2\\pi}{\\sqrt{3-p}}",
+        "condition": "近圆轨道径向周期对应的幅角(仅 $p<3$)",
+        "symbols": [
+          {
+            "symbol": "Delta theta",
+            "meaning": "相邻近点幅角间隔",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_verlet",
+        "no": 3,
+        "latex": "\\vec v_{n+1/2}=\\vec v_n+\\tfrac12\\vec a_n\\Delta t,\\ \\vec x_{n+1}=\\vec x_n+\\vec v_{n+1/2}\\Delta t,\\ \\vec v_{n+1}=\\vec v_{n+1/2}+\\tfrac12\\vec a_{n+1}\\Delta t",
+        "condition": "速度 Verlet 辛积分",
+        "symbols": [
+          {
+            "symbol": "Delta t",
+            "meaning": "步长",
+            "unit": "yr"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 4,
+        "latex": "E=\\tfrac12v^2-\\frac{\\mu_p}{(p-1)r^{p-1}}",
+        "condition": "单位质量机械能($p\\neq 1$)",
+        "symbols": [
+          {
+            "symbol": "E",
+            "meaning": "比能",
+            "unit": "AU^2/yr^2"
+          },
+          {
+            "symbol": "r",
+            "meaning": "半径",
+            "unit": "AU"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_orbits",
+        "caption": "不同力指数 $p$ 的轨道($e=0.1$):$p=1.5$ 反向进动、$p=2$ 闭合、$p=2.5$ 正向进动",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,Velocity Verlet,1200 步/轨道"
+      },
+      {
+        "id": "rf_precession_power",
+        "caption": "每轨道进动角随力指数 $p$ 的变化($p=1.1$–$2.9$)",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描:phys-core 0.1.0;近圆公式 2π/√(3-p)-2π 作对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "apsidal-angle-near-circular",
+    "tolerance": 0.02,
+    "expected_order": 2,
+    "checks": [
+      "analytic",
+      "convergence",
+      "energy-conservation"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

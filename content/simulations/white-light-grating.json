@@ -1,0 +1,271 @@
+{
+  "schema_version": "0.1",
+  "id": "white-light-grating",
+  "model_id": "white-light-grating",
+  "title": "白光干涉与光栅光谱的多波长模拟",
+  "chapter_id": 6,
+  "chapter": "波动光学",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "白光等厚干涉与光栅色散"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "film_thickness_nm",
+      "label": "膜厚 $d$",
+      "unit": "nm",
+      "min": 100,
+      "max": 5000,
+      "default": 600,
+      "step": 10
+    },
+    {
+      "key": "refractive_index",
+      "label": "膜折射率 $n$",
+      "unit": "1",
+      "min": 1.1,
+      "max": 2.2,
+      "default": 1.5,
+      "step": 0.05
+    },
+    {
+      "key": "incidence_deg",
+      "label": "入射角 $\\theta_0$",
+      "unit": "°",
+      "min": 0,
+      "max": 60,
+      "default": 20,
+      "step": 1
+    },
+    {
+      "key": "grating_spacing_um",
+      "label": "光栅常数 $d_g$",
+      "unit": "μm",
+      "min": 0.5,
+      "max": 5,
+      "default": 1,
+      "step": 0.1
+    },
+    {
+      "key": "orders",
+      "label": "最高衍射级次",
+      "unit": "级",
+      "min": 1,
+      "max": 4,
+      "default": 2,
+      "step": 1
+    },
+    {
+      "key": "samples",
+      "label": "可见光谱采样点数",
+      "unit": "点",
+      "min": 200,
+      "max": 800,
+      "default": 400,
+      "step": 20
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认 600 nm 膜、1 μm光栅",
+      "params": {
+        "film_thickness_nm": 600,
+        "refractive_index": 1.5,
+        "incidence_deg": 20,
+        "grating_spacing_um": 1,
+        "orders": 2,
+        "samples": 400
+      }
+    },
+    {
+      "id": "thicker",
+      "label": "更厚膜 1200 nm",
+      "params": {
+        "film_thickness_nm": 1200
+      }
+    },
+    {
+      "id": "normal",
+      "label": "垂直入射",
+      "params": {
+        "incidence_deg": 0
+      }
+    },
+    {
+      "id": "dense-grating",
+      "label": "更密光栅 2 μm",
+      "params": {
+        "grating_spacing_um": 2
+      }
+    },
+    {
+      "id": "higher-order",
+      "label": "观察三级",
+      "params": {
+        "orders": 3
+      }
+    }
+  ],
+  "views": [
+    "film",
+    "grating"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "film",
+      "grating"
+    ],
+    "param_formulas": {
+      "film_thickness_nm": [
+        "f_film"
+      ],
+      "refractive_index": [
+        "f_film"
+      ],
+      "incidence_deg": [
+        "f_film"
+      ],
+      "grating_spacing_um": [
+        "f_grating"
+      ],
+      "orders": [
+        "f_grating"
+      ],
+      "samples": [
+        "f_film"
+      ]
+    },
+    "param_readouts": [
+      "max_grating_angle_deg",
+      "orders",
+      "samples"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "对 380–780 nm 可见光谱逐波长计算薄膜反射近似的 Airy 型强度：相位 δ=4πnd cosθ_t/λ，θ_t由Snell定律得到；同一束多波长光经光栅 d_g(sinθ_m-sinθ_0)=mλ 展开，返回每个可见级次的角色散点。",
+    "predict": "膜厚加倍时反射谱的峰谷怎样移动？入射角增大时有效光程差怎样变化？光栅常数增大时同级同波长的衍射角增大还是减小？",
+    "pitfall": "薄膜采用单层对称Airy强度近似，不是多层矩阵，也不模拟真实颜色感知；白光条纹是各波长强度的叠加，不能把几何峰位当成颜色唯一决定因素。光栅公式只列视场内且满足|sinθ|≤1的级次；级次越高越靠近掠射，短波与长波角分布可重叠。",
+    "formulas": [
+      {
+        "id": "f_film",
+        "no": 1,
+        "latex": "\\delta=\\frac{4\\pi nd\\cos\\theta_t}{\\lambda},\\qquad \\theta_t=\\arcsin(\\sin\\theta_0/n)",
+        "condition": "薄膜上下界面反射相位差；θ0为入射角，θt为膜内折射角",
+        "symbols": [
+          {
+            "symbol": "d",
+            "meaning": "膜厚",
+            "unit": "m"
+          },
+          {
+            "symbol": "n",
+            "meaning": "膜折射率",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\theta_0",
+            "meaning": "入射角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_airy",
+        "no": 2,
+        "latex": "R=\\frac{F\\sin^2(\\delta/2)}{1+F\\sin^2(\\delta/2)},\\qquad F=\\frac{4R_s}{(1-R_s)^2}",
+        "condition": "对称薄膜近似；Rs=((1-n)/(1+n))²，归一化反射强度",
+        "symbols": [
+          {
+            "symbol": "R",
+            "meaning": "薄膜反射率",
+            "unit": "1"
+          },
+          {
+            "symbol": "F",
+            "meaning": "精细度系数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_grating",
+        "no": 3,
+        "latex": "d_g(\\sin\\theta_m-\\sin\\theta_0)=m\\lambda",
+        "condition": "光栅方程；m为整数级次，θ0取入射角(本图默认取入射角作为参考)",
+        "symbols": [
+          {
+            "symbol": "d_g",
+            "meaning": "光栅常数",
+            "unit": "m"
+          },
+          {
+            "symbol": "m",
+            "meaning": "衍射级次",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\theta_m",
+            "meaning": "m级衍射角",
+            "unit": "rad"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_film",
+        "caption": "白光薄膜反射谱：可见光内多条相长/相消带",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_grating",
+        "caption": "光栅色散：不同级次的波长—衍射角关系",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "airy-film-and-grating",
+    "tolerance": 0.02,
+    "checks": [
+      "bounded-reflectance",
+      "grating-relation",
+      "wavelength-range",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

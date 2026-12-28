@@ -1,0 +1,255 @@
+{
+  "schema_version": "0.1",
+  "id": "cyclotron-helix",
+  "model_id": "cyclotron-helix",
+  "title": "带电粒子回旋与螺旋运动",
+  "chapter_id": 5,
+  "chapter": "磁场与电磁感应",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "洛伦兹力与带电粒子回旋运动"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "field_t",
+      "label": "磁场 $B$",
+      "unit": "T",
+      "min": 0.01,
+      "max": 1,
+      "default": 0.1,
+      "step": 0.01
+    },
+    {
+      "key": "v_perp_1e6",
+      "label": "垂直速度 $v_\\perp$",
+      "unit": "10^6 m/s",
+      "min": 0.05,
+      "max": 1,
+      "default": 0.1,
+      "step": 0.01
+    },
+    {
+      "key": "v_parallel_1e6",
+      "label": "平行速度 $v_\\parallel$",
+      "unit": "10^6 m/s",
+      "min": -0.5,
+      "max": 0.5,
+      "default": 0.03,
+      "step": 0.01
+    },
+    {
+      "key": "turns",
+      "label": "回旋圈数",
+      "unit": "圈",
+      "min": 1,
+      "max": 10,
+      "default": 5,
+      "step": 1
+    },
+    {
+      "key": "steps_per_turn",
+      "label": "每圈 RK4 步数",
+      "unit": "步",
+      "min": 100,
+      "max": 1000,
+      "default": 400,
+      "step": 50
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认质子 0.1 T，$v_\\perp=0.1\\times10^6$ m/s",
+      "params": {
+        "field_t": 0.1,
+        "v_perp_1e6": 0.1,
+        "v_parallel_1e6": 0.03,
+        "turns": 5,
+        "steps_per_turn": 400
+      }
+    },
+    {
+      "id": "fast",
+      "label": "更大垂直速度",
+      "params": {
+        "v_perp_1e6": 0.2
+      }
+    },
+    {
+      "id": "back",
+      "label": "反向轴向速度",
+      "params": {
+        "v_parallel_1e6": -0.1
+      }
+    },
+    {
+      "id": "more-turns",
+      "label": "10 圈",
+      "params": {
+        "turns": 10
+      }
+    },
+    {
+      "id": "fine",
+      "label": "每圈 800 步",
+      "params": {
+        "steps_per_turn": 800
+      }
+    },
+    {
+      "id": "weak-field",
+      "label": "较弱磁场 0.05 T",
+      "params": {
+        "field_t": 0.05
+      }
+    }
+  ],
+  "views": [
+    "helix",
+    "circle",
+    "scan"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "helix",
+      "circle",
+      "scan"
+    ],
+    "param_formulas": {
+      "field_t": [
+        "f_radius",
+        "f_period",
+        "f_pitch"
+      ],
+      "v_perp_1e6": [
+        "f_radius"
+      ],
+      "v_parallel_1e6": [
+        "f_pitch"
+      ]
+    },
+    "param_readouts": [
+      "radius_mm",
+      "period_ns",
+      "pitch_mm",
+      "energy_drift_rel"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "固定质子电荷与质量，均匀磁场沿 z 方向。由洛伦兹力方程用四阶 Runge–Kutta 推进初速度，分别合成二维圆形回旋和带轴向漂移的螺旋轨迹；解析计算拉莫尔半径、回旋周期和螺距，并扫描垂直速度验证半径线性、周期不变。",
+    "predict": "磁场加倍时回旋半径与周期各怎样变？垂直速度增大时周期是否改变？轴向速度从 0 变为负值，螺旋是左旋还是右旋、螺距符号怎样？",
+    "pitfall": "本模型固定为正电荷质子，电子会反向旋转且半径小1836倍；不包含相对论效应，仅当速度远小于光速时用经典回旋频率。均匀磁场没有电场与辐射阻尼，RK4 仅引入很小数值能量漂移。螺旋的“半径”指横截面圆半径，不是螺距；轴向速度为0时退化为圆而不是螺旋。",
+    "formulas": [
+      {
+        "id": "f_radius",
+        "no": 1,
+        "latex": "r=\\frac{mv_\\perp}{qB}",
+        "condition": "非相对论洛伦兹力；垂直于磁场的速度分量决定回旋半径",
+        "symbols": [
+          {
+            "symbol": "B",
+            "meaning": "磁感应强度",
+            "unit": "T"
+          },
+          {
+            "symbol": "v_\\perp",
+            "meaning": "垂直速度",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_period",
+        "no": 2,
+        "latex": "T_c=\\frac{2\\pi m}{qB}",
+        "condition": "回旋周期与速度无关；$q$ 为质子电荷",
+        "symbols": [
+          {
+            "symbol": "T_c",
+            "meaning": "回旋周期",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_pitch",
+        "no": 3,
+        "latex": "p=v_\\parallel T_c",
+        "condition": "螺旋每圈沿磁场方向的位移(螺距)",
+        "symbols": [
+          {
+            "symbol": "v_\\parallel",
+            "meaning": "平行速度",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "p",
+            "meaning": "螺距",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_helix3d",
+        "caption": "质子均匀磁场中的三维螺旋轨迹",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4，默认 5 圈，400 步/圈"
+      },
+      {
+        "id": "rf_circle",
+        "caption": "螺旋轨迹的 x–y 投影为拉莫尔圆",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，半径 10.440 mm"
+      },
+      {
+        "id": "rf_scan",
+        "caption": "回旋半径随垂直速度线性增大、周期不变",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与解析对照：phys-core 0.1.0，9 个速度点"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "uniform-b-cyclotron",
+    "tolerance": 0.02,
+    "checks": [
+      "radius-period",
+      "energy-drift",
+      "pitch",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

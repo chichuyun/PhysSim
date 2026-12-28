@@ -1,0 +1,125 @@
+{
+  "schema_version": "0.1",
+  "policy": {
+    "default_build": "open-source equivalent fonts, WOFF2 subsets embedded in package",
+    "authorized_font_build": "optional only with written license from font vendor; same tokens, replace font files only",
+    "system_font_dependency": false,
+    "allowlist": ["OFL-1.1", "GUST-Font-License-1.0", "MIT-package"],
+    "total_woff2_bytes_max": 9437184,
+    "first_screen_woff2_bytes_max": 512000,
+    "single_slice_bytes_max": 307200,
+    "decorative_assets_bytes_max": 1572864
+  },
+  "charset": {
+    "gb2312_hanzi": 6763,
+    "general_standard_chinese_level1": true,
+    "ascii_latin_greek_units": true,
+    "chinese_punctuation": true,
+    "dynamic_strings": "UI strings, manifest titles/summaries/symbols, chart labels and credits are scanned at build time; any missing glyph fails the build",
+    "slices": "unicode-range segments; first screen loads only used slices; every slice <= single_slice_bytes_max"
+  },
+  "families": [
+    {
+      "role": ["title", "body", "ui"],
+      "internal_family": "PhysSim Song",
+      "upstream_family": "Source Han Serif SC",
+      "upstream_url": "https://github.com/adobe-fonts/source-han-serif",
+      "license_id": "OFL-1.1",
+      "copyright": "Copyright 2017-2022 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'.",
+      "reserved_font_names": ["Source"],
+      "weights": [400, 600],
+      "styles": ["normal"],
+      "subset_action": "subset to WOFF2 and rename to internal_family; keep OFL notice and copyright metadata",
+      "clean_reference": {
+        "design_name": "华文宋体 STSong / 华文中宋 STZhongsong",
+        "redistributable_by_default": false,
+        "authorized_build_requires_written_permission": true
+      }
+    },
+    {
+      "role": ["lead", "caption", "credit"],
+      "internal_family": "PhysSim Kai",
+      "upstream_family": "LXGW WenKai",
+      "upstream_url": "https://github.com/lxgw/LxgwWenKai",
+      "license_id": "OFL-1.1",
+      "copyright": "LXGW WenKai, derived from FONTWORKS Klee One; Reserved Font Names '霞鹜' and 'LXGW'.",
+      "reserved_font_names": ["霞鹜", "LXGW"],
+      "weights": [400],
+      "styles": ["normal"],
+      "subset_action": "subset to WOFF2 and rename to internal_family; never use reserved names in derived family or file names",
+      "clean_reference": {
+        "design_name": "楷体 KaiTi / 华文楷体 STKaiti",
+        "redistributable_by_default": false,
+        "authorized_build_requires_written_permission": true
+      }
+    },
+    {
+      "role": ["latin", "numeral"],
+      "internal_family": "PhysSim Bookman",
+      "upstream_family": "TeX Gyre Bonum",
+      "upstream_url": "https://www.gust.org.pl/projects/e-foundry/tex-gyre/bonum",
+      "license_id": "GUST-Font-License-1.0",
+      "license_note": "GUST Font License 1.0 is based on LPPL 1.3c or later; renaming of derived fonts is requested and observed here.",
+      "copyright": "TeX Gyre Bonum, based on URW Bookman L released under GFL.",
+      "reserved_font_names": [],
+      "weights": [400, 700],
+      "styles": ["normal", "italic"],
+      "subset_action": "subset to WOFF2 and rename to internal_family; ship GFL/LPPL text, MANIFEST and README from upstream",
+      "clean_reference": {
+        "design_name": "Bookman Old Style",
+        "redistributable_by_default": false,
+        "authorized_build_requires_written_permission": true
+      }
+    },
+    {
+      "role": ["meta", "code"],
+      "internal_family": "PhysSim Mono",
+      "upstream_family": "JetBrains Mono",
+      "upstream_url": "https://github.com/JetBrains/JetBrainsMono",
+      "license_id": "OFL-1.1",
+      "copyright": "Copyright 2020 The JetBrains Mono Project Authors.",
+      "reserved_font_names": [],
+      "weights": [400],
+      "styles": ["normal"],
+      "subset_action": "subset to WOFF2 and rename to internal_family; keep OFL notice",
+      "clean_reference": {
+        "design_name": "Consolas",
+        "redistributable_by_default": false,
+        "authorized_build_requires_written_permission": true
+      }
+    },
+    {
+      "role": ["math"],
+      "internal_family": "KaTeX fonts",
+      "upstream_family": "KaTeX default fonts (katex npm package)",
+      "upstream_url": "https://github.com/KaTeX/KaTeX",
+      "license_id": "MIT-package",
+      "license_note": "Bundle font files unmodified from the pinned katex package; archive its LICENSE and any font license files found in the package at build time. Do not re-disseminate separately.",
+      "reserved_font_names": [],
+      "weights": [400],
+      "styles": ["normal"],
+      "subset_action": "no rename; copy unmodified font files required by KaTeX CSS",
+      "clean_reference": {
+        "design_name": "KaTeX 0.16 default math fonts",
+        "redistributable_by_default": true,
+        "authorized_build_requires_written_permission": false
+      }
+    }
+  ],
+  "alternatives": [
+    {
+      "for_role": "meta",
+      "upstream_family": "IBM Plex Mono",
+      "upstream_url": "https://github.com/IBM/plex",
+      "license_id": "OFL-1.1",
+      "reserved_font_names": ["Plex"],
+      "note": "allowed alternative only if renamed to internal family after subsetting"
+    }
+  ],
+  "license_archive_required": [
+    "full license text for every bundled family (OFL-1.1, GFL/LPPL, KaTeX package LICENSE)",
+    "upstream copyright and Reserved Font Name notices",
+    "GUST MANIFEST and README files for TeX Gyre Bonum",
+    "source URL, release version and SHA-256 of every upstream font file in assets/fonts/SOURCES.json"
+  ]
+}

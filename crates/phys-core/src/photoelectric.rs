@@ -1,0 +1,20 @@
+//! P.1 (Chapter 7): Einstein photoelectric equation, cutoff and idealized I-V plateau.
+use crate::SimError;
+const HC_EV_NM: f64 = 1239.841_984_2;
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PhotoelectricParams { pub wavelength_nm: f64, pub work_function_ev: f64, pub voltage_v: f64, pub intensity: f64 }
+impl Default for PhotoelectricParams { fn default() -> Self { Self { wavelength_nm: 400.0, work_function_ev: 2.3, voltage_v: 0.0, intensity: 1.0 } } }
+#[derive(Debug, Clone, PartialEq)]
+pub struct PhotoelectricResult { pub wavelength_nm: f64, pub work_function_ev: f64, pub voltage_v: f64, pub intensity: f64, pub photon_energy_ev: f64, pub max_kinetic_ev: f64, pub stopping_potential_v: f64, pub cutoff_wavelength_nm: f64, pub cutoff_frequency_thz: f64, pub emits: bool, pub saturation_current_na: f64, pub current_na: f64, pub voltage_scan_v: Vec<f64>, pub current_scan_na: Vec<f64> }
+impl PhotoelectricParams { pub fn validate(&self) -> Result<(), SimError> { for (v, lo, hi) in [(self.wavelength_nm, 100.0, 2000.0), (self.work_function_ev, 0.5, 8.0), (self.voltage_v, -50.0, 100.0), (self.intensity, 0.05, 10.0)] { if !v.is_finite() || v < lo || v > hi { return Err(SimError::InvalidParam("photoelectric parameter out of range")); } } Ok(()) } }
+pub fn simulate_photoelectric(p: PhotoelectricParams) -> Result<PhotoelectricResult, SimError> {
+    p.validate()?; let e = HC_EV_NM / p.wavelength_nm; let emits = e > p.work_function_ev; let kmax = (e - p.work_function_ev).max(0.0); let stop = kmax; let cutoff = HC_EV_NM / p.work_function_ev; let freq = 299_792_458.0 / ((cutoff * 1e-9) as f64) * 1e-12; let isat = if emits { 5.0 * p.intensity } else { 0.0 };
+    let current = if !emits || p.voltage_v <= -stop { 0.0 } else { isat * (1.0 - (-(p.voltage_v + stop) / 0.15).exp()) };
+    let mut vs = Vec::new(); let mut cs = Vec::new(); for k in 0..=200 { let v = -5.0 + 12.0 * k as f64 / 200.0; vs.push(v); cs.push(if !emits || v <= -stop { 0.0 } else { isat * (1.0 - (-(v + stop) / 0.15).exp()) }); }
+    Ok(PhotoelectricResult { wavelength_nm: p.wavelength_nm, work_function_ev: p.work_function_ev, voltage_v: p.voltage_v, intensity: p.intensity, photon_energy_ev: e, max_kinetic_ev: kmax, stopping_potential_v: stop, cutoff_wavelength_nm: cutoff, cutoff_frequency_thz: freq, emits, saturation_current_na: isat, current_na: current, voltage_scan_v: vs, current_scan_na: cs })
+}
+#[cfg(test)] mod tests { use super::*;
+ #[test] fn einstein_equation_and_stopping_potential() { let r = simulate_photoelectric(PhotoelectricParams::default()).unwrap(); assert!((r.photon_energy_ev - 3.099605).abs() < 0.001); assert!((r.max_kinetic_ev - (r.photon_energy_ev - r.work_function_ev)).abs() < 1e-12); assert!((r.stopping_potential_v - r.max_kinetic_ev).abs() < 1e-12); assert!(r.emits); assert!(r.current_na > 0.0); }
+ #[test] fn red_limit_and_no_emission_below_cutoff() { let p = PhotoelectricParams { wavelength_nm: 700.0, ..Default::default() }; let r = simulate_photoelectric(p).unwrap(); assert!(!r.emits); assert_eq!(r.max_kinetic_ev, 0.0); assert_eq!(r.current_na, 0.0); assert!(r.cutoff_wavelength_nm < 700.0); let cut = simulate_photoelectric(PhotoelectricParams { wavelength_nm: r.cutoff_wavelength_nm, ..p }).unwrap(); assert!(!cut.emits); }
+ #[test] fn intensity_scales_saturation_current_but_not_stopping_potential() { let p = Default::default(); let a = simulate_photoelectric(p).unwrap(); let b = simulate_photoelectric(PhotoelectricParams { intensity: 2.0, ..p }).unwrap(); assert!((b.saturation_current_na / a.saturation_current_na - 2.0).abs() < 1e-12); assert!((b.stopping_potential_v - a.stopping_potential_v).abs() < 1e-12); assert!((b.max_kinetic_ev - a.max_kinetic_ev).abs() < 1e-12); assert!(a.voltage_scan_v.len() == 201 && a.current_scan_na.iter().all(|v| *v >= 0.0)); }
+ #[test] fn invalid_parameters() { let p = PhotoelectricParams::default(); assert!(simulate_photoelectric(PhotoelectricParams { wavelength_nm: 50.0, ..p }).is_err()); assert!(simulate_photoelectric(PhotoelectricParams { work_function_ev: 0.0, ..p }).is_err()); } }

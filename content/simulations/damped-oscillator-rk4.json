@@ -1,0 +1,282 @@
+{
+  "schema_version": "0.1",
+  "id": "damped-oscillator-rk4",
+  "model_id": "damped-oscillator-rk4",
+  "title": "阻尼振动的RK4相图与能量",
+  "chapter_id": 2,
+  "chapter": "简谐振动与机械波",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "阻尼振动与相图"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "omega0",
+      "label": "固有角频率 $\\omega_0$",
+      "unit": "rad/s",
+      "min": 0.5,
+      "max": 15,
+      "default": 6.283185307179586,
+      "step": 0.1
+    },
+    {
+      "key": "zeta",
+      "label": "阻尼比 $\\zeta$",
+      "unit": "1",
+      "min": 0,
+      "max": 2.5,
+      "default": 0.15,
+      "step": 0.01
+    },
+    {
+      "key": "x0",
+      "label": "初位移 $x_0$",
+      "unit": "m",
+      "min": -1,
+      "max": 1,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "v0",
+      "label": "初速度 $v_0$",
+      "unit": "m/s",
+      "min": -2,
+      "max": 2,
+      "default": 0.0,
+      "step": 0.05
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 2,
+      "max": 20,
+      "default": 8.0,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "under",
+      "label": "欠阻尼 $\\zeta=0.15$",
+      "params": {
+        "zeta": 0.15
+      }
+    },
+    {
+      "id": "free",
+      "label": "无阻尼等幅",
+      "params": {
+        "zeta": 0.0
+      },
+      "description": "机械能守恒，周期为 $T_0$"
+    },
+    {
+      "id": "critical",
+      "label": "临界阻尼",
+      "params": {
+        "zeta": 1.0
+      },
+      "description": "不振荡且回到平衡最快"
+    },
+    {
+      "id": "over",
+      "label": "过阻尼",
+      "params": {
+        "zeta": 2.0
+      },
+      "description": "缓慢的非振荡衰减"
+    },
+    {
+      "id": "light",
+      "label": "弱阻尼长时程",
+      "params": {
+        "zeta": 0.05,
+        "t_end": 20.0
+      },
+      "description": "振幅包络按指数衰减"
+    }
+  ],
+  "views": [
+    "motion",
+    "phase",
+    "energy"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "motion",
+      "phase",
+      "energy"
+    ],
+    "param_formulas": {
+      "omega0": [
+        "f_equation",
+        "f_period",
+        "f_energy"
+      ],
+      "zeta": [
+        "f_equation",
+        "f_period",
+        "f_energy"
+      ],
+      "x0": [
+        "f_initial"
+      ],
+      "v0": [
+        "f_initial"
+      ]
+    },
+    "param_readouts": [
+      "x",
+      "v",
+      "energy",
+      "ediss"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "质量为 1 kg 的振子在无外力下自由衰减。调节固有角频率 $\\omega_0$ 与阻尼比 $\\zeta$，在位移、速度相平面中比较欠阻尼、临界阻尼和过阻尼；同时检查机械能与累计耗散能之和是否守恒。",
+    "predict": "保持 $\\omega_0=2\\pi\\ \\mathrm{rad/s}$ 不变，把 $\\zeta$ 从 0 增大到 1，相邻峰值间隔怎样变化？$\\zeta=0.15$ 时一个阻尼周期后机械能还剩多少？",
+    "pitfall": "有阻尼时相轨迹不再闭合，但 $\\zeta>0$ 时机械能始终不增；临界阻尼 $\\zeta=1$ 既不是无阻尼也不是过阻尼，只有 $0<\\zeta<1$ 才有振荡周期。阻尼周期 $T_d$ 比无阻尼周期 $T_0$ 长。",
+    "formulas": [
+      {
+        "id": "f_equation",
+        "no": 1,
+        "latex": "\\ddot x+2\\zeta\\omega_0\\dot x+\\omega_0^2x=0",
+        "condition": "质量归一为 1 kg，阻力与速度成正比，无外加驱动力",
+        "symbols": [
+          {
+            "symbol": "x",
+            "meaning": "相对平衡位置的位移",
+            "unit": "m"
+          },
+          {
+            "symbol": "\\omega_0",
+            "meaning": "固有角频率",
+            "unit": "rad/s"
+          },
+          {
+            "symbol": "\\zeta",
+            "meaning": "阻尼比",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_initial",
+        "no": 2,
+        "latex": "x(0)=x_0,\\qquad \\dot x(0)=v_0",
+        "condition": "初始条件；本文默认从正位移静止释放",
+        "symbols": [
+          {
+            "symbol": "x_0",
+            "meaning": "初位移",
+            "unit": "m"
+          },
+          {
+            "symbol": "v_0",
+            "meaning": "初速度",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_period",
+        "no": 3,
+        "latex": "T_d=\\frac{2\\pi}{\\omega_0\\sqrt{1-\\zeta^2}}\\quad(\\zeta<1)",
+        "condition": "欠阻尼情形；$\\zeta\\ge1$ 时不再定义振荡周期",
+        "symbols": [
+          {
+            "symbol": "T_d",
+            "meaning": "阻尼振动周期",
+            "unit": "s"
+          },
+          {
+            "symbol": "\\zeta",
+            "meaning": "阻尼比",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 4,
+        "latex": "E=\\frac12\\dot x^2+\\frac12\\omega_0^2x^2,\\qquad P_{\\mathrm{diss}}=2\\zeta\\omega_0\\dot x^2",
+        "condition": "机械能仅含动能与弹性势能；耗散功率来自线性阻力",
+        "symbols": [
+          {
+            "symbol": "E",
+            "meaning": "机械能",
+            "unit": "J"
+          },
+          {
+            "symbol": "P_{\\mathrm{diss}}",
+            "meaning": "瞬时耗散功率",
+            "unit": "W"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_waveforms",
+        "caption": "四种阻尼情形的位移—时间曲线：无阻尼、欠阻尼、临界阻尼与过阻尼",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4，$\\omega_0=2\\pi\\ \\mathrm{rad/s}$，$x_0=1\\ \\mathrm{m}$"
+      },
+      {
+        "id": "rf_phase",
+        "caption": "相平面 $(x,\\dot x)$：欠阻尼螺旋、临界与过阻尼的非闭合衰减",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4；不同 $\\zeta$ 的相轨迹"
+      },
+      {
+        "id": "rf_energy",
+        "caption": "无阻尼与欠阻尼的机械能及累计耗散比例($\\zeta=0$ 与 0.15)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，RK4；能量闭合残差小于 $10^{-11}$"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "under-critical-overdamped-exact",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "energy-balance",
+      "limit-checks"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

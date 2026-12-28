@@ -1,0 +1,280 @@
+{
+  "schema_version": "0.1",
+  "id": "thermal-protection-fd",
+  "model_id": "thermal-protection-fd",
+  "title": "多层热防护结构温度场的有限差分模拟",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "多层热防护温度场与第一定律"
+  ],
+  "engine": "grid-field",
+  "params": [
+    {
+      "key": "t_hot_k",
+      "label": "热气温度 $T_{\\mathrm{gas}}$",
+      "unit": "K",
+      "min": 600,
+      "max": 1800,
+      "default": 1200,
+      "step": 50
+    },
+    {
+      "key": "h_hot",
+      "label": "热面对流系数 $h_{\\mathrm{hot}}$",
+      "unit": "W/(m²K)",
+      "min": 20,
+      "max": 800,
+      "default": 200,
+      "step": 25
+    },
+    {
+      "key": "k_ins",
+      "label": "隔热层导热系数 $k$",
+      "unit": "W/(m·K)",
+      "min": 0.01,
+      "max": 0.15,
+      "default": 0.02,
+      "step": 0.005
+    },
+    {
+      "key": "ins_mm",
+      "label": "隔热层厚度 $L_{\\mathrm{ins}}$",
+      "unit": "mm",
+      "min": 4,
+      "max": 20,
+      "default": 10,
+      "step": 1
+    },
+    {
+      "key": "h_cold",
+      "label": "冷面对流系数 $h_{\\mathrm{cold}}$",
+      "unit": "W/(m²K)",
+      "min": 2,
+      "max": 50,
+      "default": 10,
+      "step": 1
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 60,
+      "max": 1200,
+      "default": 800,
+      "step": 50
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "基准 18 mm 三层结构",
+      "params": {
+        "ins_mm": 10,
+        "k_ins": 0.02,
+        "t_end": 800
+      }
+    },
+    {
+      "id": "thicker",
+      "label": "加厚隔热层 20 mm",
+      "params": {
+        "ins_mm": 20
+      },
+      "description": "冷面升温明显变慢"
+    },
+    {
+      "id": "low-k",
+      "label": "更低导热系数",
+      "params": {
+        "k_ins": 0.01
+      },
+      "description": "气凝胶隔热性能提升"
+    },
+    {
+      "id": "high-flux",
+      "label": "更强热气冲刷",
+      "params": {
+        "h_hot": 500
+      },
+      "description": "热面更接近热气温度"
+    },
+    {
+      "id": "thin",
+      "label": "薄隔热层 4 mm",
+      "params": {
+        "ins_mm": 4
+      },
+      "description": "冷面更快升温"
+    }
+  ],
+  "views": [
+    "profile",
+    "flux"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "profile",
+      "flux"
+    ],
+    "param_formulas": {
+      "t_hot_k": [
+        "f_flux"
+      ],
+      "h_hot": [
+        "f_flux",
+        "f_resistance"
+      ],
+      "k_ins": [
+        "f_heat"
+      ],
+      "h_cold": [
+        "f_resistance"
+      ],
+      "t_end": [
+        "f_heat"
+      ]
+    },
+    "param_readouts": [
+      "front_temp_k",
+      "back_temp_k",
+      "heat_flux_hot",
+      "back_rise_time_s"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "一维碳酚醛/气凝胶/铝合金三层结构，冷热面均为第三类对流边界，层间用串联热阻连续热流。空间有限体积、时间 Crank–Nicolson 隐式推进；观察热面、冷面温度与热流随隔热层厚度和导热系数的变化。",
+    "predict": "隔热层从 10 mm 增至 20 mm，800 s 时冷面温度下降多少？冷面首次升到 373.15 K 的时间是否接近翻倍？",
+    "pitfall": "温度场连续不等于热流密度连续：稳态时热流连续而温降正比于各层热阻；瞬态时各层热容决定延迟。网格只有 84 个控制体，不能把界面温度近似当作真实材料界面的毫米级精度。",
+    "formulas": [
+      {
+        "id": "f_heat",
+        "no": 1,
+        "latex": "\\rho_i c_i\\frac{\\partial T}{\\partial t}=k_i\\frac{\\partial^2T}{\\partial x^2}",
+        "condition": "各层材料均匀、物性取常数、一维导热，忽略接触热阻",
+        "symbols": [
+          {
+            "symbol": "T",
+            "meaning": "温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "k_i",
+            "meaning": "第 i 层导热系数",
+            "unit": "W/(m·K)"
+          },
+          {
+            "symbol": "\\rho_i",
+            "meaning": "密度",
+            "unit": "kg/m³"
+          },
+          {
+            "symbol": "c_i",
+            "meaning": "比热容",
+            "unit": "J/(kg·K)"
+          }
+        ]
+      },
+      {
+        "id": "f_flux",
+        "no": 2,
+        "latex": "q''=-k\\frac{\\partial T}{\\partial x},\\qquad q''=h_{\\mathrm{hot}}(T_{\\mathrm{gas}}-T_{\\mathrm{front}})",
+        "condition": "热面 Robin 边界；冷面类似地取 $h_{\\mathrm{cold}}(T_{\\mathrm{back}}-300)$",
+        "symbols": [
+          {
+            "symbol": "q''",
+            "meaning": "热流密度",
+            "unit": "W/m²"
+          },
+          {
+            "symbol": "h_{\\mathrm{hot}}",
+            "meaning": "热面对流系数",
+            "unit": "W/(m²K)"
+          },
+          {
+            "symbol": "T_{\\mathrm{gas}}",
+            "meaning": "热气温度",
+            "unit": "K"
+          }
+        ]
+      },
+      {
+        "id": "f_resistance",
+        "no": 3,
+        "latex": "R''=\\frac{1}{h_{\\mathrm{hot}}}+\\sum_i\\frac{L_i}{k_i}+\\frac{1}{h_{\\mathrm{cold}}}",
+        "condition": "稳态总热阻；三层分别为碳酚醛 5 mm、气凝胶、铝合金 3 mm",
+        "symbols": [
+          {
+            "symbol": "R''",
+            "meaning": "单位面积总热阻",
+            "unit": "m²K/W"
+          },
+          {
+            "symbol": "L_i",
+            "meaning": "第 i 层厚度",
+            "unit": "m"
+          },
+          {
+            "symbol": "h_{\\mathrm{cold}}",
+            "meaning": "冷面对流系数",
+            "unit": "W/(m²K)"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_profiles",
+        "caption": "六个时刻的厚度方向温度剖面：温降主要集中在气凝胶隔热层",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，84 控制体隐式有限体积，Crank–Nicolson"
+      },
+      {
+        "id": "rf_history",
+        "caption": "冷面、热面温度与热面热流随时间的变化(默认 800 s)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认三层结构；冷面 373.15 K 首次到达约 649 s"
+      },
+      {
+        "id": "rf_sensitivity",
+        "caption": "隔热层厚度、导热系数与热面对流强度的冷面峰值温度对比",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，四个对照算例"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "thermal-resistance-steady-state",
+    "tolerance": 0.01,
+    "checks": [
+      "steady-state",
+      "monotonic-insulation",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

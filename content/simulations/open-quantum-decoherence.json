@@ -1,0 +1,259 @@
+{
+  "schema_version": "0.1",
+  "id": "open-quantum-decoherence",
+  "model_id": "open-quantum-decoherence",
+  "title": "开放量子系统中退相干动力学与量子纠错阈值的协同机制研究",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "开放量子系统的退相干与纠错阈值"
+  ],
+  "engine": "matrix-linear",
+  "params": [
+    {
+      "key": "t2_us",
+      "label": "相干时间 $T_2$",
+      "unit": "μs",
+      "min": 5,
+      "max": 500,
+      "default": 50,
+      "step": 5
+    },
+    {
+      "key": "cycle_us",
+      "label": "纠错周期 $t_r$",
+      "unit": "μs",
+      "min": 0.1,
+      "max": 50,
+      "default": 5,
+      "step": 0.1
+    },
+    {
+      "key": "code_distance",
+      "label": "重复码码距 d",
+      "unit": "1",
+      "min": 3,
+      "max": 9,
+      "default": 3,
+      "step": 2
+    },
+    {
+      "key": "physical_error",
+      "label": "单轮物理错误率 p",
+      "unit": "1",
+      "min": 0,
+      "max": 0.5,
+      "default": 0.02,
+      "step": 0.005
+    },
+    {
+      "key": "rounds",
+      "label": "纠错轮数",
+      "unit": "轮",
+      "min": 1,
+      "max": 50,
+      "default": 10,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认 T2=50 μs，d=3，p=0.02",
+      "params": {
+        "t2_us": 50,
+        "cycle_us": 5,
+        "code_distance": 3,
+        "physical_error": 0.02,
+        "rounds": 10
+      }
+    },
+    {
+      "id": "d5",
+      "label": "码距5",
+      "params": {
+        "code_distance": 5
+      }
+    },
+    {
+      "id": "d9",
+      "label": "码距9",
+      "params": {
+        "code_distance": 9
+      }
+    },
+    {
+      "id": "noisy",
+      "label": "更高物理错误0.06",
+      "params": {
+        "physical_error": 0.06
+      }
+    },
+    {
+      "id": "short-t2",
+      "label": "短相干20 μs",
+      "params": {
+        "t2_us": 20
+      }
+    },
+    {
+      "id": "long",
+      "label": "30轮",
+      "params": {
+        "rounds": 30
+      }
+    }
+  ],
+  "views": [
+    "coherence",
+    "threshold"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "coherence",
+      "threshold"
+    ],
+    "param_formulas": {
+      "t2_us": [
+        "f_decay"
+      ],
+      "cycle_us": [
+        "f_decay"
+      ],
+      "code_distance": [
+        "f_logical"
+      ],
+      "physical_error": [
+        "f_logical"
+      ],
+      "rounds": [
+        "f_fail"
+      ]
+    },
+    "param_readouts": [
+      "coherence_decay_rate_us_inv",
+      "coherence_at_cycle",
+      "logical_error_per_round",
+      "logical_failure_over_rounds",
+      "threshold_d3"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "用两能级纯退相干模型描述单量子比特：相干项按 exp(-t/T2) 指数衰减，密度矩阵纯度由 sqrt((1+γ²)/2) 给出。纠错部分采用现象学 bit-flip 重复码：d 个数据比特每轮独立错误率 p，多数表决可纠正最多 (d-1)/2 个错误，逻辑错误率 p_L=sum_{k>(d-1)/2} C(d,k)p^k(1-p)^{d-k}；扫描 p 并求 p_L=p 的交叉点，多轮失败概率 1-(1-p_L)^rounds。",
+    "predict": "T2 越短相干项衰减越快吗？为什么 p 很小时增大重复码 d 会降低逻辑错误率？p_L=p 的交叉点是不是通用量子纠错阈值？",
+    "pitfall": "这是退相干唯象曲线与重复码比特翻转的简化组合，不是完整Lindblad主方程、表面码解码或真实容错阈值；求出的交叉点约0.5是重复码多数表决的比特翻转阈值，不能宣称为真实超导/离子阱通用阈值。相干衰减与纠错逻辑没有从同一微观噪声模型推导，参数化协同仅具教学示意价值；不包含泄漏、测量错误、关联噪声和非马尔可夫记忆。",
+    "formulas": [
+      {
+        "id": "f_decay",
+        "no": 1,
+        "latex": "\\rho_{01}(t)=\\rho_{01}(0)e^{-t/T_2},\\qquad \\gamma=\\frac1{T_2}",
+        "condition": "纯退相干单比特相干项指数衰减；周期t_r后的相干因子为exp(-t_r/T2)",
+        "symbols": [
+          {
+            "symbol": "T_2",
+            "meaning": "相干时间",
+            "unit": "s"
+          },
+          {
+            "symbol": "t_r",
+            "meaning": "纠错周期",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_logical",
+        "no": 2,
+        "latex": "p_L(d,p)=\\sum_{k=(d+1)/2}^{d}\\binom{d}{k}p^k(1-p)^{d-k}",
+        "condition": "d为奇数重复码多数表决仍失败的概率；每轮独立bit-flip错误",
+        "symbols": [
+          {
+            "symbol": "d",
+            "meaning": "码距",
+            "unit": "1"
+          },
+          {
+            "symbol": "p",
+            "meaning": "单轮物理错误率",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_fail",
+        "no": 3,
+        "latex": "P_{\\rm fail}(R)=1-[1-p_L(d,p)]^R",
+        "condition": "独立轮次下R轮至少一次逻辑失败；用于比较码距与纠错频率",
+        "symbols": [
+          {
+            "symbol": "R",
+            "meaning": "轮数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_threshold",
+        "no": 4,
+        "latex": "p_L(d,p_*)=p_*\\quad\\Longrightarrow\\quad p_*^{\\rm(rep)}\\simeq0.5",
+        "condition": "重复码比特翻转交叉点由二分法求得；仅作模型阈值，不是表面码阈值",
+        "symbols": [
+          {
+            "symbol": "p_*",
+            "meaning": "交叉阈值",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_coherence",
+        "caption": "开放量子系统：T2=50 μs时相干性指数衰减",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_threshold",
+        "caption": "重复码多数表决：低于交叉阈值时更大码距抑制逻辑错误",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "dephasing-and-repetition-threshold",
+    "tolerance": 0.02,
+    "checks": [
+      "t2-decay",
+      "logical-suppression",
+      "threshold",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

@@ -1,0 +1,314 @@
+{
+  "schema_version": "0.1",
+  "id": "mixed-dielectric-mc",
+  "model_id": "mixed-dielectric-mc",
+  "title": "介质与导体混合边界的电场蒙特卡洛模拟",
+  "chapter_id": 4,
+  "chapter": "静电场",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "有介质高斯定理与混合边界条件"
+  ],
+  "engine": "particle-mc",
+  "params": [
+    {
+      "key": "voltage_v",
+      "label": "上极板电压 $V$",
+      "unit": "V",
+      "min": 50,
+      "max": 1000,
+      "default": 400,
+      "step": 25
+    },
+    {
+      "key": "eps_lower",
+      "label": "下层相对介电常数 $\\epsilon_1$",
+      "unit": "1",
+      "min": 1,
+      "max": 8,
+      "default": 2.3,
+      "step": 0.1
+    },
+    {
+      "key": "eps_upper",
+      "label": "上层相对介电常数 $\\epsilon_2$",
+      "unit": "1",
+      "min": 1,
+      "max": 8,
+      "default": 4.2,
+      "step": 0.1
+    },
+    {
+      "key": "interface_fraction",
+      "label": "界面高度占比 $f$",
+      "unit": "1",
+      "min": 0.15,
+      "max": 0.85,
+      "default": 0.5,
+      "step": 0.05
+    },
+    {
+      "key": "walkers",
+      "label": "每个探针的随机游走数 $N$",
+      "unit": "个",
+      "min": 500,
+      "max": 10000,
+      "default": 2000,
+      "step": 500
+    },
+    {
+      "key": "max_steps",
+      "label": "单条游走步数上限",
+      "unit": "步",
+      "min": 500,
+      "max": 10000,
+      "default": 4000,
+      "step": 500
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认双层介质 2.3 / 4.2",
+      "params": {
+        "voltage_v": 400,
+        "eps_lower": 2.3,
+        "eps_upper": 4.2,
+        "interface_fraction": 0.5,
+        "walkers": 2000,
+        "max_steps": 4000
+      }
+    },
+    {
+      "id": "swap",
+      "label": "交换两层介质 4.2 / 2.3",
+      "params": {
+        "eps_lower": 4.2,
+        "eps_upper": 2.3
+      },
+      "description": "界面电势分布改变"
+    },
+    {
+      "id": "contrast",
+      "label": "高对比上层 ε=8",
+      "params": {
+        "eps_upper": 8
+      },
+      "description": "电容与位移场响应增强"
+    },
+    {
+      "id": "lower-eps",
+      "label": "低介电下层 ε=1",
+      "params": {
+        "eps_lower": 1
+      },
+      "description": "下层场强更大"
+    },
+    {
+      "id": "precise",
+      "label": "更多游走 6000",
+      "params": {
+        "walkers": 6000
+      },
+      "description": "降低统计误差"
+    },
+    {
+      "id": "interface-low",
+      "label": "界面靠下 f=0.3",
+      "params": {
+        "interface_fraction": 0.3
+      },
+      "description": "观察界面位置对电势分配"
+    }
+  ],
+  "views": [
+    "profile",
+    "potential",
+    "walk"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "profile",
+      "potential",
+      "walk"
+    ],
+    "param_formulas": {
+      "voltage_v": [
+        "f_lap",
+        "f_interface",
+        "f_cap"
+      ],
+      "eps_lower": [
+        "f_lap",
+        "f_interface",
+        "f_cap"
+      ],
+      "eps_upper": [
+        "f_lap",
+        "f_interface",
+        "f_cap"
+      ],
+      "interface_fraction": [
+        "f_interface",
+        "f_cap"
+      ],
+      "walkers": [
+        "f_estimator"
+      ]
+    },
+    "param_readouts": [
+      "interface_phi_mc_v",
+      "interface_phi_analytic_v",
+      "rmse_mc_v",
+      "truncated_walkers"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "矩形截面上下为导电极板(上极板 $V$、下极板接地)，左右绝缘，内部在高度 $d$ 处由相对介电常数 $\\epsilon_1$、$\\epsilon_2$ 的两层介质相接。将边值问题离散为电导网络，随机游走从探针节点出发，按相连边的电导权重转移，到达上下电极被吸收，吸收电位的样本均值给出 Monte Carlo 电势估计；同时以解析分层解和同一离散网络直接求解作对照。",
+    "predict": "把上层介电常数从 2.3 提高到 8，界面处电势占比怎样变？两层的 $E$ 大小与 $D$ 大小的关系是什么？每个探针 2000 条游走改到 6000 条，标准差与截断游走数怎样变化？",
+    "pitfall": "随机游走估计的是离散电导网络的调和测度，它模拟的不是单个带电粒子的真实布朗运动轨迹；吸收电位样本均值才有物理意义。电场强度在介质界面不连续，法向电位移 $D_n$ 连续(无自由面电荷时)，所以 $\\epsilon_1E_1=\\epsilon_2E_2$。上下极板是固定电势的导体，左右才是绝缘反射边界，不能把全部外边界都当作吸收。",
+    "formulas": [
+      {
+        "id": "f_lap",
+        "no": 1,
+        "latex": "\\nabla\\cdot(\\epsilon\\nabla\\varphi)=0",
+        "condition": "介质内部无自由体电荷；界面两侧电势连续，法向 $D_n=\\epsilon\\partial\\varphi/\\partial n$ 连续",
+        "symbols": [
+          {
+            "symbol": "\\varphi",
+            "meaning": "电势",
+            "unit": "V"
+          },
+          {
+            "symbol": "\\epsilon",
+            "meaning": "相对介电常数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_interface",
+        "no": 2,
+        "latex": "\\varphi_i=V\\frac{f/\\epsilon_1}{f/\\epsilon_1+(1-f)/\\epsilon_2}",
+        "condition": "一维分层模型，界面在 $y=fL$；$f$ 为参数 interface_fraction，$L$ 为极板间距",
+        "symbols": [
+          {
+            "symbol": "\\epsilon_1",
+            "meaning": "下层相对介电常数",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\epsilon_2",
+            "meaning": "上层相对介电常数",
+            "unit": "1"
+          },
+          {
+            "symbol": "f",
+            "meaning": "界面高度占比",
+            "unit": "1"
+          },
+          {
+            "symbol": "V",
+            "meaning": "上极板电压",
+            "unit": "V"
+          }
+        ]
+      },
+      {
+        "id": "f_cap",
+        "no": 3,
+        "latex": "\\frac{C}{A}=\\frac{\\epsilon_0}{fL/\\epsilon_1+(1-f)L/\\epsilon_2}",
+        "condition": "两层介质相当于串联面积电容；本软件默认 $L=20$ mm，$A$ 为单位面积",
+        "symbols": [
+          {
+            "symbol": "C/A",
+            "meaning": "单位面积电容",
+            "unit": "F/m²"
+          },
+          {
+            "symbol": "\\epsilon_0",
+            "meaning": "真空介电常数",
+            "unit": "F/m"
+          }
+        ]
+      },
+      {
+        "id": "f_estimator",
+        "no": 4,
+        "latex": "\\hat\\varphi(\\vec r)=\\frac1N\\sum_{k=1}^N V_{\\rm absorb}^{(k)},\\qquad \\mathrm{SE}=\\frac{s}{\\sqrt N}",
+        "condition": "吸收边界取上极板电位 $V$ 或下极板 0；截断游走用其当前位置的线性电位作近似回退，该回退有偏不是严格无偏；标准误按样本标准差 $s/\\sqrt N$ 计算而不是二项式近似",
+        "symbols": [
+          {
+            "symbol": "N",
+            "meaning": "每个探针的游走数",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\hat\\varphi",
+            "meaning": "电势 MC 估计",
+            "unit": "V"
+          },
+          {
+            "symbol": "\\hat p",
+            "meaning": "到达上极板的比例",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_profile",
+        "caption": "探针高度上的电势：Monte Carlo 随机游走、解析分层解与有限差分解",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，2000 条游走/探针，固定种子；RMSE 约 4.4 V"
+      },
+      {
+        "id": "rf_potential",
+        "caption": "混合边界二维电势云图：上下导体、左右绝缘、介质界面",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，41×41 电导网络；虚线为介质界面"
+      },
+      {
+        "id": "rf_walk",
+        "caption": "从介质界面出发的 6 条随机游走样本路径，到达上下电极即被吸收",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，固定种子；路径只用于可视化"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "layered-dielectric-1d",
+    "tolerance": 0.03,
+    "checks": [
+      "interface-priority",
+      "mc-vs-analytic",
+      "fd-network",
+      "seed-reproducibility"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

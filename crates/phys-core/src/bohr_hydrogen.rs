@@ -1,0 +1,21 @@
+//! P.1 (Chapter 7): Bohr energy levels and hydrogen spectral series.
+use crate::SimError;
+const R_INF_M: f64 = 10_973_731.568_160; const R_H_M: f64 = 10_967_758.340_0; const RY_H_EV: f64 = 13.598_287_263_939; const HC_EV_NM: f64 = 1239.841_984_2;
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BohrParams { pub n_low: f64, pub n_max: f64 }
+impl Default for BohrParams { fn default() -> Self { Self { n_low: 2.0, n_max: 8.0 } } }
+#[derive(Debug, Clone, PartialEq)]
+pub struct BohrResult { pub n_low: usize, pub n_max: usize, pub rydberg_constant_m_inv: f64, pub rydberg_frequency_hz: f64, pub ground_energy_ev: f64, pub series_name: String, pub level_n: Vec<usize>, pub level_energy_ev: Vec<f64>, pub transition_from: Vec<usize>, pub transition_to: Vec<usize>, pub wavelength_nm: Vec<f64>, pub photon_energy_ev: Vec<f64>, pub frequency_thz: Vec<f64>, pub series_limit_nm: f64 }
+impl BohrParams { pub fn validate(&self) -> Result<(), SimError> { if !self.n_low.is_finite() || !(1.0..=8.0).contains(&self.n_low) || (self.n_low - self.n_low.round()).abs() > 1e-9 { return Err(SimError::InvalidParam("n_low must be an integer in [1, 8]")); } if !self.n_max.is_finite() || !(2.0..=20.0).contains(&self.n_max) || (self.n_max - self.n_max.round()).abs() > 1e-9 { return Err(SimError::InvalidParam("n_max must be an integer in [2, 20]")); } if self.n_max <= self.n_low { return Err(SimError::InvalidParam("n_max must be greater than n_low")); } Ok(()) } }
+pub fn simulate_bohr(p: BohrParams) -> Result<BohrResult, SimError> {
+    p.validate()?; let nl = p.n_low.round() as usize; let nm = p.n_max.round() as usize; let mut nlev = Vec::new(); let mut elev = Vec::new(); for n in 1..=nm { nlev.push(n); elev.push(-RY_H_EV / (n as f64).powi(2)); }
+    let mut from = Vec::new(); let mut to = Vec::new(); let mut wl = Vec::new(); let mut energy = Vec::new(); let mut freq = Vec::new(); for n in nl + 1..=nm { let e = R_H_M * 299_792_458.0 * (1.0 / (nl as f64).powi(2) - 1.0 / (n as f64).powi(2)) * 1e-9; // HC? use photon eV via R_H hc
+        let ev = RY_H_EV * (1.0 / (nl as f64).powi(2) - 1.0 / (n as f64).powi(2)); let lam = HC_EV_NM / ev; from.push(n); to.push(nl); wl.push(lam); energy.push(ev); freq.push(299_792_458.0 / (lam * 1e-9) * 1e-12); }
+    let series = match nl { 1 => "Lyman", 2 => "Balmer", 3 => "Paschen", 4 => "Brackett", 5 => "Pfund", 6 => "Humphreys", _ => "Hydrogen" }.to_string();
+    Ok(BohrResult { n_low: nl, n_max: nm, rydberg_constant_m_inv: R_H_M, rydberg_frequency_hz: R_H_M * 299_792_458.0, ground_energy_ev: -RY_H_EV, series_name: series, level_n: nlev, level_energy_ev: elev, transition_from: from, transition_to: to, wavelength_nm: wl, photon_energy_ev: energy, frequency_thz: freq, series_limit_nm: HC_EV_NM / (RY_H_EV / (nl as f64).powi(2)) })
+}
+#[cfg(test)] mod tests { use super::*;
+ #[test] fn balmer_h_alpha_wavelength_and_series_limit_match_rydberg() { let r = simulate_bohr(BohrParams::default()).unwrap(); assert_eq!(r.transition_from[0], 3); assert!((r.wavelength_nm[0] - 656.47).abs() < 0.3, "Halpha {}", r.wavelength_nm[0]); let inv = 1.0 / r.wavelength_nm[0] * 1e9; let expected = R_H_M * (1.0 / 4.0 - 1.0 / 9.0); assert!((inv / expected - 1.0).abs() < 1e-5); assert!((r.series_limit_nm - 364.5).abs() < 0.5); }
+ #[test] fn energy_levels_scale_as_inverse_n_squared_and_ground_is_negative() { let r = simulate_bohr(BohrParams { n_low: 1.0, n_max: 10.0 }).unwrap(); for n in 1..=10 { assert!((r.level_energy_ev[n - 1] + RY_H_EV / (n as f64 * n as f64)).abs() < 1e-10); } assert!(r.level_energy_ev[0] < r.level_energy_ev[1] && r.level_energy_ev[1] < 0.0); assert_eq!(r.series_name, "Lyman"); assert!(r.wavelength_nm[0] < 130.0); }
+ #[test] fn transition_energy_equals_level_difference_and_frequency_relations() { let r = simulate_bohr(BohrParams::default()).unwrap(); for i in 0..r.transition_from.len() { let n = r.transition_from[i]; let ev = r.level_energy_ev[n - 1] - r.level_energy_ev[r.transition_to[i] - 1]; assert!((ev - r.photon_energy_ev[i]).abs() < 1e-3); assert!((r.frequency_thz[i] - 299_792.458 / r.wavelength_nm[i]).abs() < 1e-6); } }
+ #[test] fn invalid_parameters() { let p = BohrParams::default(); assert!(simulate_bohr(BohrParams { n_low: 8.0, n_max: 8.0 }).is_err()); assert!(simulate_bohr(BohrParams { n_low: 2.5, ..p }).is_err()); } }

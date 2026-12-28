@@ -1,0 +1,209 @@
+{
+  "schema_version": "0.1",
+  "generated_at": "2026-12-27",
+  "builder": {
+    "tool": "fontTools pyftsubset",
+    "fonttools_version": "4.63.0",
+    "woff2_brotli": "brotlicffi 1.2.0.1"
+  },
+  "subset_command": "python scripts/build_fonts.py",
+  "output_manifest": "assets/fonts/fonts.generated.json",
+  "upstreams": [
+    {
+      "id": "source-han-serif-sc",
+      "family": "Source Han Serif SC",
+      "version": "2.003R",
+      "license": "OFL-1.1",
+      "license_files": [
+        "assets/fonts/LICENSES/SourceHanSerif-OFL-1.1.txt"
+      ],
+      "files": [
+        {
+          "role": "song-400",
+          "file": "SourceHanSerifCN-Regular.otf",
+          "url": "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/2.003R/SubsetOTF/CN/SourceHanSerifCN-Regular.otf",
+          "bytes": 11626108,
+          "sha256": "3754ea669c530e2473354f8f6d9f79680a44d7e26ec7d00eeabee4a7e0753c5d"
+        },
+        {
+          "role": "song-600",
+          "file": "SourceHanSerifCN-SemiBold.otf",
+          "url": "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/2.003R/SubsetOTF/CN/SourceHanSerifCN-SemiBold.otf",
+          "bytes": 11771824,
+          "sha256": "50d3f12201ce2dd840650b6bfa47ebb8572ecf767eec0e5ccb20a247b5bfa805"
+        }
+      ],
+      "license_source": "https://raw.githubusercontent.com/adobe-fonts/source-han-serif/2.003R/LICENSE.txt",
+      "outputs": [
+        "ui/public/fonts/physsim/song-400-00-ui.woff2",
+        "ui/public/fonts/physsim/song-400-01-dyn.woff2",
+        "ui/public/fonts/physsim/song-400-02-gb.woff2",
+        "ui/public/fonts/physsim/song-400-03-gb.woff2",
+        "ui/public/fonts/physsim/song-400-04-gb.woff2",
+        "ui/public/fonts/physsim/song-400-05-gb.woff2",
+        "ui/public/fonts/physsim/song-400-06-gb.woff2",
+        "ui/public/fonts/physsim/song-400-07-gb.woff2",
+        "ui/public/fonts/physsim/song-400-08-gb.woff2",
+        "ui/public/fonts/physsim/song-400-09-gb.woff2",
+        "ui/public/fonts/physsim/song-400-10-gb.woff2",
+        "ui/public/fonts/physsim/song-400-11-gb.woff2",
+        "ui/public/fonts/physsim/song-400-12-gb.woff2",
+        "ui/public/fonts/physsim/song-400-13-gb.woff2",
+        "ui/public/fonts/physsim/song-400-14-gb.woff2",
+        "ui/public/fonts/physsim/song-400-15-gb.woff2",
+        "ui/public/fonts/physsim/song-400-16-gb.woff2",
+        "ui/public/fonts/physsim/song-600-00-ui.woff2",
+        "ui/public/fonts/physsim/song-600-01-dyn.woff2",
+        "ui/public/fonts/physsim/song-600-02-gb.woff2",
+        "ui/public/fonts/physsim/song-600-03-gb.woff2",
+        "ui/public/fonts/physsim/song-600-04-gb.woff2",
+        "ui/public/fonts/physsim/song-600-05-gb.woff2",
+        "ui/public/fonts/physsim/song-600-06-gb.woff2",
+        "ui/public/fonts/physsim/song-600-07-gb.woff2",
+        "ui/public/fonts/physsim/song-600-08-gb.woff2",
+        "ui/public/fonts/physsim/song-600-09-gb.woff2",
+        "ui/public/fonts/physsim/song-600-10-gb.woff2",
+        "ui/public/fonts/physsim/song-600-11-gb.woff2",
+        "ui/public/fonts/physsim/song-600-12-gb.woff2",
+        "ui/public/fonts/physsim/song-600-13-gb.woff2",
+        "ui/public/fonts/physsim/song-600-14-gb.woff2",
+        "ui/public/fonts/physsim/song-600-15-gb.woff2",
+        "ui/public/fonts/physsim/song-600-16-gb.woff2"
+      ]
+    },
+    {
+      "id": "lxgw-wenkai",
+      "family": "LXGW WenKai",
+      "version": "v1.530",
+      "license": "OFL-1.1",
+      "license_files": [
+        "assets/fonts/LICENSES/LXGWWenKai-OFL-1.1.txt"
+      ],
+      "files": [
+        {
+          "role": "kai-400",
+          "file": "LXGWWenKai-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/v1.530/fonts/TTF/LXGWWenKai-Regular.ttf",
+          "bytes": 25928940,
+          "sha256": "2d73eea94ad808999d90c0000c239a84a33b09d4bc6ab6c5b8bbf1eda8a7fc8b"
+        }
+      ],
+      "license_source": "https://raw.githubusercontent.com/lxgw/LxgwWenKai/v1.530/OFL.txt",
+      "outputs": [
+        "ui/public/fonts/physsim/kai-400-00-ui.woff2",
+        "ui/public/fonts/physsim/kai-400-01-dyn.woff2",
+        "ui/public/fonts/physsim/kai-400-02-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-03-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-04-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-05-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-06-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-07-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-08-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-09-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-10-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-11-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-12-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-13-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-14-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-15-gb.woff2",
+        "ui/public/fonts/physsim/kai-400-16-gb.woff2"
+      ]
+    },
+    {
+      "id": "tex-gyre-bonum",
+      "family": "TeX Gyre Bonum",
+      "version": "CTAN tex-gyre 2.005 (2026-12-27 mirror)",
+      "license": "GUST-Font-License-1.0",
+      "license_files": [
+        "assets/fonts/LICENSES/GUST-Font-License-1.0.txt",
+        "assets/fonts/LICENSES/MANIFEST-TeX-Gyre-Bonum.txt",
+        "assets/fonts/LICENSES/README-TeX-Gyre-Bonum.txt"
+      ],
+      "files": [
+        {
+          "role": "latin-400",
+          "file": "texgyrebonum-regular.otf",
+          "url": "https://mirrors.ctan.org/fonts/tex-gyre.zip",
+          "bytes": 142660,
+          "sha256": "8ad5a53ae61d710fe1773f4ecc7fdf6dde7df1df59faa4492a24def95077d6b3"
+        },
+        {
+          "role": "latin-700",
+          "file": "texgyrebonum-bold.otf",
+          "url": "https://mirrors.ctan.org/fonts/tex-gyre.zip",
+          "bytes": 141140,
+          "sha256": "173710158270252ec1ddd5e69a07fc71853680c7188d67a84d794a465a4dff81"
+        },
+        {
+          "role": "latin-400-italic",
+          "file": "texgyrebonum-italic.otf",
+          "url": "https://mirrors.ctan.org/fonts/tex-gyre.zip",
+          "bytes": 147120,
+          "sha256": "518836a0e5bd71f644ae131185be53b04fadb30ef7dbdc483deb5f69bd1fe47d"
+        },
+        {
+          "role": "latin-700-italic",
+          "file": "texgyrebonum-bolditalic.otf",
+          "url": "https://mirrors.ctan.org/fonts/tex-gyre.zip",
+          "bytes": 145488,
+          "sha256": "bd037941d21149ea0d650286537a3266fadfb03f91b4a5a78848ea5781befac9"
+        }
+      ],
+      "archive_url": "https://mirrors.ctan.org/fonts/tex-gyre.zip",
+      "archive_sha256": "1773c470f9e388e087b68e3426e115af2cd236845a7e05ceb25b2a503409a7a3",
+      "outputs": [
+        "ui/public/fonts/physsim/bookman-400-00-ui.woff2",
+        "ui/public/fonts/physsim/bookman-400-01-dyn.woff2",
+        "ui/public/fonts/physsim/bookman-700-00-ui.woff2",
+        "ui/public/fonts/physsim/bookman-700-01-dyn.woff2",
+        "ui/public/fonts/physsim/bookman-400i-00-ui.woff2",
+        "ui/public/fonts/physsim/bookman-400i-01-dyn.woff2",
+        "ui/public/fonts/physsim/bookman-700i-00-ui.woff2",
+        "ui/public/fonts/physsim/bookman-700i-01-dyn.woff2"
+      ]
+    },
+    {
+      "id": "jetbrains-mono",
+      "family": "JetBrains Mono",
+      "version": "v2.304",
+      "license": "OFL-1.1",
+      "license_files": [
+        "assets/fonts/LICENSES/JetBrainsMono-OFL-1.1.txt"
+      ],
+      "files": [
+        {
+          "role": "mono-400",
+          "file": "JetBrainsMono-Regular.ttf",
+          "url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304/fonts/ttf/JetBrainsMono-Regular.ttf",
+          "bytes": 273900,
+          "sha256": "a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f"
+        },
+        {
+          "role": "mono-700",
+          "file": "JetBrainsMono-Bold.ttf",
+          "url": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304/fonts/ttf/JetBrainsMono-Bold.ttf",
+          "bytes": 277828,
+          "sha256": "5590990c82e097397517f275f430af4546e1c45cff408bde4255dad142479dcb"
+        }
+      ],
+      "license_source": "https://raw.githubusercontent.com/JetBrains/JetBrainsMono/v2.304/OFL.txt",
+      "outputs": [
+        "ui/public/fonts/physsim/mono-400-00-ui.woff2",
+        "ui/public/fonts/physsim/mono-400-01-dyn.woff2"
+      ]
+    },
+    {
+      "id": "katex",
+      "family": "KaTeX default fonts",
+      "version": "0.16.22",
+      "license": "MIT-package",
+      "license_files": [
+        "assets/fonts/LICENSES/KaTeX-LICENSE.txt"
+      ],
+      "files": [],
+      "note": "Font files are consumed unmodified from the pinned katex npm package (ui/node_modules/katex/dist/fonts) and bundled by Vite; LICENSE archived from the package.",
+      "outputs": []
+    }
+  ],
+  "last_build": "2026-12-28 15:05:39"
+}

@@ -1,0 +1,289 @@
+{
+  "schema_version": "0.1",
+  "id": "otto-cycle-integration",
+  "model_id": "otto-cycle-integration",
+  "title": "奥托循环 p-V 图的数值积分",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "奥托循环与热机效率"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "p1_kpa",
+      "label": "初压 $p_1$",
+      "unit": "kPa",
+      "min": 50,
+      "max": 200,
+      "default": 100,
+      "step": 5
+    },
+    {
+      "key": "t1_k",
+      "label": "初温 $T_1$",
+      "unit": "K",
+      "min": 250,
+      "max": 450,
+      "default": 300,
+      "step": 10
+    },
+    {
+      "key": "t3_k",
+      "label": "最高温度 $T_3$",
+      "unit": "K",
+      "min": 800,
+      "max": 3000,
+      "default": 1800,
+      "step": 50
+    },
+    {
+      "key": "compression_ratio",
+      "label": "压缩比 $r$",
+      "unit": "1",
+      "min": 4,
+      "max": 16,
+      "default": 10,
+      "step": 0.5
+    },
+    {
+      "key": "gamma",
+      "label": "比热比 $\\gamma$",
+      "unit": "1",
+      "min": 1.2,
+      "max": 1.67,
+      "default": 1.4,
+      "step": 0.02
+    },
+    {
+      "key": "samples",
+      "label": "每过程积分节点数",
+      "unit": "个",
+      "min": 100,
+      "max": 2000,
+      "default": 600,
+      "step": 100
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "空气标准奥托循环",
+      "params": {
+        "p1_kpa": 100,
+        "t1_k": 300,
+        "t3_k": 1800,
+        "compression_ratio": 10,
+        "gamma": 1.4,
+        "samples": 600
+      },
+      "description": "η≈60.19%，W≈13.09 kJ/mol"
+    },
+    {
+      "id": "low-r",
+      "label": "低压缩比 r=6",
+      "params": {
+        "compression_ratio": 6
+      },
+      "description": "效率降低"
+    },
+    {
+      "id": "high-r",
+      "label": "高压缩比 r=16",
+      "params": {
+        "compression_ratio": 16
+      },
+      "description": "理想效率升高"
+    },
+    {
+      "id": "hot",
+      "label": "更高最高温度 2400 K",
+      "params": {
+        "t3_k": 2400
+      },
+      "description": "净功增大，效率不变"
+    },
+    {
+      "id": "gamma",
+      "label": "较高比热比 γ=1.6",
+      "params": {
+        "gamma": 1.6,
+        "compression_ratio": 8
+      },
+      "description": "效率显著提高"
+    }
+  ],
+  "views": [
+    "pv",
+    "ts",
+    "budget"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "pv",
+      "ts",
+      "budget"
+    ],
+    "param_formulas": {
+      "t1_k": [
+        "f_states"
+      ],
+      "t3_k": [
+        "f_states",
+        "f_heat"
+      ],
+      "compression_ratio": [
+        "f_states",
+        "f_eff"
+      ],
+      "gamma": [
+        "f_states",
+        "f_eff",
+        "f_heat"
+      ],
+      "samples": [
+        "f_work"
+      ]
+    },
+    "param_readouts": [
+      "net_work_numeric",
+      "efficiency_numeric",
+      "q_in",
+      "q_out"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "理想气体奥托循环：1→2 等熵压缩、2→3 等容吸热、3→4 等熵膨胀、4→1 等容放热。四个过程分别用复合辛普森公式计算 $\\int p\\,dV$，与解析净功和效率对照，同时画出 p–V 与 T–S 图并核验循环熵变为零。",
+    "predict": "压缩比从 6 增到 10，理论效率提高多少？每过程节点数从 100 增到 800，数值净功误差按什么阶下降？最高温度 $T_3$ 增大时效率为什么不变？",
+    "pitfall": "奥托效率的 $1-r^{1-\\gamma}$ 只对定比热、完全可逆的闭合理想循环成立；$T_3$ 决定净功大小与吸热量，却不出现在效率公式中。等容过程 $W=0$ 但有热量和熵变，不能用“熵变为零”误判所有过程。数值积分必须保证 $T_3>T_2$，否则没有正吸热。",
+    "formulas": [
+      {
+        "id": "f_states",
+        "no": 1,
+        "latex": "T_2=T_1r^{\\gamma-1},\\qquad T_4=T_3r^{1-\\gamma}",
+        "condition": "理想气体、定比热、1→2 与 3→4 可逆绝热；$r=V_1/V_2$",
+        "symbols": [
+          {
+            "symbol": "T_1",
+            "meaning": "初温",
+            "unit": "K"
+          },
+          {
+            "symbol": "T_3",
+            "meaning": "最高温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "r",
+            "meaning": "压缩比",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\gamma",
+            "meaning": "比热比",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_eff",
+        "no": 2,
+        "latex": "\\eta=1-r^{1-\\gamma}=\\frac{W_{\\mathrm{net}}}{Q_{\\mathrm{in}}}",
+        "condition": "理想定比热可逆奥托循环",
+        "symbols": [
+          {
+            "symbol": "\\eta",
+            "meaning": "热效率",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_heat",
+        "no": 3,
+        "latex": "Q_{\\mathrm{in}}=\\nu C_V(T_3-T_2),\\quad Q_{\\mathrm{out}}=\\nu C_V(T_4-T_1),\\quad C_V=\\frac{R}{\\gamma-1}",
+        "condition": "2→3 等容吸热、4→1 等容放热，取 1 mol",
+        "symbols": [
+          {
+            "symbol": "Q_{\\mathrm{in}}",
+            "meaning": "吸热量",
+            "unit": "J"
+          },
+          {
+            "symbol": "C_V",
+            "meaning": "定容摩尔热容",
+            "unit": "J/(mol·K)"
+          }
+        ]
+      },
+      {
+        "id": "f_work",
+        "no": 4,
+        "latex": "W_{\\mathrm{net}}=\\oint p\\,dV\\approx\\sum_{\\mathrm{stroke}}\\frac{1}{3n}\\left(f_0+f_n+4\\sum_{j\\ \\mathrm{odd}}f_j+2\\sum_{j\\ \\mathrm{even}}f_j\\right)",
+        "condition": "每过程 n 个等距参数节点(n 为偶数)，f_j=p_j\\,dV/ds_j；等容过程贡献 0",
+        "symbols": [
+          {
+            "symbol": "W_{\\mathrm{net}}",
+            "meaning": "循环净功",
+            "unit": "J/mol"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_pv",
+        "caption": "奥托循环 p–V 图：四过程闭合曲线与四个状态点",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，r=10，T3=1800 K，每过程 600 节点"
+      },
+      {
+        "id": "rf_ts",
+        "caption": "奥托循环 T–S 图：两条等熵竖直线与两条等容吸放热线",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，C_V=20.786 J/(mol·K)，循环熵变之和 0"
+      },
+      {
+        "id": "rf_efficiency",
+        "caption": "理论效率与辛普森数值效率随压缩比的变化",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，r∈[4,16]"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "constant-specific-heat-otto",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "simpson-convergence",
+      "entropy-closure"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

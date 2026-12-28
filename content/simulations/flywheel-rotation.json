@@ -1,0 +1,259 @@
+{
+  "schema_version": "0.1",
+  "id": "flywheel-rotation",
+  "model_id": "flywheel-rotation",
+  "title": "飞轮启动与制动的定轴转动模拟",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "定轴转动定律与转动动能"
+  ],
+  "engine": "ode-event",
+  "params": [
+    {
+      "key": "inertia",
+      "label": "转动惯量 $J$",
+      "unit": "$\\mathrm{kg\\cdot m^2}$",
+      "min": 0.05,
+      "max": 1.0,
+      "default": 0.2,
+      "step": 0.01
+    },
+    {
+      "key": "m_drive",
+      "label": "驱动力矩",
+      "unit": "$\\mathrm{N\\cdot m}$",
+      "min": 0.5,
+      "max": 10,
+      "default": 3.0,
+      "step": 0.1
+    },
+    {
+      "key": "m_fric",
+      "label": "恒定阻力矩",
+      "unit": "$\\mathrm{N\\cdot m}$",
+      "min": 0,
+      "max": 3,
+      "default": 0.5,
+      "step": 0.05
+    },
+    {
+      "key": "t_drive",
+      "label": "启动时长",
+      "unit": "s",
+      "min": 0.5,
+      "max": 6,
+      "default": 2.0,
+      "step": 0.1
+    },
+    {
+      "key": "drag_b",
+      "label": "粘滞阻尼",
+      "unit": "$\\mathrm{N\\cdot m\\cdot s}$",
+      "min": 0,
+      "max": 0.5,
+      "default": 0.05,
+      "step": 0.01
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认",
+      "params": {
+        "inertia": 0.2,
+        "m_drive": 3.0,
+        "m_fric": 0.5,
+        "t_drive": 2.0,
+        "drag_b": 0.05
+      }
+    },
+    {
+      "id": "heavy-friction",
+      "label": "大摩擦",
+      "params": {
+        "m_fric": 1.2
+      },
+      "description": "制动更快,峰值角速度略低"
+    },
+    {
+      "id": "long-drive",
+      "label": "长时启动",
+      "params": {
+        "t_drive": 4.0
+      }
+    },
+    {
+      "id": "light-wheel",
+      "label": "轻飞轮",
+      "params": {
+        "inertia": 0.08
+      },
+      "description": "惯量小,加速与制动都更快"
+    }
+  ],
+  "views": [
+    "flywheel",
+    "omega_time",
+    "energy_time"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "flywheel",
+      "omega_time",
+      "energy_time"
+    ],
+    "param_formulas": {
+      "inertia": [
+        "f_rotlaw",
+        "f_energy"
+      ],
+      "m_drive": [
+        "f_rotlaw"
+      ],
+      "m_fric": [
+        "f_rotlaw",
+        "f_loss"
+      ],
+      "t_drive": [
+        "f_rotlaw",
+        "f_loss"
+      ],
+      "drag_b": [
+        "f_rotlaw",
+        "f_loss"
+      ]
+    },
+    "param_readouts": [
+      "omega",
+      "theta",
+      "alpha",
+      "ek"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "飞轮在驱动力矩下从静止启动,启动结束时撤去驱动力矩,飞轮在恒定摩擦与粘滞阻尼作用下制动至停转。观察角速度、角位移、动能与驱动/耗散功的动态变化。",
+    "predict": "转动惯量加倍,最大角速度如何变化?制动时间变长还是变短?",
+    "pitfall": "角加速度并非常量:摩擦项与粘滞项随角速度变化;最大角速度由启动结束时净冲量矩决定,而不是由 $M_{\\mathrm{drive}}/J$ 乘 $t_{\\mathrm{drive}}$ 唯一决定。",
+    "formulas": [
+      {
+        "id": "f_rotlaw",
+        "no": 1,
+        "latex": "J\\frac{d\\omega}{dt}=M(t)-M_f\\tanh\\frac{\\omega}{\\omega_s}-b\\omega",
+        "condition": "刚体定轴转动、阻力矩含恒定摩擦与粘滞项,$\\omega_s=0.02\\ \\mathrm{rad/s}$ 仅用于平滑换向",
+        "symbols": [
+          {
+            "symbol": "J",
+            "meaning": "转动惯量",
+            "unit": "kg m^2"
+          },
+          {
+            "symbol": "M",
+            "meaning": "驱动力矩",
+            "unit": "N m"
+          },
+          {
+            "symbol": "M_f",
+            "meaning": "恒定阻力矩",
+            "unit": "N m"
+          },
+          {
+            "symbol": "b",
+            "meaning": "粘滞阻尼",
+            "unit": "N m s"
+          }
+        ]
+      },
+      {
+        "id": "f_energy",
+        "no": 2,
+        "latex": "\\tfrac12J\\omega^2=\\int M(t)\\omega\\,dt-W_f",
+        "condition": "从静止启动,轴上无其他功率流入",
+        "symbols": [
+          {
+            "symbol": "omega",
+            "meaning": "角速度",
+            "unit": "rad/s"
+          },
+          {
+            "symbol": "W_f",
+            "meaning": "耗散功",
+            "unit": "J"
+          }
+        ]
+      },
+      {
+        "id": "f_loss",
+        "no": 3,
+        "latex": "W_f=\\int\\left(M_f|\\omega|+b\\omega^2\\right)dt",
+        "condition": "耗散功由恒定摩擦项与粘滞项组成",
+        "symbols": [
+          {
+            "symbol": "W_f",
+            "meaning": "耗散功",
+            "unit": "J"
+          },
+          {
+            "symbol": "M_f",
+            "meaning": "恒定阻力矩",
+            "unit": "N m"
+          },
+          {
+            "symbol": "b",
+            "meaning": "粘滞阻尼",
+            "unit": "N m s"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_omega_energy",
+        "caption": "角速度与转动动能随时间的变化(启动 2 s 后制动)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s"
+      },
+      {
+        "id": "rf_power_balance",
+        "caption": "驱动功、动能与耗散功的累计曲线(k=默认)",
+        "kind": "software_recompute",
+        "source": "软件复算:phys-core 0.1.0,能量闭合差 0.02 J(0.03%)"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "constant-torque-kinematics",
+    "tolerance": 0.01,
+    "expected_order": 4,
+    "checks": [
+      "analytic",
+      "conservation",
+      "limit-checks"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

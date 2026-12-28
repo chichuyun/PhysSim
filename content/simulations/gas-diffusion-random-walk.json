@@ -1,0 +1,280 @@
+{
+  "schema_version": "0.1",
+  "id": "gas-diffusion-random-walk",
+  "model_id": "gas-diffusion-random-walk",
+  "title": "气体扩散的随机游走与布朗运动模拟",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "气体扩散与输运的随机游走"
+  ],
+  "engine": "particle-mc",
+  "params": [
+    {
+      "key": "temp_k",
+      "label": "温度 $T$",
+      "unit": "K",
+      "min": 200,
+      "max": 800,
+      "default": 300,
+      "step": 10
+    },
+    {
+      "key": "pressure_kpa",
+      "label": "压强 $p$",
+      "unit": "kPa",
+      "min": 1,
+      "max": 300,
+      "default": 101.325,
+      "step": 5
+    },
+    {
+      "key": "diameter_nm",
+      "label": "分子有效直径 $d$",
+      "unit": "nm",
+      "min": 0.1,
+      "max": 1.0,
+      "default": 0.364,
+      "step": 0.01
+    },
+    {
+      "key": "particles",
+      "label": "粒子数 $N$",
+      "unit": "个",
+      "min": 100,
+      "max": 1500,
+      "default": 800,
+      "step": 100
+    },
+    {
+      "key": "steps",
+      "label": "飞行步数",
+      "unit": "步",
+      "min": 100,
+      "max": 2000,
+      "default": 800,
+      "step": 100
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "氮气 300 K 常压",
+      "params": {
+        "temp_k": 300,
+        "pressure_kpa": 101.325,
+        "diameter_nm": 0.364,
+        "particles": 800,
+        "steps": 800
+      }
+    },
+    {
+      "id": "low-p",
+      "label": "低压 20 kPa",
+      "params": {
+        "pressure_kpa": 20
+      },
+      "description": "平均自由程与 D 约增大 5 倍"
+    },
+    {
+      "id": "high-p",
+      "label": "高压 250 kPa",
+      "params": {
+        "pressure_kpa": 250
+      },
+      "description": "自由程与 D 约减小为 2/5"
+    },
+    {
+      "id": "large-d",
+      "label": "较大分子直径",
+      "params": {
+        "diameter_nm": 0.5
+      },
+      "description": "散射截面增大，D 下降"
+    },
+    {
+      "id": "long-run",
+      "label": "更长时间统计",
+      "params": {
+        "particles": 1500,
+        "steps": 1500
+      },
+      "description": "减小统计涨落"
+    }
+  ],
+  "views": [
+    "paths",
+    "histogram"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "paths",
+      "histogram"
+    ],
+    "param_formulas": {
+      "temp_k": [
+        "f_lambda",
+        "f_vbar"
+      ],
+      "pressure_kpa": [
+        "f_lambda"
+      ],
+      "diameter_nm": [
+        "f_lambda"
+      ],
+      "steps": [
+        "f_msd"
+      ]
+    },
+    "param_readouts": [
+      "d_fit",
+      "d_theory",
+      "lambda_m",
+      "r2"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "用三维各向同性指数自由飞行描述氮气分子扩散。每步长度均值为平均自由程 $\\lambda$、平均耗时为 $\\tau=\\lambda/\\bar v$；统计所有粒子的均方位移并拟合 $D_{\\mathrm{fit}}$，与 $D=\\bar v\\lambda/3$ 对照，同时检查末态位移的高斯分布。",
+    "predict": "压强加倍时平均自由程怎样变？$D_{\\mathrm{fit}}$ 应由整个 MSD—时间直线斜率得到还是取单个粒子终点？固定种子后改变粒子数，拟合相对误差怎样变？",
+    "pitfall": "$D=\\bar v\\lambda/3$ 只适用于稀薄平衡气体；随机飞行模型忽略了速度记忆，故不用硬球碰撞的频率公式推 D。均方位移的线性拟合必须包含时间零点，单次访问的轨迹不代表系综平均；固定种子只保证可复现，不消除有限样本统计误差。",
+    "formulas": [
+      {
+        "id": "f_lambda",
+        "no": 1,
+        "latex": "\\lambda=\\frac{k_BT}{\\sqrt2\\,\\pi d^2p}",
+        "condition": "稀薄平衡氮气；硬球有效直径 d，数密度 n=p/(k_BT)",
+        "symbols": [
+          {
+            "symbol": "\\lambda",
+            "meaning": "平均自由程",
+            "unit": "m"
+          },
+          {
+            "symbol": "T",
+            "meaning": "温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "d",
+            "meaning": "分子有效直径",
+            "unit": "m"
+          },
+          {
+            "symbol": "p",
+            "meaning": "压强",
+            "unit": "Pa"
+          }
+        ]
+      },
+      {
+        "id": "f_vbar",
+        "no": 2,
+        "latex": "\\bar v=\\sqrt{\\frac{8RT}{\\pi M}}",
+        "condition": "麦克斯韦速率分布的算术平均速率；本模型 M=0.028 kg/mol",
+        "symbols": [
+          {
+            "symbol": "\\bar v",
+            "meaning": "平均速率",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "M",
+            "meaning": "摩尔质量",
+            "unit": "kg/mol"
+          }
+        ]
+      },
+      {
+        "id": "f_D",
+        "no": 3,
+        "latex": "D=\\frac13\\bar v\\lambda,\\qquad \\tau=\\frac{\\lambda}{\\bar v}",
+        "condition": "三维各向同性随机飞行；每步平均耗时 τ",
+        "symbols": [
+          {
+            "symbol": "D",
+            "meaning": "自扩散系数",
+            "unit": "m²/s"
+          },
+          {
+            "symbol": "\\tau",
+            "meaning": "相邻飞行平均时间",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_msd",
+        "no": 4,
+        "latex": "\\langle r^2(t)\\rangle=6Dt,\\qquad D_{\\mathrm{fit}}=\\frac16\\frac{d\\langle r^2\\rangle}{dt}",
+        "condition": "长时间线性扩散区；本模拟含平均自由程尺度的弹道起始阶段很短",
+        "symbols": [
+          {
+            "symbol": "\\langle r^2\\rangle",
+            "meaning": "系综均方位移",
+            "unit": "m²"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_msd",
+        "caption": "三维均方位移随时间：随机飞行样本拟合与 $6Dt$ 理论直线",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，800 粒子×800 步，D_fit 与理论相对差 4.8%"
+      },
+      {
+        "id": "rf_hist",
+        "caption": "末态 x 位移归一化直方图与高斯扩散分布对照",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，固定种子；直方图积分归一"
+      },
+      {
+        "id": "rf_traj",
+        "caption": "前 12 个粒子的 x–y 投影随机飞行轨迹(起点为原点)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，轨迹只作可视化抽样，不参与 D 拟合"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "einstein-msd",
+    "tolerance": 0.08,
+    "checks": [
+      "msd-fit",
+      "scaling",
+      "histogram-normalization"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

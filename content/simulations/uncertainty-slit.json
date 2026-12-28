@@ -1,0 +1,240 @@
+{
+  "schema_version": "0.1",
+  "id": "uncertainty-slit",
+  "model_id": "uncertainty-slit",
+  "title": "不确定性原理与单缝衍射(位置—动量、能量—时间)",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "不确定性原理与波包"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "sigma_x_nm",
+      "label": "位置波包宽度 $\\sigma_x$",
+      "unit": "nm",
+      "min": 0.05,
+      "max": 50,
+      "default": 1,
+      "step": 0.05
+    },
+    {
+      "key": "lifetime_fs",
+      "label": "能级寿命 $\\Delta t$",
+      "unit": "fs",
+      "min": 0.1,
+      "max": 500,
+      "default": 20,
+      "step": 0.5
+    },
+    {
+      "key": "samples",
+      "label": "采样点数",
+      "unit": "点",
+      "min": 101,
+      "max": 2001,
+      "default": 401,
+      "step": 50
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "σx=1 nm，τ=20 fs",
+      "params": {
+        "sigma_x_nm": 1,
+        "lifetime_fs": 20,
+        "samples": 401
+      }
+    },
+    {
+      "id": "narrow",
+      "label": "更窄位置波包0.5 nm",
+      "params": {
+        "sigma_x_nm": 0.5
+      }
+    },
+    {
+      "id": "wide",
+      "label": "更宽位置波包2 nm",
+      "params": {
+        "sigma_x_nm": 2
+      }
+    },
+    {
+      "id": "short-life",
+      "label": "更短寿命10 fs",
+      "params": {
+        "lifetime_fs": 10
+      }
+    },
+    {
+      "id": "long-life",
+      "label": "更长寿命100 fs",
+      "params": {
+        "lifetime_fs": 100
+      }
+    },
+    {
+      "id": "fine",
+      "label": "更密采样801",
+      "params": {
+        "samples": 801
+      }
+    }
+  ],
+  "views": [
+    "position",
+    "momentum"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "position",
+      "momentum"
+    ],
+    "param_formulas": {
+      "sigma_x_nm": [
+        "f_product",
+        "f_gauss",
+        "f_momentum"
+      ],
+      "lifetime_fs": [
+        "f_energy_time"
+      ],
+      "samples": [
+        "f_gauss"
+      ]
+    },
+    "param_readouts": [
+      "delta_x_nm",
+      "delta_p_kg_m_s",
+      "product_over_hbar",
+      "energy_width_ev",
+      "energy_time_product_over_hbar"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "构造归一化最小不确定度高斯波包 ψ(x)=(2πσx²)^(-1/4) exp(-x²/(4σx²))，则 |ψ|²∝exp(-x²/(2σx²))、Δx=σx；Fourier变换的动量分布为σk=1/(2σx)的高斯，Δp=hbarσk=hbar/(2σx)，乘积ΔxΔp=hbar/2。能级寿命τ给出洛伦兹能宽ΔE=hbar/(2τ)，ΔEΔt=hbar/2。返回位置与动量概率密度数组、Δx、Δp、乘积和能量展宽。",
+    "predict": "为什么位置波包越窄，其动量分布越宽？本模型为什么得到ΔxΔp=hbar/2而不是大于等于某个任意大值？寿命越短能级为什么越宽？",
+    "pitfall": "本模块用高斯最小不确定度波包作教学代表，不是任意单缝截断平面波；严格单缝硬边顶帽波函数动量二阶矩发散，不能用有限常数Δp。高斯波包的 ΔxΔp=hbar/2 是理论下界，量子态可更宽；能量-时间关系ΔEΔt=hbar/2在寿命为指数衰变线宽定义时成立，二者的地位和解释不同于位置-动量基本对易关系。数组为采样概率密度示意，未做FFT数值收敛分析。",
+    "formulas": [
+      {
+        "id": "f_gauss",
+        "no": 1,
+        "latex": "\\psi(x)=\\left(\\frac{1}{2\\pi\\sigma_x^2}\\right)^{1/4}e^{-x^2/(4\\sigma_x^2)}",
+        "condition": "归一化最小不确定度高斯基态波函数",
+        "symbols": [
+          {
+            "symbol": "\\sigma_x",
+            "meaning": "位置概率标准差",
+            "unit": "nm"
+          }
+        ]
+      },
+      {
+        "id": "f_product",
+        "no": 2,
+        "latex": "\\Delta x=\\sigma_x,\\qquad \\Delta p=\\frac{\\hbar}{2\\sigma_x},\\qquad \\Delta x\\Delta p=\\frac{\\hbar}{2}",
+        "condition": "位置与动量概率分布二阶矩乘积；高斯态达到海森堡下界",
+        "symbols": [
+          {
+            "symbol": "\\hbar",
+            "meaning": "约化普朗克常数",
+            "unit": "J s"
+          },
+          {
+            "symbol": "\\Delta p",
+            "meaning": "动量不确定度",
+            "unit": "kg m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_momentum",
+        "no": 3,
+        "latex": "\\phi(k)=\\left(\\frac{2\\sigma_x^2}{\\pi}\\right)^{1/4}e^{-\\sigma_x^2k^2},\\qquad k=p/\\hbar",
+        "condition": "动量空间高斯分布；σk=1/(2σx)",
+        "symbols": [
+          {
+            "symbol": "k",
+            "meaning": "波数",
+            "unit": "m^-1"
+          },
+          {
+            "symbol": "\\phi(k)",
+            "meaning": "动量空间波函数",
+            "unit": "m^1/2"
+          }
+        ]
+      },
+      {
+        "id": "f_energy_time",
+        "no": 4,
+        "latex": "\\Delta E\\simeq\\frac{\\hbar}{2\\Delta t},\\qquad \\Delta E\\Delta t\\simeq\\frac{\\hbar}{2}",
+        "condition": "指数衰变寿命τ与洛伦兹线宽自然展宽的关系；ΔE为能宽",
+        "symbols": [
+          {
+            "symbol": "\\Delta t",
+            "meaning": "能级寿命",
+            "unit": "s"
+          },
+          {
+            "symbol": "\\Delta E",
+            "meaning": "能量宽度",
+            "unit": "J"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_position",
+        "caption": "最小不确定度高斯波包：位置概率密度",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_momentum",
+        "caption": "高斯波包的动量谱：位置越窄，动量展宽越宽",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "minimum-uncertainty-gaussian",
+    "tolerance": 0.01,
+    "checks": [
+      "heisenberg-product",
+      "width-tradeoff",
+      "energy-time",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

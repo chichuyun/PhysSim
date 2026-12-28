@@ -1,0 +1,262 @@
+{
+  "schema_version": "0.1",
+  "id": "carrying-loop-solenoid",
+  "model_id": "carrying-loop-solenoid",
+  "title": "载流圆环与螺线管磁场",
+  "chapter_id": 5,
+  "chapter": "磁场与电磁感应",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "毕奥-萨伐尔定律与安培环路定理"
+  ],
+  "engine": "grid-field",
+  "params": [
+    {
+      "key": "current_a",
+      "label": "电流 $I$",
+      "unit": "A",
+      "min": 1,
+      "max": 100,
+      "default": 10,
+      "step": 1
+    },
+    {
+      "key": "loop_radius_mm",
+      "label": "圆环半径 $R$",
+      "unit": "mm",
+      "min": 5,
+      "max": 100,
+      "default": 30,
+      "step": 1
+    },
+    {
+      "key": "solenoid_length_mm",
+      "label": "螺线管长度 $L$",
+      "unit": "mm",
+      "min": 20,
+      "max": 300,
+      "default": 100,
+      "step": 10
+    },
+    {
+      "key": "turns",
+      "label": "螺线管匝数 $N$",
+      "unit": "匝",
+      "min": 5,
+      "max": 100,
+      "default": 20,
+      "step": 1
+    },
+    {
+      "key": "axis_samples",
+      "label": "轴线采样点数",
+      "unit": "个",
+      "min": 101,
+      "max": 501,
+      "default": 201,
+      "step": 10
+    },
+    {
+      "key": "grid_n",
+      "label": "二维场图每边点数",
+      "unit": "个",
+      "min": 21,
+      "max": 61,
+      "default": 41,
+      "step": 2
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "默认圆环 R=30 mm，螺线管 100 mm/20 匝",
+      "params": {
+        "current_a": 10,
+        "loop_radius_mm": 30,
+        "solenoid_length_mm": 100,
+        "turns": 20,
+        "axis_samples": 201,
+        "grid_n": 41
+      }
+    },
+    {
+      "id": "short",
+      "label": "短螺线管 50 mm",
+      "params": {
+        "solenoid_length_mm": 50
+      }
+    },
+    {
+      "id": "turns40",
+      "label": "加倍匝数 40",
+      "params": {
+        "turns": 40
+      }
+    },
+    {
+      "id": "big-loop",
+      "label": "更大圆环 50 mm",
+      "params": {
+        "loop_radius_mm": 50
+      }
+    },
+    {
+      "id": "strong",
+      "label": "电流增大至 20 A",
+      "params": {
+        "current_a": 20
+      }
+    },
+    {
+      "id": "long",
+      "label": "长螺线管 200 mm",
+      "params": {
+        "solenoid_length_mm": 200
+      }
+    }
+  ],
+  "views": [
+    "loop",
+    "solenoid",
+    "map"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "loop",
+      "solenoid",
+      "map"
+    ],
+    "param_formulas": {
+      "current_a": [
+        "f_biot",
+        "f_axis",
+        "f_ideal"
+      ],
+      "loop_radius_mm": [
+        "f_axis"
+      ],
+      "solenoid_length_mm": [
+        "f_ideal"
+      ],
+      "turns": [
+        "f_ideal"
+      ]
+    },
+    "param_readouts": [
+      "loop_center_bz_t",
+      "solenoid_center_bz_t",
+      "solenoid_ideal_bz_t",
+      "loop_center_quadrature_rel_error"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "用毕奥-萨伐尔定律对载流圆环作方位角积分，得到子午面上的磁场分布与轴线上解析公式；再叠加有限长螺线管的 N 个同轴圆环，与理想长螺线管 $B=\\mu_0NI/L$ 对照。",
+    "predict": "圆环中心磁场与半径、电流怎样标度？螺线管长度增大时中心场怎样接近理想值？轴线上远离圆环时为什么按 $1/z^3$ 衰减？",
+    "pitfall": "圆环轴线上磁场公式只适用于轴线，离轴子午面必须做数值积分。有限长螺线管轴线上中心场低于理想长螺线管；增加匝数同时保持长度固定会改变实际匝密度而非任意缩放。图示磁场模不含方向；中心场和理想值差约14.2%属于有限长度效应，不是数值错误。",
+    "formulas": [
+      {
+        "id": "f_biot",
+        "no": 1,
+        "latex": "d\\vec B=\\frac{\\mu_0 I}{4\\pi}\\frac{d\\vec l\\times(\\vec r-\\vec r')}{|\\vec r-\\vec r'|^3}",
+        "condition": "真空中的稳恒电流元；沿圆环对 dl 积分",
+        "symbols": [
+          {
+            "symbol": "I",
+            "meaning": "圆环电流",
+            "unit": "A"
+          }
+        ]
+      },
+      {
+        "id": "f_axis",
+        "no": 2,
+        "latex": "B_z(z)=\\frac{\\mu_0IR^2}{2(R^2+z^2)^{3/2}}",
+        "condition": "圆环轴线上磁场，z 从环心起算；远场趋于磁偶极子公式",
+        "symbols": [
+          {
+            "symbol": "R",
+            "meaning": "圆环半径",
+            "unit": "m"
+          },
+          {
+            "symbol": "z",
+            "meaning": "轴向坐标",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_ideal",
+        "no": 3,
+        "latex": "B_{\\rm ideal}=\\mu_0\\frac{N}{L}I",
+        "condition": "理想长螺线管内部均匀磁场近似；本软件同时返回有限长逐匝叠加值",
+        "symbols": [
+          {
+            "symbol": "N",
+            "meaning": "匝数",
+            "unit": "1"
+          },
+          {
+            "symbol": "L",
+            "meaning": "螺线管长度",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_loop_axis",
+        "caption": "载流圆环轴线上磁场：中心强、两侧对称衰减",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，254 μT 中心，数值与解析误差 6.5e-16"
+      },
+      {
+        "id": "rf_loop_map",
+        "caption": "载流圆环子午面磁场模场分布热图",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，41×41 网格 Biot–Savart 积分"
+      },
+      {
+        "id": "rf_solenoid_axis",
+        "caption": "有限长螺线管轴线磁场与理想长螺线管基准",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，20 匝，有限中心 2.156 mT 对理想 2.513 mT"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "biot-savart-loop-and-solenoid",
+    "tolerance": 0.05,
+    "checks": [
+      "loop-center",
+      "axis-symmetry",
+      "solenoid-scaling",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

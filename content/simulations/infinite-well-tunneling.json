@@ -1,0 +1,277 @@
+{
+  "schema_version": "0.1",
+  "id": "infinite-well-tunneling",
+  "model_id": "infinite-well-tunneling",
+  "title": "薛定谔方程、无限深势阱与隧道效应",
+  "chapter_id": 7,
+  "chapter": "近代物理",
+  "track": "parallel",
+  "level": "standard",
+  "knowledge_points": [
+    "薛定谔方程、势阱与隧道效应"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "well_width_nm",
+      "label": "势阱宽度 $L$",
+      "unit": "nm",
+      "min": 0.1,
+      "max": 20,
+      "default": 1,
+      "step": 0.1
+    },
+    {
+      "key": "quantum_number",
+      "label": "量子数 $n$",
+      "unit": "1",
+      "min": 1,
+      "max": 15,
+      "default": 1,
+      "step": 1
+    },
+    {
+      "key": "barrier_height_ev",
+      "label": "势垒高度 $V_0$",
+      "unit": "eV",
+      "min": 0.01,
+      "max": 20,
+      "default": 1,
+      "step": 0.1
+    },
+    {
+      "key": "barrier_width_nm",
+      "label": "势垒宽度 $a$",
+      "unit": "nm",
+      "min": 0,
+      "max": 10,
+      "default": 0.5,
+      "step": 0.1
+    },
+    {
+      "key": "particle_energy_ev",
+      "label": "入射能量 $E$",
+      "unit": "eV",
+      "min": 0.01,
+      "max": 20,
+      "default": 0.5,
+      "step": 0.1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "L=1 nm，n=1，E=0.5 eV",
+      "params": {
+        "well_width_nm": 1,
+        "quantum_number": 1,
+        "barrier_height_ev": 1,
+        "barrier_width_nm": 0.5,
+        "particle_energy_ev": 0.5
+      }
+    },
+    {
+      "id": "n3",
+      "label": "激发态n=3",
+      "params": {
+        "quantum_number": 3
+      }
+    },
+    {
+      "id": "wide-well",
+      "label": "更宽势阱2 nm",
+      "params": {
+        "well_width_nm": 2
+      }
+    },
+    {
+      "id": "thin-barrier",
+      "label": "更薄势垒0.2 nm",
+      "params": {
+        "barrier_width_nm": 0.2
+      }
+    },
+    {
+      "id": "high-barrier",
+      "label": "更高势垒2 eV",
+      "params": {
+        "barrier_height_ev": 2
+      }
+    },
+    {
+      "id": "above",
+      "label": "入射能量1.5 eV高于势垒",
+      "params": {
+        "particle_energy_ev": 1.5
+      }
+    }
+  ],
+  "views": [
+    "levels",
+    "transmission"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "levels",
+      "transmission"
+    ],
+    "param_formulas": {
+      "well_width_nm": [
+        "f_well"
+      ],
+      "quantum_number": [
+        "f_well"
+      ],
+      "barrier_height_ev": [
+        "f_tunnel"
+      ],
+      "barrier_width_nm": [
+        "f_tunnel",
+        "f_kappa"
+      ],
+      "particle_energy_ev": [
+        "f_tunnel",
+        "f_kappa"
+      ]
+    },
+    "param_readouts": [
+      "ground_energy_ev",
+      "zero_point_energy_ev",
+      "selected_level_energy_ev",
+      "barrier_transmission",
+      "barrier_reflection",
+      "decay_constant_nm_inv"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "无限深势阱中定态解 ψn(x)=sqrt(2/L)sin(nπx/L)，能量En=π²hbar²n²/(2mL²)，n=1对应非零零点能。另对宽a、高V0的矩形势垒用定态散射公式：E<V0时T=1/[1+V0²sinh²(κa)/(4E(V0-E))]、κ=sqrt((V0-E)/K)，E>V0用sin项，E=V0取极限；输出能级n=1..max(10,n)、T(E)扫描、反射R=1-T和κ。",
+    "predict": "势阱宽度加倍时基态能量为什么降到1/4？n=1与n=2能级差是基态能量几倍？势垒变厚或E<V0时为什么T迅速减小？E=V0时T为什么不等于1？",
+    "pitfall": "两部分模型独立：无限深势阱是理想无限高光滑边界一维定态；矩形势垒是单电子非相对论定态散射，不考虑自旋、多体、势垒内有效质量变化和有限势阱泄漏。T(E)公式来自理想单矩形势垒匹配边界；E=V0极限由连续极限给出但不是完全透射1。势阱能级只展示前10个，实际无限多个趋于连续。",
+    "formulas": [
+      {
+        "id": "f_well",
+        "no": 1,
+        "latex": "E_n=\\frac{n^2\\pi^2\\hbar^2}{2mL^2},\\qquad \\psi_n(x)=\\sqrt{\\frac2L}\\sin\\left(\\frac{n\\pi x}{L}\\right)",
+        "condition": "宽度L的无限深势阱能级与归一化定态波函数；n=1,2,...",
+        "symbols": [
+          {
+            "symbol": "n",
+            "meaning": "量子数",
+            "unit": "1"
+          },
+          {
+            "symbol": "L",
+            "meaning": "势阱宽度",
+            "unit": "nm"
+          },
+          {
+            "symbol": "m",
+            "meaning": "电子质量",
+            "unit": "kg"
+          }
+        ]
+      },
+      {
+        "id": "f_kappa",
+        "no": 2,
+        "latex": "\\kappa=\\sqrt{\\frac{2m(V_0-E)}{\\hbar^2}}=\\sqrt{\\frac{V_0-E}{0.0380998\\,\\mathrm{eV\\,nm^2}}}",
+        "condition": "E<V0时势垒内衰减常数；E>=V0时未定义并返回0",
+        "symbols": [
+          {
+            "symbol": "V_0",
+            "meaning": "势垒高度",
+            "unit": "eV"
+          },
+          {
+            "symbol": "E",
+            "meaning": "入射能量",
+            "unit": "eV"
+          }
+        ]
+      },
+      {
+        "id": "f_tunnel",
+        "no": 3,
+        "latex": "T=\\left[1+\\frac{V_0^2\\sinh^2(\\kappa a)}{4E(V_0-E)}\\right]^{-1}\\quad(E<V_0)",
+        "condition": "矩形势垒隧穿透射系数；V0为高度，a为宽度",
+        "symbols": [
+          {
+            "symbol": "a",
+            "meaning": "势垒宽度",
+            "unit": "nm"
+          },
+          {
+            "symbol": "T",
+            "meaning": "透射几率",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_over",
+        "no": 4,
+        "latex": "T=\\left[1+\\frac{V_0^2\\sin^2(k_2a)}{4E(E-V_0)}\\right]^{-1},\\quad k_2=\\sqrt{\\frac{E-V_0}{K}},\\quad R=1-T",
+        "condition": "E>V0的势垒上散射与反射几率；本实现能量单位eV、长度nm",
+        "symbols": [
+          {
+            "symbol": "k_2",
+            "meaning": "势垒内波数",
+            "unit": "nm^-1"
+          },
+          {
+            "symbol": "R",
+            "meaning": "反射几率",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_levels",
+        "caption": "一维无限深势阱：能级按n2量子化且零点能非零",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      },
+      {
+        "id": "rf_transmission",
+        "caption": "矩形势垒透射率随入射能量变化(共振与隧穿区)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "infinite-well-and-rectangular-barrier",
+    "tolerance": 0.01,
+    "checks": [
+      "well-n2",
+      "barrier-suppression",
+      "reflection-sum",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

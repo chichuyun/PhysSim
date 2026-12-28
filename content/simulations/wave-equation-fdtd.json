@@ -1,0 +1,315 @@
+{
+  "schema_version": "0.1",
+  "id": "wave-equation-fdtd",
+  "model_id": "wave-equation-fdtd",
+  "title": "一维波动方程的FDTD模拟",
+  "chapter_id": 2,
+  "chapter": "简谐振动与机械波",
+  "track": "main",
+  "level": "flagship",
+  "knowledge_points": [
+    "平面简谐波方程与波的能量"
+  ],
+  "engine": "grid-field",
+  "params": [
+    {
+      "key": "amplitude",
+      "label": "初始振幅 $A$",
+      "unit": "m",
+      "min": 0.05,
+      "max": 1.0,
+      "default": 0.5,
+      "step": 0.05
+    },
+    {
+      "key": "c",
+      "label": "波速 $c$",
+      "unit": "m/s",
+      "min": 0.3,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.05
+    },
+    {
+      "key": "mode",
+      "label": "空间模数 $m$",
+      "unit": "1",
+      "min": 1,
+      "max": 4,
+      "default": 1,
+      "step": 1
+    },
+    {
+      "key": "traveling",
+      "label": "行波分量 $\\tau$",
+      "unit": "1",
+      "min": 0,
+      "max": 1,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "cfl",
+      "label": "Courant 数 $r$",
+      "unit": "1",
+      "min": 0.1,
+      "max": 0.95,
+      "default": 0.8,
+      "step": 0.05
+    },
+    {
+      "key": "rho",
+      "label": "线密度 $\\rho$",
+      "unit": "kg/m",
+      "min": 0.2,
+      "max": 3,
+      "default": 1.0,
+      "step": 0.1
+    },
+    {
+      "key": "t_end",
+      "label": "模拟时长",
+      "unit": "s",
+      "min": 2,
+      "max": 12,
+      "default": 8.0,
+      "step": 0.5
+    }
+  ],
+  "presets": [
+    {
+      "id": "traveling",
+      "label": "右行波 $\\tau=1$",
+      "params": {
+        "traveling": 1.0
+      },
+      "description": "平均能流方向确定，能量密度达到行波理论值"
+    },
+    {
+      "id": "standing",
+      "label": "驻波 $\\tau=0$",
+      "params": {
+        "traveling": 0.0
+      },
+      "description": "相向行波叠加，平均能量密度只有行波的一半"
+    },
+    {
+      "id": "mixed",
+      "label": "混合波 $\\tau=0.5$",
+      "params": {
+        "traveling": 0.5
+      },
+      "description": "能量密度满足 $(1+\\tau^2)/2$ 因子"
+    },
+    {
+      "id": "higher-mode",
+      "label": "高阶模式 $m=4$",
+      "params": {
+        "mode": 4.0,
+        "c": 0.8
+      },
+      "description": "同一区域内包含四个波长"
+    },
+    {
+      "id": "near-limit",
+      "label": "近 CFL 极限 $r=0.95$",
+      "params": {
+        "cfl": 0.95
+      },
+      "description": "数值色散较小，检查稳定性边界"
+    }
+  ],
+  "views": [
+    "field",
+    "probe",
+    "density"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "field",
+      "probe",
+      "density"
+    ],
+    "param_formulas": {
+      "amplitude": [
+        "f_wave",
+        "f_density"
+      ],
+      "c": [
+        "f_pde",
+        "f_scheme",
+        "f_wave"
+      ],
+      "mode": [
+        "f_wave"
+      ],
+      "traveling": [
+        "f_wave",
+        "f_density"
+      ],
+      "cfl": [
+        "f_scheme"
+      ],
+      "rho": [
+        "f_density"
+      ],
+      "t_end": [
+        "f_scheme"
+      ]
+    },
+    "param_readouts": [
+      "probe_u",
+      "energy_density",
+      "density_ratio",
+      "max_abs_u"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "在长度 $L=2\\ \\mathrm{m}$ 的周期弦上数值求解 $u_{tt}=c^2u_{xx}$。二阶中心差分与蛙跳时间推进把时空离散为 $192$ 个格点；初始余弦位形配合行波分量 $\\tau$，在右行波、驻波与混合波之间连续调节，并实测平均能量密度与平面波理论对照。",
+    "predict": "保持 $A$、$c$、$m$ 不变，把 $\\tau$ 从 1 调到 0，平均能量密度变为原来的几倍？$r$ 从 0.8 调到 0.95 时能量漂移和波形是否改变？",
+    "pitfall": "$r=c\\Delta t/\\Delta x$ 必须不大于 1，否则蛙跳格式会指数发散；行波的平均能量密度为 $\\frac12\\rho A^2\\omega^2$，驻波只有一半。离散网格的初值 Taylor 启动会带来相位误差，升级启动阶数不能替代 CFL 条件。",
+    "formulas": [
+      {
+        "id": "f_pde",
+        "no": 1,
+        "latex": "\\frac{\\partial^2u}{\\partial t^2}=c^2\\frac{\\partial^2u}{\\partial x^2}",
+        "condition": "理想一维弦的小振幅横波，无阻尼，取周期区间 $[0,L)$",
+        "symbols": [
+          {
+            "symbol": "u",
+            "meaning": "横向位移",
+            "unit": "m"
+          },
+          {
+            "symbol": "c",
+            "meaning": "波速",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_wave",
+        "no": 2,
+        "latex": "u_0=A\\cos(kx),\\quad \\dot u_0=\\tau\\omega A\\sin(kx),\\quad k=\\frac{2\\pi m}{L},\\quad \\omega=ck",
+        "condition": "初始余弦模与行波分量的组合；$\\tau=1$ 为右行波，$\\tau=0$ 为驻波",
+        "symbols": [
+          {
+            "symbol": "A",
+            "meaning": "初始振幅",
+            "unit": "m"
+          },
+          {
+            "symbol": "m",
+            "meaning": "空间模数",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\tau",
+            "meaning": "行波分量",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\omega",
+            "meaning": "角频率",
+            "unit": "rad/s"
+          }
+        ]
+      },
+      {
+        "id": "f_scheme",
+        "no": 3,
+        "latex": "u_i^{n+1}=2u_i^n-u_i^{n-1}+r^2\\left(u_{i-1}^n-2u_i^n+u_{i+1}^n\\right),\\quad r=\\frac{c\\Delta t}{\\Delta x}",
+        "condition": "显式二阶中心差分、蛙跳推进；稳定条件 $0<r\\le1$",
+        "symbols": [
+          {
+            "symbol": "r",
+            "meaning": "Courant 数",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\Delta t",
+            "meaning": "时间步长",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_density",
+        "no": 4,
+        "latex": "\\bar w=\\frac14\\rho A^2\\omega^2(1+\\tau^2)",
+        "condition": "对余弦模在一个空间周期和若干时间周期上取平均；$\\tau=1$ 时退化为 $\\frac12\\rho A^2\\omega^2$",
+        "symbols": [
+          {
+            "symbol": "\\bar w",
+            "meaning": "平均能量密度",
+            "unit": "J/m"
+          },
+          {
+            "symbol": "\\rho",
+            "meaning": "线密度",
+            "unit": "kg/m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_spacetime",
+        "caption": "行波模态 $u(x,t)$ 的时空图：波前以速度 $c$ 向右传播",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，FDTD $N=192,r=0.8,L=2\\ \\mathrm{m}$，241 帧"
+      },
+      {
+        "id": "rf_snapshots",
+        "caption": "行波的五个位移快照：同一位形在空间平移而不改变形状",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，$t=0$ 至 $4\\ \\mathrm{s}$，中心时间约一个周期"
+      },
+      {
+        "id": "rf_density_scan",
+        "caption": "平均能量密度随行波分量 $\\tau$ 的扫描：实测与理论 $(1+\\tau^2)/2$ 对比",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与参数扫描：phys-core 0.1.0，21 个 $\\tau$ 值；默认比值 0.9998"
+      },
+      {
+        "id": "rf_student_verify",
+        "kind": "sweep_or_validation",
+        "caption": "学生论文代码包 verify.json 数值复验摘要",
+        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院学生",
+        "role": "模型与结果图"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "原文自报 AI 工具(任课教师按原论文核对登记)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "traveling-standing-energy-density",
+    "tolerance": 0.01,
+    "expected_order": 2,
+    "checks": [
+      "analytic",
+      "energy-conservation",
+      "cfl-boundary"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

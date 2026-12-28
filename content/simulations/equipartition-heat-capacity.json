@@ -1,0 +1,274 @@
+{
+  "schema_version": "0.1",
+  "id": "equipartition-heat-capacity",
+  "model_id": "equipartition-heat-capacity",
+  "title": "能量均分定理与自由度热容",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "能量均分定理与热容"
+  ],
+  "engine": "particle-mc",
+  "params": [
+    {
+      "key": "temp_k",
+      "label": "温度 $T$",
+      "unit": "K",
+      "min": 100,
+      "max": 2000,
+      "default": 300,
+      "step": 25
+    },
+    {
+      "key": "dof",
+      "label": "二次型自由度数 $i$",
+      "unit": "个",
+      "min": 3,
+      "max": 10,
+      "default": 5,
+      "step": 1
+    },
+    {
+      "key": "molecules",
+      "label": "蒙特卡洛样本数 $N$",
+      "unit": "个",
+      "min": 500,
+      "max": 20000,
+      "default": 4000,
+      "step": 500
+    },
+    {
+      "key": "moles",
+      "label": "物质的量 $\\nu$",
+      "unit": "mol",
+      "min": 0.1,
+      "max": 5,
+      "default": 1.0,
+      "step": 0.1
+    }
+  ],
+  "presets": [
+    {
+      "id": "diatomic",
+      "label": "刚性双原子 $i=5$",
+      "params": {
+        "dof": 5,
+        "molecules": 4000,
+        "moles": 1
+      },
+      "description": "每个二次自由度平均能量 kBT/2"
+    },
+    {
+      "id": "monatomic",
+      "label": "单原子 $i=3$",
+      "params": {
+        "dof": 3,
+        "molecules": 5000
+      },
+      "description": "C_V=3R/2，γ=5/3"
+    },
+    {
+      "id": "nonlinear",
+      "label": "刚性非线性分子 $i=6$",
+      "params": {
+        "dof": 6
+      },
+      "description": "三个平动+三个转动自由度"
+    },
+    {
+      "id": "vibration",
+      "label": "含一个振动模 $i=7$",
+      "params": {
+        "dof": 7
+      },
+      "description": "经典振动模贡献两个二次自由度"
+    },
+    {
+      "id": "precise",
+      "label": "更多统计样本",
+      "params": {
+        "molecules": 16000,
+        "dof": 5
+      },
+      "description": "减小蒙特卡洛均值误差"
+    }
+  ],
+  "views": [
+    "distribution",
+    "convergence",
+    "capacity"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "distribution",
+      "convergence",
+      "capacity"
+    ],
+    "param_formulas": {
+      "temp_k": [
+        "f_equip",
+        "f_u"
+      ],
+      "dof": [
+        "f_u",
+        "f_cv",
+        "f_dist"
+      ],
+      "molecules": [
+        "f_dist"
+      ],
+      "moles": [
+        "f_u"
+      ]
+    },
+    "param_readouts": [
+      "mean_energy_kt_mc",
+      "mean_rel_error",
+      "cv_molar",
+      "gamma"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "经典能量均分定理给每个独立二次自由度平均能量 $\\frac12k_BT$。把分子内部能量视为 $i$ 个独立标准正态平方和，用蒙特卡洛分布验证 $\\langle E/(k_BT)\\rangle=i/2$、方差 $i/2$，并计算 $U$、$C_V$、$C_p$ 与 $\\gamma=C_p/C_V$。",
+    "predict": "单原子到刚性双原子，$i$ 从 3 变 5 时 $\\gamma$ 和 $C_V$ 怎样变？为什么一个经典振动模计入两个二次自由度而不是一个？$T$ 改变时 $U$ 和 $\\gamma$ 各怎样变？",
+    "pitfall": "$i$ 是哈密顿量中的二次项个数，不是“原子个数”：双原子 3 个平动+2 个转动 $i=5$，每个经典振动模再加动能与势能两个二次项。能量均分只在经典高温极限成立，真实双原子气体的振动在常温下常被量子冻结，不能把 $i=5$ 的经典结果当成所有温度下的实验热容。",
+    "formulas": [
+      {
+        "id": "f_equip",
+        "no": 1,
+        "latex": "\\left\\langle E_{\\mathrm{dof}}\\right\\rangle=\\frac12k_BT",
+        "condition": "经典、平衡、每个独立二次自由度；无量子冻结",
+        "symbols": [
+          {
+            "symbol": "T",
+            "meaning": "热力学温度",
+            "unit": "K"
+          },
+          {
+            "symbol": "k_B",
+            "meaning": "玻尔兹曼常数",
+            "unit": "J/K"
+          }
+        ]
+      },
+      {
+        "id": "f_u",
+        "no": 2,
+        "latex": "U=\\nu\\frac{i}{2}RT,\\qquad \\Delta U=\\nu\\frac{i}{2}R\\Delta T",
+        "condition": "理想气体，内能只依赖温度；ν 为物质的量",
+        "symbols": [
+          {
+            "symbol": "U",
+            "meaning": "内能",
+            "unit": "J"
+          },
+          {
+            "symbol": "\\nu",
+            "meaning": "物质的量",
+            "unit": "mol"
+          },
+          {
+            "symbol": "i",
+            "meaning": "二次型自由度数",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_cv",
+        "no": 3,
+        "latex": "C_V=\\frac{i}{2}R,\\qquad C_p=C_V+R,\\qquad \\gamma=\\frac{C_p}{C_V}=1+\\frac{2}{i}",
+        "condition": "1 mol 经典理想气体；$C_p-C_V=R$",
+        "symbols": [
+          {
+            "symbol": "C_V",
+            "meaning": "定容摩尔热容",
+            "unit": "J/(mol·K)"
+          },
+          {
+            "symbol": "C_p",
+            "meaning": "定压摩尔热容",
+            "unit": "J/(mol·K)"
+          },
+          {
+            "symbol": "\\gamma",
+            "meaning": "比热比",
+            "unit": "1"
+          }
+        ]
+      },
+      {
+        "id": "f_dist",
+        "no": 4,
+        "latex": "f(x)=\\frac{x^{i/2-1}e^{-x}}{\\Gamma(i/2)},\\qquad x=\\frac{E}{k_BT}",
+        "condition": "$i$ 个独立标准正态变量平方和的缩放分布；用蒙特卡洛直方图核验",
+        "symbols": [
+          {
+            "symbol": "x",
+            "meaning": "约化能量",
+            "unit": "1"
+          },
+          {
+            "symbol": "\\Gamma",
+            "meaning": "伽马函数",
+            "unit": "1"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_pdf",
+        "caption": "每个分子约化能量的蒙特卡洛直方图与伽马分布理论曲线(i=5)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，4000 个样本，固定种子；均值误差约 0.1%"
+      },
+      {
+        "id": "rf_running",
+        "caption": "样本均值随蒙特卡洛样本数增加的收敛过程(目标 i/2=2.5)",
+        "kind": "software_recompute",
+        "source": "软件复算：phys-core 0.1.0，4000 个样本均值 2.5027"
+      },
+      {
+        "id": "rf_capacity",
+        "caption": "二次自由度 i=3–10 的定容、定压摩尔热容与比热比",
+        "kind": "sweep_or_validation",
+        "source": "软件复算与解析关系：phys-core 0.1.0；C_V=iR/2，γ=1+2/i"
+      }
+    ],
+    "credits": [
+      {
+        "class": "西安航空学院",
+        "name": "西安航空学院任课教师",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "equipartition-gaussian-chi-square",
+    "tolerance": 0.04,
+    "checks": [
+      "monte-carlo-mean",
+      "distribution-normalization",
+      "heat-capacity"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}
