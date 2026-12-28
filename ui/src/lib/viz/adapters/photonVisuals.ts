@@ -94,7 +94,7 @@ export function photoelectricStreamAdapter(raw: AnyAdapter): AnyAdapter {
         } else if (t < .28) { ctx.save(); ctx.globalAlpha = (1 - t / .28) * .85; ctx.strokeStyle = T.error; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px - 7, yHit - 5); ctx.lineTo(px + 3, yHit + 5); ctx.moveTo(px + 3, yHit - 5); ctx.lineTo(px - 7, yHit + 5); ctx.stroke(); ctx.restore(); }
       }
     }
-    drawMath(ctx, emits ? "h\\nu\\ge W:\ \text{光电子持续逸出}" : "h\\nu<W:\ \text{光子被吸收,无光电子逸出}", W * .085, H * .11, { size: 14, color: emits ? T.speed : T.error });
+    drawMath(ctx, emits ? "h\\nu\\ge W:\\ \\text{光电子持续逸出}" : "h\\nu<W:\\ \\text{光子被吸收,无光电子逸出}", W * .085, H * .11, { size: 14, color: emits ? T.speed : T.error });
     // Right inset: energy ladder and cutoff frequency
     const ix = W * .60, iy = H * .20, iw = W * .30, ih = H * .47; const emax = Math.max(r.work_function_ev, r.photon_energy_ev) * 1.25 || 1; const Y = (e: number) => iy + ih * (1 - e / emax);
     ctx.save(); ctx.fillStyle = T.surface; ctx.strokeStyle = T.border; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(ix - 12, iy - 22, iw + 24, ih + 60, 10); ctx.fill(); ctx.stroke(); ctx.restore(); text(ctx, T, "能量与截止频率示意", ix, iy - 10, 12.5, T.body);
@@ -105,7 +105,7 @@ export function photoelectricStreamAdapter(raw: AnyAdapter): AnyAdapter {
     const fThz = 299792.458 / r.wavelength_nm, ratio = Math.min(1, Math.max(0, fThz / Math.max(1e-9, r.cutoff_frequency_thz))); const gy = iy + ih + 22;
     ctx.save(); ctx.fillStyle = T.grid; ctx.beginPath(); ctx.roundRect(ix, gy, iw * .56, 8, 4); ctx.fill(); ctx.fillStyle = emits ? T.speed : T.error; ctx.beginPath(); ctx.roundRect(ix, gy, Math.max(2, iw * .56 * ratio), 8, 4); ctx.fill(); ctx.strokeStyle = T.external; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ix + iw * .56, gy - 4); ctx.lineTo(ix + iw * .56, gy + 12); ctx.stroke(); ctx.restore();
     drawMath(ctx, `f=${fThz.toFixed(0)}\\,\\mathrm{THz},\\quad f_c=${r.cutoff_frequency_thz.toFixed(0)}\\,\\mathrm{THz}`, ix, gy + 27, { size: 13, color: T.body });
-    drawMath(ctx, `f\\ge f_c\\ \\Rightarrow\\ \\text{发射}`, ix + iw * .64, gy + 27, { size: 13, color: emits ? T.speed : T.error });
+    drawMath(ctx, `f\\ge f_c\\ \\to\\ \\text{发射}`, ix + iw * .64, gy + 27, { size: 13, color: emits ? T.speed : T.error });
   } ,
     charts(res: any, state: any, T: any) {
       const f = Math.max(0, Math.min(1, state?.frac ?? 1));

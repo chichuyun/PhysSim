@@ -124,13 +124,13 @@
 
   .sliders {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
     gap: 6px var(--space-3);
   }
 
   .slider {
     display: grid;
-    grid-template-columns: 1fr 92px;
+    grid-template-columns: minmax(0, 1fr) 92px;
     grid-template-areas:
       "label out"
       "input input";
@@ -143,12 +143,16 @@
     font-size: var(--font-size-caption);
     color: var(--color-body);
     display: flex;
-    gap: 4px;
+    gap: 2px 4px;
     align-items: baseline;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+    line-height: 1.3;
+    min-width: 0;
   }
+  .slider-label :global(.math) { white-space: normal; }
+  .slider-label em { white-space: nowrap; }
 
   .slider-label em {
     font-style: normal;

@@ -56,7 +56,7 @@ export const launchAdapter: ViewAdapter<AirdropResult> = {
     arrow(ctx, px, py, px, py + gLen, T.error, 2.4); drawMath(ctx, "mg", px + 7, py + gLen * .72, { size: 14, color: T.error });
     if (dLen > 2) { const dx = (-currentK * sp * f.vx / g) * gLen, dy = (currentK * sp * f.vy / g) * gLen; arrow(ctx, px, py, px + dx, py + dy, T.external, 2.6); const dl = Math.hypot(dx, dy) || 1; drawMath(ctx, "F_D", px + dx + dx / dl * 12, py + dy + dy / dl * 10, { size: 14, color: T.external }); }
     void dAng;
-    ctx.save(); ctx.textAlign = "right"; ctx.font = `12px ${T.fontSong}`; ctx.fillStyle = T.body; ctx.fillText(`受力分析：mg ↓，F_D=−mk|v|v；|F_D|/(mg)=kv²/g=${ratio.toFixed(4)}`, W - 16, 14); ctx.restore();
+    drawMath(ctx, `\\text{受力分析: }\\ mg\\downarrow,\\quad F_D=-m k|v|v,\\quad |F_D|/(mg)=k v^2/g=${ratio.toFixed(4)}`, W - 16, 14, { size: 13.5, color: T.body, align: "right" });
   },
   charts: (res, _state, T) => {
     const t = res.frames.map((f) => f.t);

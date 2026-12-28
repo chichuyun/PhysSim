@@ -242,7 +242,7 @@
       drawMath(c, "F_D", px + cDx + cDx / dl * 13, py + cDy + cDy / dl * 11, { size: 15, color: T.external });
     }
     // LaTeX force ledger at upper-left, clear of the HTML trajectory legend (which sits at upper-right).
-    drawMath(c, "\\text{受力分析: }\ mg\downarrow,\\quad F_D=-m k|v|v", pad.l + 12, pad.t + 14, { size: 13.5, color: T.body });
+    drawMath(c, "\\text{受力分析: }\\ mg\\downarrow,\\quad F_D=-m k|v|v", pad.l + 12, pad.t + 14, { size: 13.5, color: T.body });
     drawMath(c, `\\frac{|F_D|}{mg}=\\frac{k v^2}{g}=${dragRatio.toFixed(4)}`, pad.l + 12, pad.t + 40, { size: 13.5, color: T.external });
   }
 
