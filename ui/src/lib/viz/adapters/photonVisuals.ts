@@ -78,44 +78,53 @@ export function blackbodyCavityAdapter(raw: AnyAdapter): AnyAdapter {
 export function photoelectricStreamAdapter(raw: AnyAdapter): AnyAdapter {
   return { ...raw, draw(ctx, W, H, r, s, T) {
     ctx.fillStyle = T.paper; ctx.fillRect(0, 0, W, H);
-    const pc = photonColor(r.wavelength_nm), emits = !!r.emits, px = W * .255, py0 = H * .20, py1 = H * .78, pw = Math.max(9, W * .013);
-    ctx.save(); ctx.strokeStyle = T.border; ctx.lineWidth = 1.3; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.roundRect(W * .055, H * .12, W * .49, H * .78, 16); ctx.stroke(); ctx.restore();
-    const grad = ctx.createLinearGradient(px, 0, px + pw, 0); grad.addColorStop(0, "#43566f"); grad.addColorStop(1, "#a6b6c9"); ctx.fillStyle = grad; ctx.fillRect(px, py0, pw, py1 - py0); ctx.save(); ctx.fillStyle = T.body; ctx.font = `12px ${T.fontSong}`; ctx.textAlign = "center"; ctx.fillText("金属阴极", px + pw / 2, py1 + 16); ctx.restore();
-    // anode frame on the right
-    ctx.save(); ctx.strokeStyle = T.border; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W * .51, py0); ctx.lineTo(W * .51, py1); ctx.stroke(); ctx.restore(); text(ctx, T, "阳极", W * .51, py1 + 16, 12, T.body, "center");
-    for (let i = 0; i < 10; i++) {
-      const u = ((s.frac * 2.2 + i / 10) % 1); const yHit = py0 + (py1 - py0) * (.10 + .80 * ((i * .6180339) % 1)); const xStart = W * .075 + i % 4 * 2, yStart = H * .25 + ((i * .379) % 1) * H * .45;
-      if (u < .44) {
-        const t = u / .44, x = xStart + (px - 3 - xStart) * t, y = yStart + (yHit - yStart) * t; wavy(ctx, x - 27, y - (yHit - yStart) / (px - xStart) * 27, x, y, pc, 3, 2.4, 1.8, s.frac * 46 + i); dot(ctx, x, y, 3.4, pc);
-      } else {
-        const t = (u - .44) / .56;
-        if (emits) {
-          const spread = ((i % 5) - 2) * 7, speedF = .55 + .45 * Math.min(1, Math.max(0, r.max_kinetic_ev / Math.max(1e-6, r.photon_energy_ev))); const ex = px + (W * .50 - px) * Math.min(1, t * 1.25 * speedF), ey = yHit + spread * Math.min(1, t * 1.2); ctx.save(); ctx.globalAlpha = t > .9 ? (1 - t) * 8 : .9; wavy(ctx, ex - 15, ey, ex - 3, ey, "#56b6ff", 2.4, 1.4, 1.4, s.frac * 60 + i); dot(ctx, ex, ey, 4.2, "#35a7ff", "#e5f6ff"); drawMath(ctx, "e^-", ex + 8, ey - 2, { size: 11, color: "#1b86dc" }); ctx.restore();
-        } else if (t < .28) { ctx.save(); ctx.globalAlpha = (1 - t / .28) * .85; ctx.strokeStyle = T.error; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px - 7, yHit - 5); ctx.lineTo(px + 3, yHit + 5); ctx.moveTo(px + 3, yHit - 5); ctx.lineTo(px - 7, yHit + 5); ctx.stroke(); ctx.restore(); }
+    const nv = r.voltage_scan_v.length, pos = Math.max(0, Math.min(1, s.frac)) * (nv - 1), vi = Math.min(nv - 1, Math.floor(pos)), vf = pos - vi, vNext = Math.min(nv - 1, vi + 1);
+    const uNow = r.voltage_scan_v[vi] * (1 - vf) + r.voltage_scan_v[vNext] * vf, iNow = r.current_scan_na[vi] * (1 - vf) + r.current_scan_na[vNext] * vf;
+    const iSat = Math.max(...r.current_scan_na.map((v: number) => Math.abs(v)), 1e-12), satRatio = Math.max(0, Math.min(1.08, iNow / iSat)), emits = !!r.emits && satRatio > 1e-5;
+    const pc = photonColor(r.wavelength_nm), tubeX = W * .065, tubeW = W * .655, left = W * .275, right = W * .575, topY = H * .21, botY = H * .64, wireY = H * .84, srcX = (left + right) / 2, srcR = Math.min(21, H * .065);
+    // Vacuum tube and electrodes.
+    ctx.save(); ctx.strokeStyle = T.border; ctx.lineWidth = 1.3; ctx.setLineDash([5, 5]); ctx.beginPath(); ctx.roundRect(tubeX, H * .10, tubeW, H * .67, 18); ctx.stroke(); ctx.restore();
+    ctx.save(); const cg = ctx.createLinearGradient(left - 7, 0, left + 7, 0); cg.addColorStop(0, "#40556d"); cg.addColorStop(1, "#b4c4d6"); ctx.fillStyle = cg; ctx.fillRect(left - 7, topY, 14, botY - topY); const ag = ctx.createLinearGradient(right - 7, 0, right + 7, 0); ag.addColorStop(0, "#b4c4d6"); ag.addColorStop(1, "#40556d"); ctx.fillStyle = ag; ctx.fillRect(right - 7, topY, 14, botY - topY); ctx.restore();
+    text(ctx, T, "金属阴极 K", left, botY + 18, 12.5, T.body, "center"); text(ctx, T, "阳极 A", right, botY + 18, 12.5, T.body, "center");
+    // External circuit with variable DC source below the tube.
+    polyline(ctx, [[left, botY], [left, wireY], [srcX - srcR, wireY]], T.border, 2.2); polyline(ctx, [[right, botY], [right, wireY], [srcX + srcR, wireY]], T.border, 2.2);
+    dot(ctx, left, botY, 4, T.body); dot(ctx, right, botY, 4, T.body);
+    ctx.save(); ctx.fillStyle = T.surface; ctx.strokeStyle = uNow >= 0 ? T.speed : T.external; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(srcX, wireY, srcR, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+    drawMath(ctx, "U", srcX, wireY, { size: 16, color: uNow >= 0 ? T.speed : T.external, align: "center", baseline: "middle" });
+    // Variable-source arrow across the source.
+    polyline(ctx, [[srcX - srcR * .68, wireY + srcR * .74], [srcX + srcR * .68, wireY - srcR * .74]], T.external, 1.5);
+    ctx.save(); ctx.fillStyle = T.external; const ah = srcX + srcR * .68, av = wireY - srcR * .74; ctx.beginPath(); ctx.moveTo(ah, av); ctx.lineTo(ah - 7, av + 1); ctx.lineTo(ah - 1, av + 7); ctx.closePath(); ctx.fill(); ctx.restore();
+    // Conventional current beads flow from anode through the source back to cathode when current is appreciable.
+    if (satRatio > .015) { for (let k = 0; k < 10; k++) { const p = ((s.frac * 3.6 + k / 10) % 1); const x = right + (left - right) * p; const y = wireY + Math.sin(p * Math.PI * 2) * 3; dot(ctx, x, y, 2.7, T.external); } }
+    drawMath(ctx, `U_{\\mathrm{AK}}=${uNow.toFixed(2)}\\,\\mathrm{V}`, tubeX + 8, H * .085, { size: 16, color: uNow >= 0 ? T.speed : T.external });
+    drawMath(ctx, `I=${iNow.toFixed(3)}\\,\\mathrm{nA}\\quad (${(satRatio * 100).toFixed(1)}\\%\\ \\text{饱和})\\quad U_{\\mathrm{stop}}=${r.stopping_potential_v.toFixed(2)}\\,\\mathrm{V}`, W * .70, H * .085, { size: 14, color: T.body, align: "right" });
+    drawMath(ctx, !r.emits ? "h\\nu<W:\\ \\text{光子被吸收,无光电子逸出}" : (satRatio > 1e-4 ? "h\\nu\\ge W:\\ \\text{光电子在电场中加速/到达阳极}" : "h\\nu\\ge W:\\ \\text{反向电压抑制光电子,未达阳极}"), tubeX + 6, H * .18, { size: 14, color: (emits || r.emits) ? T.speed : T.error });
+    // Light source + continuous photon stream from left towards cathode.
+    ctx.save(); ctx.fillStyle = T.surface; ctx.strokeStyle = T.border; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(tubeX + 5, H * .35, 30, 38, 6); ctx.fill(); ctx.stroke(); ctx.restore(); text(ctx, T, "光源", tubeX + 20, H * .35 + 19, 12, T.body, "center");
+    for (let i = 0; i < 12; i++) {
+      const u = ((s.frac * 3.0 + i / 12) % 1), yHit = topY + (botY - topY) * (.08 + .84 * ((i * .6180339) % 1)), yStart = topY + (botY - topY) * (.12 + .74 * ((i * .379 + .2) % 1)), x0 = tubeX + 38, x1 = left - 3, x = x0 + (x1 - x0) * u, y = yStart + (yHit - yStart) * u;
+      wavy(ctx, x - 25, y - (yHit - yStart) / (x1 - x0) * 25, x, y, pc, 2.7, 2.3, 1.8, s.frac * 46 + i); dot(ctx, x, y, 3.2, pc);
+      // Electrons appear at the cathode surface, with the number set by the scanned current.
+      const ePhase = ((s.frac * 4.3 + i / 12 + .32) % 1);
+      if (emits && ePhase > .30 && (i / 12) < satRatio * .96) {
+        const q = (ePhase - .30) / .70, ey = yHit + ((i % 5) - 2) * 3.2, ex = left + 8 + (right - left - 16) * Math.min(1, q * 1.12), drift = (i % 2 ? 1 : -1) * (1 - satRatio) * 4;
+        wavy(ctx, ex - 13, ey, ex - 2, ey + drift, "#56b6ff", 1.9, 1.3, 1.3, s.frac * 55 + i); dot(ctx, ex, ey + drift, 3.8, "#2b8ae2", "#e5f6ff"); drawMath(ctx, "e^-", ex + 6, ey - 4, { size: 10.5, color: "#1b86dc" });
       }
     }
-    drawMath(ctx, emits ? "h\\nu\\ge W:\\ \\text{光电子持续逸出}" : "h\\nu<W:\\ \\text{光子被吸收,无光电子逸出}", W * .085, H * .11, { size: 14, color: emits ? T.speed : T.error });
-    // Right inset: energy ladder and cutoff frequency
-    const ix = W * .60, iy = H * .20, iw = W * .30, ih = H * .47; const emax = Math.max(r.work_function_ev, r.photon_energy_ev) * 1.25 || 1; const Y = (e: number) => iy + ih * (1 - e / emax);
-    ctx.save(); ctx.fillStyle = T.surface; ctx.strokeStyle = T.border; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(ix - 12, iy - 22, iw + 24, ih + 60, 10); ctx.fill(); ctx.stroke(); ctx.restore(); text(ctx, T, "能量与截止频率示意", ix, iy - 10, 12.5, T.body);
-    ctx.save(); ctx.strokeStyle = T.muted; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(ix, Y(r.work_function_ev)); ctx.lineTo(ix + iw * .56, Y(r.work_function_ev)); ctx.stroke(); ctx.restore(); drawMath(ctx, `W=${r.work_function_ev.toFixed(2)}\\,\\mathrm{eV}`, ix + 4, Y(r.work_function_ev) - 10, { size: 12.5, color: T.body });
-    arrow(ctx, ix + iw * .20, Y(0), ix + iw * .20, Y(r.photon_energy_ev), pc, 3.2, 9); drawMath(ctx, `h\\nu=${r.photon_energy_ev.toFixed(2)}\\,\\mathrm{eV}`, ix + iw * .25, Y(r.photon_energy_ev), { size: 14, color: pc });
-    const pp = ((s.frac * 2.8) % 1); dot(ctx, ix + iw * .20, Y(0) + (Y(r.photon_energy_ev) - Y(0)) * pp, 4.0, pc, T.paper);
-    if (emits) { arrow(ctx, ix + iw * .44, Y(r.work_function_ev), ix + iw * .44, Y(r.photon_energy_ev), T.external, 2.6, 7); drawMath(ctx, `K_{max}=${r.max_kinetic_ev.toFixed(2)}\\,\\mathrm{eV}`, ix + iw * .47, Y((r.work_function_ev + r.photon_energy_ev) / 2), { size: 12, color: T.external }); const pe = ((s.frac * 3.4 + .2) % 1); dot(ctx, ix + iw * .44, Y(r.work_function_ev) + (Y(r.photon_energy_ev) - Y(r.work_function_ev)) * pe, 3.6, T.external, T.paper); }
-    const fThz = 299792.458 / r.wavelength_nm, ratio = Math.min(1, Math.max(0, fThz / Math.max(1e-9, r.cutoff_frequency_thz))); const gy = iy + ih + 22;
-    ctx.save(); ctx.fillStyle = T.grid; ctx.beginPath(); ctx.roundRect(ix, gy, iw * .56, 8, 4); ctx.fill(); ctx.fillStyle = emits ? T.speed : T.error; ctx.beginPath(); ctx.roundRect(ix, gy, Math.max(2, iw * .56 * ratio), 8, 4); ctx.fill(); ctx.strokeStyle = T.external; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(ix + iw * .56, gy - 4); ctx.lineTo(ix + iw * .56, gy + 12); ctx.stroke(); ctx.restore();
-    drawMath(ctx, `f=${fThz.toFixed(0)}\\,\\mathrm{THz},\\quad f_c=${r.cutoff_frequency_thz.toFixed(0)}\\,\\mathrm{THz}`, ix, gy + 27, { size: 13, color: T.body });
-    drawMath(ctx, `f\\ge f_c\\ \\to\\ \\text{发射}`, ix + iw * .64, gy + 27, { size: 13, color: emits ? T.speed : T.error });
-  } ,
+    // Polarity marks on the electrodes.
+    drawMath(ctx, uNow >= 0 ? "-" : "+", left + 15, topY + 10, { size: 17, color: T.body });
+    drawMath(ctx, uNow >= 0 ? "+" : "-", right + 15, topY + 10, { size: 17, color: T.body });
+    // Small live voltage progress ruler under the source.
+    const bx = W * .30, by = H * .94, bw = W * .40; const vmin = r.voltage_scan_v[0], vmax = r.voltage_scan_v[nv - 1], fracV = (uNow - vmin) / Math.max(1e-9, vmax - vmin);
+    ctx.save(); ctx.strokeStyle = T.grid; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by); ctx.stroke(); ctx.strokeStyle = T.external; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + bw * fracV, by); ctx.stroke(); ctx.restore(); dot(ctx, bx + bw * fracV, by, 5, T.external, T.paper);
+    drawMath(ctx, `\\text{电压扫描 }${vmin.toFixed(1)}\\,\\mathrm{V}\\ \\to\\ ${vmax.toFixed(1)}\\,\\mathrm{V}`, bx + bw / 2, H - 2, { size: 12.5, color: T.body, align: "center", baseline: "bottom" });
+  },
     charts(res: any, state: any, T: any) {
-      const f = Math.max(0, Math.min(1, state?.frac ?? 1));
-      // Progressive I–V sweep: the drawn curve grows with playback; the orange point marks the current operating bias.
-      const nv = Math.max(2, Math.floor(f * (res.voltage_scan_v.length - 1)) + 1);
-      const a = { title: "理想化光电流–电压 (随动画扫描)", series: [{ x: res.voltage_scan_v.slice(0, nv), y: res.current_scan_na.slice(0, nv), color: T.speed, width: 2.0, label: "I–V" }], opts: { xLabel: "U\\,/\\,\\mathrm{V}", yLabel: "I\\,/\\,\\mathrm{nA}", legend: true, markerX: res.voltage_v, markerY: res.current_na } };
-      // Kmax(λ) = max(0, hc/λ − W): the threshold at λc where the curve touches zero is visible as the scan draws.
-      const lam = Array.from({ length: 221 }, (_, i) => 180 + i * 4), kk = lam.map(l => Math.max(0, 1239.841984 / l - res.work_function_ev));
-      const nk = Math.max(2, Math.floor(f * (lam.length - 1)) + 1);
-      const b = { title: "最大初动能与红限 (随动画扫描)", series: [{ x: lam.slice(0, nk), y: kk.slice(0, nk), color: T.external, width: 2.0, label: "K_{max}" }], opts: { xLabel: "\\lambda\\,/\\,\\mathrm{nm}", yLabel: "K_{max}\\,/\\,\\mathrm{eV}", legend: false, markerX: res.wavelength_nm, markerY: res.max_kinetic_ev } };
+      const f = Math.max(0, Math.min(1, state?.frac ?? 1)), nv = res.voltage_scan_v.length, idx = Math.min(nv - 1, Math.round(f * (nv - 1))), count = Math.max(2, idx + 1);
+      const sat = Math.max(...res.current_scan_na);
+      const a = { title: "I–V 扫描：电压升高 → 光电子流增大 → 饱和", series: [{ x: res.voltage_scan_v.slice(0, count), y: res.current_scan_na.slice(0, count), color: T.speed, width: 2.2, label: "I(U)" }, { x: res.voltage_scan_v, y: res.voltage_scan_v.map(() => sat), color: T.external, width: 1.3, dash: true, label: "饱和电流" }], opts: { xLabel: "U_{\\mathrm{AK}}\\,/\\,\\mathrm{V}", yLabel: "I\\,/\\,\\mathrm{nA}", legend: true, markerX: res.voltage_scan_v[idx], markerY: res.current_scan_na[idx] } };
+      const lam = Array.from({ length: 181 }, (_, i) => 180 + i * 4), kk = lam.map(l => Math.max(0, 1239.841984 / l - res.work_function_ev));
+      const b = { title: "最大初动能与红限", series: [{ x: lam, y: kk, color: T.external, width: 2.0, label: "K_{max}" }], opts: { xLabel: "\\lambda\\,/\\,\\mathrm{nm}", yLabel: "K_{max}\\,/\\,\\mathrm{eV}", legend: false, markerX: res.wavelength_nm, markerY: res.max_kinetic_ev } };
       return [a, b];
     } };
 }
