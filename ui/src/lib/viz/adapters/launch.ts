@@ -1,14 +1,16 @@
 import { runModel } from "../../models";
+import { drawMath } from "../mathText";
 import type { AirdropResult } from "../../platform/types";
-import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { arrow, axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
 
+let currentK = 0.01;
 export const launchAdapter: ViewAdapter<AirdropResult> = {
   duration: 3.0,
-  run: (p) => runModel("launch", { v0: p.v0, angle_deg: p.angle_deg, k: p.k }),
+  run: (p) => { currentK = p.k; return runModel("launch", { v0: p.v0, angle_deg: p.angle_deg, k: p.k }); },
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;
     ctx.fillRect(0, 0, W, H);
@@ -47,6 +49,14 @@ export const launchAdapter: ViewAdapter<AirdropResult> = {
     ctx.beginPath();
     ctx.ellipse(gx, gy, 10, 3, 0, 0, Math.PI * 2);
     ctx.fill();
+    // Real-time force decomposition for the drag projectile: velocity, gravity and quadratic drag.
+    const g = 9.80665, sp = Math.max(1e-9, f.speed), ratio = currentK * sp * sp / g, gLen = 46, dLen = Math.min(96, gLen * ratio); const dAng = Math.atan2(-f.vx, -f.vy); // screen direction opposite to velocity
+    arrow(ctx, px, py, px + f.vx / sp * 38, py - f.vy / sp * 38, T.speed, 1.9);
+    drawMath(ctx, "v", px + f.vx / sp * 38 + 6, py - f.vy / sp * 38 - 6, { size: 14, color: T.speed });
+    arrow(ctx, px, py, px, py + gLen, T.error, 2.4); drawMath(ctx, "mg", px + 7, py + gLen * .72, { size: 14, color: T.error });
+    if (dLen > 2) { const dx = (-currentK * sp * f.vx / g) * gLen, dy = (currentK * sp * f.vy / g) * gLen; arrow(ctx, px, py, px + dx, py + dy, T.external, 2.6); const dl = Math.hypot(dx, dy) || 1; drawMath(ctx, "F_D", px + dx + dx / dl * 12, py + dy + dy / dl * 10, { size: 14, color: T.external }); }
+    void dAng;
+    ctx.save(); ctx.textAlign = "right"; ctx.font = `12px ${T.fontSong}`; ctx.fillStyle = T.body; ctx.fillText(`受力分析：mg ↓，F_D=−mk|v|v；|F_D|/(mg)=kv²/g=${ratio.toFixed(4)}`, W - 16, 14); ctx.restore();
   },
   charts: (res, _state, T) => {
     const t = res.frames.map((f) => f.t);
