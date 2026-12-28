@@ -2,8 +2,7 @@ import { runModel } from "../../models";
 import type { MixedBoundaryResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
-import { axisLabels, dot, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
-import { withReveal } from "../reveal";
+import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
@@ -12,7 +11,7 @@ function mix(t: number): string {
   const rgb = x < 0.5 ? a.map((v, i) => Math.round(v + (b[i] - v) * (x * 2))) : b.map((v, i) => Math.round(v + (c[i] - v) * ((x - 0.5) * 2)));
   return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
 }
-export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = withReveal({
+export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = {
   duration: 2.0, defaultMode: "profile",
   modes: [{ id: "profile", label: "电势剖面" }, { id: "potential", label: "二维电势" }, { id: "walk", label: "随机游走" }],
   run: (p) => runModel("mixed", { voltage_v: p.voltage_v, eps_lower: p.eps_lower, eps_upper: p.eps_upper, interface_fraction: p.interface_fraction, walkers: p.walkers, max_steps: p.max_steps }),
@@ -27,6 +26,10 @@ export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = withReveal
       polyline(ctx, res.probe_y_mm.map((y, i) => [box.l + (y / res.probe_y_mm[res.probe_y_mm.length - 1]) * box.w, py(res.probe_phi_analytic_v[i])]), T.external, 2.2);
       polyline(ctx, res.probe_y_mm.map((y, i) => [box.l + (y / res.probe_y_mm[res.probe_y_mm.length - 1]) * box.w, py(res.probe_phi_mc_v[i])]), T.speed, 1.6, { dash: [4, 3] });
       for (let i = 0; i < res.probe_y_mm.length; i++) dot(ctx, box.l + (res.probe_y_mm[i] / res.probe_y_mm[res.probe_y_mm.length - 1]) * box.w, py(res.probe_phi_mc_v[i]), 2.8, T.speed);
+      const ip = indexAt(res.probe_y_mm.length, state.frac);
+      const probeX = box.l + (res.probe_y_mm[ip] / res.probe_y_mm[res.probe_y_mm.length - 1]) * box.w;
+      dot(ctx, probeX, py(res.probe_phi_analytic_v[ip]), 5.5, T.external, T.paper);
+      dot(ctx, probeX, py(res.probe_phi_mc_v[ip]), 4.5, T.speed, T.paper);
       drawMath(ctx, `\\text{MC }\\varphi_i=${res.interface_phi_mc_v.toFixed(1)}\\,\\mathrm{V},\\quad \\text{解析 }${res.interface_phi_analytic_v.toFixed(1)}\\,\\mathrm{V}`, 16, 18, { size: 14, color: T.body });
       return;
     }
@@ -42,6 +45,10 @@ export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = withReveal
       }
       const yi = box.t + (1 - (res.interface_y_mm - y0) / (y1 - y0)) * box.h;
       polyline(ctx, [[box.l, yi], [box.l + box.w, yi]], "white", 1.1, { dash: [5, 4] });
+      // A bright movable probe travels down the mid-plane to show the field direction across the dielectric interface.
+      const pyProbe = box.t + (1 - state.frac) * box.h, pxProbe = box.l + box.w * 0.5;
+      dot(ctx, pxProbe, pyProbe, 6, T.external, T.paper);
+      polyline(ctx, [[pxProbe, box.t], [pxProbe, pyProbe]], T.external, 1.3, { alpha: 0.45, dash: [3, 4] });
       drawMath(ctx, `\\varepsilon_1=${res.eps_lower.toFixed(1)},\\quad \\varepsilon_2=${res.eps_upper.toFixed(1)}`, 16, 18, { size: 14, color: T.body });
       drawMath(ctx, `\\text{界面 }y=${res.interface_y_mm.toFixed(2)}\\,\\mathrm{mm}`, W - 18, 18, { size: 13.5, color: T.external, align: "right" });
       return;
@@ -54,9 +61,12 @@ export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = withReveal
     const cols = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b"];
     for (let k = 0; k < res.walk_offsets.length; k++) {
       const len = res.walk_offsets[k], pts: Array<[number, number]> = [];
-      for (let i = start; i < start + len; i++) pts.push([px(res.walk_x_mm[i]), py(res.walk_y_mm[i])]);
-      polyline(ctx, pts, cols[k % cols.length], 1.15, { alpha: 0.85 });
-      if (pts.length) dot(ctx, pts[0][0], pts[0][1], 2.8, cols[k % cols.length]);
+      // Walkers are revealed along their own path length, so the animation shows random flight and trapping at the interface.
+      const visible = Math.max(1, Math.ceil(len * state.frac));
+      const walkShift = ((k * 37) % Math.max(1, res.max_steps)) / Math.max(1, res.max_steps) * 0.0;
+      for (let i = start; i < start + Math.max(1, Math.min(len, visible - Math.floor(walkShift * len))); i++) pts.push([px(res.walk_x_mm[i]), py(res.walk_y_mm[i])]);
+      polyline(ctx, pts, cols[k % cols.length], 1.35, { alpha: 0.86 });
+      if (pts.length) dot(ctx, pts[pts.length - 1][0], pts[pts.length - 1][1], 3.6, cols[k % cols.length], T.paper);
       start += len;
     }
     polyline(ctx, [[box.l, py(res.interface_y_mm)], [box.l + box.w, py(res.interface_y_mm)]], T.muted, 1.0, { dash: [4, 3] });
@@ -80,4 +90,4 @@ export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = withReveal
     ];
   },
   cursorLabel: (res) => `$N=${res.walkers},\\quad \\text{FD 迭代 }${res.fd_iterations}$`,
-});
+};

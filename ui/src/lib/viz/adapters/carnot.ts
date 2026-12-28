@@ -21,9 +21,9 @@ function drawCycleKey(ctx: CanvasRenderingContext2D, x: number, y: number, T: Re
   items.forEach((label, i) => { const yy = y + i * 28; ctx.strokeStyle = cols[i]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + 24, yy); ctx.stroke(); ctx.fillStyle = T.body; ctx.fillText(label, x + 32, yy); });
   ctx.restore();
 }
-function segs(res: CarnotResult, xs: number[], ys: number[], box: ReturnType<typeof plotBox>, xmin: number, xmax: number, ymin: number, ymax: number) {
+function segs(res: CarnotResult, xs: number[], ys: number[], box: ReturnType<typeof plotBox>, xmin: number, xmax: number, ymin: number, ymax: number, logY = false) {
   const px = (v: number) => box.l + ((v - xmin) / (xmax - xmin)) * box.w;
-  const py = (v: number) => box.t + (1 - (v - ymin) / (ymax - ymin)) * box.h;
+  const py = (v: number) => { if (!logY) return box.t + (1 - (v - ymin) / (ymax - ymin)) * box.h; const t = (Math.log(Math.max(v, 1e-30)) - Math.log(ymin)) / (Math.log(ymax) - Math.log(ymin)); return box.t + (1 - t) * box.h; };
   return xs.map((x, i) => [px(x), py(ys[i])] as [number, number]);
 }
 export const carnotAdapter: ViewAdapter<CarnotResult> = {
@@ -42,12 +42,20 @@ export const carnotAdapter: ViewAdapter<CarnotResult> = {
       axisLabels(ctx, W, H, T, "S\\,/\\,(\\mathrm{J\\,mol^{-1}K^{-1}})", "T\\,/\\,\\mathrm{K}");
       for (let k = 0; k < 4; k++) pts.push(...segs(res, res.ts_s.slice(k * n, (k + 1) * n), res.ts_t.slice(k * n, (k + 1) * n), box, xmin, xmax, ymin, ymax));
       for (let k = 0; k < 4; k++) polyline(ctx, pts.slice(k * n, (k + 1) * n), cols[k], 2.3);
+      if (pts.length > 2) { ctx.save(); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]); ctx.closePath(); ctx.fillStyle = T.speed; ctx.globalAlpha = 0.14; ctx.fill(); ctx.restore(); }
     } else {
-      const [xmin, xmax] = bounds(res.pv_v), [ymin, ymax] = bounds(res.pv_p);
-      grid(ctx, box, T, 4, 4, ticks(xmin, xmax, 4), ticks(ymin, ymax, 4));
-      axisLabels(ctx, W, H, T, "V\\,/\\,(\\mathrm{m^3/mol})", "p\\,/\\,\\mathrm{kPa}");
-      for (let k = 0; k < 4; k++) pts.push(...segs(res, res.pv_v.slice(k * n, (k + 1) * n), res.pv_p.slice(k * n, (k + 1) * n), box, xmin, xmax, ymin, ymax));
+      const [xmin0, xmax] = bounds(res.pv_v);
+      const xmin = Math.max(0, xmin0);
+      // Use actual positive p values for the log limits; don't pad below zero.
+      const ppos = res.pv_p.filter((v) => v > 0);
+      const ymin = Math.min(...ppos) * 0.78, ymax = Math.max(...ppos) * 1.16;
+      const [ly0, ly1] = [Math.log(ymin), Math.log(ymax)];
+      const yt = Array.from({ length: 5 }, (_, j) => niceTick(Math.exp(ly0 + (ly1 - ly0) * j / 4)));
+      grid(ctx, box, T, 4, 4, ticks(xmin, xmax, 4), yt);
+      axisLabels(ctx, W, H, T, "V\\,/\\,(\\mathrm{m^3/mol})", "p\\,/\\,\\mathrm{kPa}\\ (\\log\\ \\mathrm{scale})");
+      for (let k = 0; k < 4; k++) pts.push(...segs(res, res.pv_v.slice(k * n, (k + 1) * n), res.pv_p.slice(k * n, (k + 1) * n), box, xmin, xmax, ymin, ymax, true));
       for (let k = 0; k < 4; k++) polyline(ctx, pts.slice(k * n, (k + 1) * n), cols[k], 2.3);
+      if (pts.length > 2) { ctx.save(); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]); ctx.closePath(); ctx.fillStyle = T.speed; ctx.globalAlpha = 0.14; ctx.fill(); ctx.restore(); }
     }
     const keyX = box.l + box.w + 30;
     if (W - keyX >= 170) drawCycleKey(ctx, keyX, box.t + 52, T, cols, ["1→2 等温膨胀吸热", "2→3 绝热膨胀", "3→4 等温压缩放热", "4→1 绝热压缩"]);

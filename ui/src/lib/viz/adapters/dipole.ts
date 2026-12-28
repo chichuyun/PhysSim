@@ -2,12 +2,11 @@ import { runModel } from "../../models";
 import type { DipoleResult } from "../../models/types";
 import { sciLabel } from "../sci";
 import { drawMath } from "../mathText";
-import { axisLabels, dot, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
-import { withReveal } from "../reveal";
+import { arrow, axisLabels, dot, grid, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
-export const dipoleAdapter: ViewAdapter<DipoleResult> = withReveal({
+export const dipoleAdapter: ViewAdapter<DipoleResult> = {
   duration: 2.0, defaultMode: "lines",
   modes: [{ id: "lines", label: "场线追踪" }, { id: "flux", label: "高斯通量" }],
   run: (p) => runModel("dipole", { charge_nc: p.charge_nc, separation_mm: p.separation_mm, n_lines: p.n_lines, line_steps: p.line_steps, gauss_samples: p.gauss_samples }),
@@ -45,7 +44,15 @@ export const dipoleAdapter: ViewAdapter<DipoleResult> = withReveal({
     for (let k = 0; k < res.n_lines; k++) {
       const a = res.line_offsets[k], b = res.line_offsets[k + 1]; const pts: Array<[number, number]> = [];
       for (let i = a; i < b; i++) pts.push([px(res.line_x_mm[i]), py(res.line_y_mm[i])]);
-      polyline(ctx, pts, cols[k % cols.length], 1.05, { alpha: 0.85 });
+      polyline(ctx, pts, cols[k % cols.length], 1.05, { alpha: 0.48 });
+      // Animated test arrows flow along each field line. The phase varies per
+      // line so the field reads as a continuous vector field, not a blinking dot.
+      if (pts.length > 6) {
+        const phase = (((state.frac * 1.8 + k / Math.max(1, res.n_lines)) % 1) + 1) % 1;
+        const head = Math.min(pts.length - 2, Math.floor(phase * (pts.length - 2)));
+        const tail = Math.max(0, head - Math.max(3, Math.floor(pts.length * 0.045)));
+        arrow(ctx, pts[tail][0], pts[tail][1], pts[head + 1][0], pts[head + 1][1], cols[k % cols.length], 2.1);
+      }
     }
     dot(ctx, px(0), py(res.separation_mm / 2), 6, T.error, T.paper);
     dot(ctx, px(0), py(-res.separation_mm / 2), 6, T.speed, T.paper);
@@ -73,4 +80,4 @@ export const dipoleAdapter: ViewAdapter<DipoleResult> = withReveal({
     ];
   },
   cursorLabel: (res, frac) => `$\\text{高斯球 }R=${(res.scan_radii_mm[Math.min(res.scan_radii_mm.length - 1, Math.floor(frac * (res.scan_radii_mm.length - 1))) ]).toFixed(2)}\\ \\mathrm{mm}$`,
-});
+};

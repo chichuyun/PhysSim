@@ -22,10 +22,13 @@ function drawCycleKey(ctx: CanvasRenderingContext2D, x: number, y: number, T: Re
   items.forEach((label, i) => { const yy = y + i * 28; ctx.strokeStyle = cols[i]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + 24, yy); ctx.stroke(); ctx.fillStyle = T.body; ctx.fillText(label, x + 32, yy); });
   ctx.restore();
 }
-function strokes(res: OttoResult, xs: number[], ys: number[], box: ReturnType<typeof plotBox>, xmin: number, xmax: number, ymin: number, ymax: number) {
+function strokes(res: OttoResult, xs: number[], ys: number[], box: ReturnType<typeof plotBox>, xmin: number, xmax: number, ymin: number, ymax: number, logY = false) {
   const px = (v: number) => box.l + ((v - xmin) / (xmax - xmin)) * box.w;
-  const py = (v: number) => box.t + (1 - (v - ymin) / (ymax - ymin)) * box.h;
+  const py = (v: number) => { if (!logY) return box.t + (1 - (v - ymin) / (ymax - ymin)) * box.h; const t = (Math.log(Math.max(v, 1e-30)) - Math.log(ymin)) / (Math.log(ymax) - Math.log(ymin)); return box.t + (1 - t) * box.h; };
   return xs.map((x, i) => [px(x), py(ys[i])] as [number, number]);
+}
+function fillClosed(ctx: CanvasRenderingContext2D, pts: Array<[number, number]>, color: string) {
+  if (pts.length < 3) return; ctx.save(); ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); ctx.fillStyle = color; ctx.globalAlpha = 0.11; ctx.fill(); ctx.restore();
 }
 export const ottoAdapter: ViewAdapter<OttoResult> = {
   duration: 5.0, defaultMode: "pv",
@@ -64,15 +67,21 @@ export const ottoAdapter: ViewAdapter<OttoResult> = {
       }
     } else {
       const vs = res.pv_v.map((v) => v * 1000);
-      const [xmin, xmax] = bounds(vs), [ymin0, ymax] = bounds(res.pv_p);
-      const ymin = Math.max(0, ymin0);
-      grid(ctx, bx, T, 4, 4, ticks(xmin, xmax, 4), ticks(ymin, ymax, 4));
-      axisLabels(ctx, W, H, T, "V\\,/\\,(\\mathrm{L/mol})", "p\\,/\\,\\mathrm{kPa}");
+      const [xmin, xmax] = bounds(vs);
+      // Log p axis separates the low-pressure states 1 and 4; peak pressure is ~60x larger.
+      // Use the actual positive pressures (not symmetrically padded bounds) for the log limits.
+      const ppos = res.pv_p.filter((v) => v > 0);
+      const ymin = Math.min(...ppos) * 0.78, ymax = Math.max(...ppos) * 1.16;
+      const [ly0, ly1] = [Math.log(ymin), Math.log(ymax)];
+      const yt = Array.from({ length: 5 }, (_, i) => niceTick(Math.exp(ly0 + (ly1 - ly0) * i / 4)));
+      grid(ctx, bx, T, 4, 4, ticks(xmin, xmax, 4), yt);
+      axisLabels(ctx, W, H, T, "V\\,/\\,(\\mathrm{L/mol})", "p\\,/\\,\\mathrm{kPa}\\ (\\log\\ \\mathrm{scale})");
       for (let k = 0; k < 4; k++) {
-        const pts = strokes(res, vs.slice(k * n, (k + 1) * n), res.pv_p.slice(k * n, (k + 1) * n), bx, xmin, xmax, ymin, ymax);
+        const pts = strokes(res, vs.slice(k * n, (k + 1) * n), res.pv_p.slice(k * n, (k + 1) * n), bx, xmin, xmax, ymin, ymax, true);
         polyline(ctx, pts, cols[k], 2.3); path.push(...pts);
       }
     }
+    fillClosed(ctx, path, state.mode === "pv" ? T.speed : T.energy);
     const keyX = bx.l + bx.w + 30;
     if (W - keyX >= 170) drawCycleKey(ctx, keyX, bx.t + 52, T, cols, ["1→2 等熵压缩", "2→3 等容吸热", "3→4 等熵膨胀", "4→1 等容放热"]);
     // Number the four corner states at the beginning of each coloured stroke.
