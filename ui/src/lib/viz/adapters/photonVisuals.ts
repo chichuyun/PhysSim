@@ -108,11 +108,15 @@ export function photoelectricStreamAdapter(raw: AnyAdapter): AnyAdapter {
     drawMath(ctx, `f\\ge f_c\\ \\Rightarrow\\ \\text{发射}`, ix + iw * .64, gy + 27, { size: 13, color: emits ? T.speed : T.error });
   } ,
     charts(res: any, state: any, T: any) {
-      const pair = (raw as any).charts(res, state, T) as any[];
-      return [
-        { ...pair[0], opts: { ...pair[0].opts, markerX: res.voltage_v, markerY: res.current_na } },
-        { ...pair[1], opts: { ...pair[1].opts, markerX: res.wavelength_nm, markerY: res.max_kinetic_ev } },
-      ];
+      const f = Math.max(0, Math.min(1, state?.frac ?? 1));
+      // Progressive I–V sweep: the drawn curve grows with playback; the orange point marks the current operating bias.
+      const nv = Math.max(2, Math.floor(f * (res.voltage_scan_v.length - 1)) + 1);
+      const a = { title: "理想化光电流–电压 (随动画扫描)", series: [{ x: res.voltage_scan_v.slice(0, nv), y: res.current_scan_na.slice(0, nv), color: T.speed, width: 2.0, label: "I–V" }], opts: { xLabel: "U\\,/\\,\\mathrm{V}", yLabel: "I\\,/\\,\\mathrm{nA}", legend: true, markerX: res.voltage_v, markerY: res.current_na } };
+      // Kmax(λ) = max(0, hc/λ − W): the threshold at λc where the curve touches zero is visible as the scan draws.
+      const lam = Array.from({ length: 221 }, (_, i) => 180 + i * 4), kk = lam.map(l => Math.max(0, 1239.841984 / l - res.work_function_ev));
+      const nk = Math.max(2, Math.floor(f * (lam.length - 1)) + 1);
+      const b = { title: "最大初动能与红限 (随动画扫描)", series: [{ x: lam.slice(0, nk), y: kk.slice(0, nk), color: T.external, width: 2.0, label: "K_{max}" }], opts: { xLabel: "\\lambda\\,/\\,\\mathrm{nm}", yLabel: "K_{max}\\,/\\,\\mathrm{eV}", legend: false, markerX: res.wavelength_nm, markerY: res.max_kinetic_ev } };
+      return [a, b];
     } };
 }
 
