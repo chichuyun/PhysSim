@@ -5,7 +5,7 @@ const tt=(lo:number,hi:number,n:number)=>Array.from({length:n+1},(_,i)=>niceTick
 function bounds(a:number[]){let mn=Math.min(...a),mx=Math.max(...a);if(!Number.isFinite(mn)||!Number.isFinite(mx)||mn===mx){mn-=1;mx+=1;}const d=(mx-mn)*.08;return[mn-d,mx+d];}
 type Series={x:number[];y:number[];color:string;label?:string};
 function drawSeries(ctx:any,W:number,H:number,T:any,series:Series[],xl:string,yl:string,title:string){
- ctx.fillStyle=T.paper;ctx.fillRect(0,0,W,H);const b=plotBox(W,H,66,34,24,42);const allx=series.flatMap(s=>s.x.filter(Number.isFinite)),ally=series.flatMap(s=>s.y.filter(Number.isFinite));const[x0,x1]=bounds(allx);const[y0,y1]=bounds(ally);
+ ctx.fillStyle=T.paper;ctx.fillRect(0,0,W,H);const b=plotBox(W,H,98,34,24,62);const allx=series.flatMap(s=>s.x.filter(Number.isFinite)),ally=series.flatMap(s=>s.y.filter(Number.isFinite));const[x0,x1]=bounds(allx);const[y0,y1]=bounds(ally);
  grid(ctx,b,T,4,4,tt(x0,x1,4),tt(y0,y1,4));axisLabels(ctx,W,H,T,xl,yl);ctx.fillStyle=T.body;ctx.font="14px 'Microsoft YaHei',sans-serif";ctx.fillText(title,16,18);
  for(const s of series){const pts:Array<[number,number]>=(s.x as number[]).map((v,i):[number,number]|null=>Number.isFinite(v)&&Number.isFinite(s.y[i])?[b.l+(v-x0)/(x1-x0)*b.w,b.t+(1-(s.y[i]-y0)/(y1-y0))*b.h]:null).filter((v):v is[number,number]=>v!==null);if(pts.length>1)polyline(ctx,pts,s.color,1.8);else if(pts.length===1){ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(pts[0][0],pts[0][1],4,0,7);ctx.fill();}}
 }

@@ -41,6 +41,7 @@
       });
       if (rev !== revision) return;
       result = r;
+      fringeStep = 0;
       errorMsg = null;
       status = `求解 ${(performance.now() - t0).toFixed(1)} ms · ${r.n}×${r.n} 像素 × 4 帧`;
       requestDraw();
@@ -66,6 +67,12 @@
   function drawMap() {
     if (!result) return;
     const n = result.n;
+    // Acquisition/reconstruction cycle: four measured raw fringe frames then the reconstructed phase map.
+    if (mode === "fringes" || fringeStep < 4) {
+      const start = (fringeStep % 4) * n * n;
+      drawHeatmap(canvas, result.fringe_frames.slice(start, start + n * n), n, n, { cmap: "gray", vmin: 0.15, vmax: 1.85 });
+      return;
+    }
     if (mode === "phase") {
       let lo = Infinity;
       let hi = -Infinity;
@@ -79,13 +86,6 @@
         vmin: -Math.PI,
         vmax: Math.PI,
         cmap: "viridis",
-      });
-    } else {
-      const start = fringeStep * n * n;
-      drawHeatmap(canvas, result.fringe_frames.slice(start, start + n * n), n, n, {
-        cmap: "gray",
-        vmin: 0.15,
-        vmax: 1.85,
       });
     }
   }
@@ -132,8 +132,8 @@
 
   function loop(ts: number) {
     // keep charts linked to fringe animation only when fringes shown
-    if (mode === "fringes" && result && ts - lastTs > 120 / rate) {
-      fringeStep = (fringeStep + 1) % 4;
+    if (result && ts - lastTs > 160 / rate) {
+      fringeStep = mode === "fringes" ? (fringeStep + 1) % 4 : (fringeStep + 1) % 9;
       lastTs = ts;
       drawMap();
     }

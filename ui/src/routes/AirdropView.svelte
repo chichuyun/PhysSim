@@ -5,6 +5,7 @@
   import type { AirdropResult, Frame } from "../lib/platform/types";
   import { drawLineChart } from "../lib/viz/chart";
   import { drawMath } from "../lib/viz/mathText";
+  import { arrow } from "../lib/viz/stage";
   import { getTheme, type VizTheme } from "../lib/viz/theme";
   import SpeedControl from "../components/SpeedControl.svelte";
   import MixedTex from "../components/MixedTex.svelte";
@@ -224,6 +225,29 @@
     c.lineWidth = 1.4;
     c.strokeStyle = T.paper;
     c.stroke();
+    // Real-time free-body diagram: gravity mg downward, quadratic drag opposite v.
+    const g = 9.80665, k = lastParams.k, sp = Math.max(1e-9, point.speed);
+    const dragRatio = (k * sp * sp) / g;                 // |F_d| / |mg| = k v^2 / g
+    const gLen = 54, dLen = Math.min(110, gLen * dragRatio);
+    const cDx = (-k * sp * point.vx / g) * gLen, cDy = (k * sp * point.vy / g) * gLen; // screen y is down
+    // Velocity direction (thin dashed) helps read why drag points opposite to it.
+    const vLen = 46 / Math.max(1, Math.hypot(point.vx, point.vy)) * Math.max(1, Math.hypot(point.vx, point.vy));
+    arrow(c, px, py, px + point.vx / sp * vLen, py - point.vy / sp * vLen, T.speed, 1.8);
+    drawMath(c, "v", px + point.vx / sp * vLen + 10, py - point.vy / sp * vLen - 4, { size: 15, color: T.speed });
+    arrow(c, px, py, px, py + gLen, T.error, 2.3);
+    drawMath(c, "mg", px + 9, py + gLen * .72, { size: 15, color: T.error });
+    if (dLen > 2) {
+      arrow(c, px, py, px + cDx, py + cDy, T.external, 2.6);
+      const dl = Math.hypot(cDx, cDy) || 1;
+      drawMath(c, "F_D", px + cDx + cDx / dl * 13, py + cDy + cDy / dl * 11, { size: 15, color: T.external });
+    }
+    // Force ledger in the upper-right corner (away from the trajectory).
+    c.save(); c.textAlign = "right"; c.font = `12px ${T.fontSong}`; c.fillStyle = T.body;
+    c.fillText(`受力分析:  mg = m g ↓,  F_D = −m k |v| v`, W - pad.r - 8, pad.t + 16);
+    c.fillText(`|F_D| / (mg) = k v² / g = ${dragRatio.toFixed(4)}`, W - pad.r - 8, pad.t + 34);
+    c.restore();
+    c.save(); c.strokeStyle = T.external; c.lineWidth = 2.6; c.beginPath(); c.moveTo(W - pad.r - 88, pad.t + 52); c.lineTo(W - pad.r - 66, pad.t + 52); c.stroke(); c.restore();
+    c.save(); c.fillStyle = T.external; c.textAlign = "right"; c.font = `11.5px ${T.fontSong}`; c.fillText("阻力", W - pad.r - 6, pad.t + 56); c.restore();
   }
 
   function drawCharts() {

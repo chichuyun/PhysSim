@@ -1,5 +1,6 @@
 import type { ViewAdapter } from "../stage";
 import { withReveal } from "../reveal";
+import { blackbodyCavityAdapter, photoelectricStreamAdapter, comptonFormationAdapter } from "./photonVisuals";
 import { assistAdapter } from "./assist";
 import { beatsAdapter } from "./beats";
 import { bounceAdapter } from "./bounce";
@@ -93,9 +94,9 @@ const MAP: Record<string, ViewAdapter<unknown>> = {
   "open-quantum-decoherence": openqAdapter as ViewAdapter<unknown>,
   "lorentz-transforms": lorentzAdapter as ViewAdapter<unknown>,
   "relativistic-accelerator": reldynAdapter as ViewAdapter<unknown>,
-  "blackbody-planck": blackbodyAdapter as ViewAdapter<unknown>,
-  "photoelectric-effect": photoelectricAdapter as ViewAdapter<unknown>,
-  "compton-scattering": comptonAdapter as ViewAdapter<unknown>,
+  "blackbody-planck": blackbodyCavityAdapter(blackbodyAdapter) as ViewAdapter<unknown>,
+  "photoelectric-effect": photoelectricStreamAdapter(photoelectricAdapter) as ViewAdapter<unknown>,
+  "compton-scattering": comptonFormationAdapter(comptonAdapter) as ViewAdapter<unknown>,
   "bohr-hydrogen": bohrAdapter as ViewAdapter<unknown>,
   "debroglie-electron": debroglieAdapter as ViewAdapter<unknown>,
   "uncertainty-slit": uncertaintyAdapter as ViewAdapter<unknown>,

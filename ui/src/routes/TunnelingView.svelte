@@ -77,7 +77,7 @@
     const fit = fitCanvas(canvas);
     if (!fit || !T) return;
     const { w, h, ctx } = fit;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = T.paper;
     ctx.fillRect(0, 0, w, h);
@@ -93,11 +93,13 @@
     const r = result;
     const n = r.grid_n;
     const nf = r.frame_times_fs.length;
-    const fi = Math.min(nf - 1, frameIndex);
+    const fpos = Math.min(nf - 1, Math.max(0, frame)), f0 = Math.floor(fpos), f1 = Math.min(nf - 1, f0 + 1), fa = fpos - f0;
+    const fi = f0;
+    const sample = (k: number) => r.frames[f0 * n + k] * (1 - fa) + r.frames[f1 * n + k] * fa;
     const xMin = r.x_min;
     const xMax = r.x_max;
     let yMax = 1e-6;
-    for (let k = 0; k < n; k++) yMax = Math.max(yMax, r.frames[fi * n + k], r.frames[k]);
+    for (let k = 0; k < n; k++) yMax = Math.max(yMax, sample(k), r.frames[k]);
     yMax *= 1.12;
     const sx = (x: number) => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
     const sy = (y: number) => pad.t + (1 - y / yMax) * ph;
@@ -150,7 +152,7 @@
       ctx.beginPath();
       for (let k = 0; k < n; k++) {
         const x = xMin + ((xMax - xMin) * k) / (n - 1);
-        const y = r.frames[idx * n + k];
+        const y = r.frames[f0 * n + k] * (1 - fa) + r.frames[f1 * n + k] * fa;
         if (k === 0) ctx.moveTo(sx(x), sy(y));
         else ctx.lineTo(sx(x), sy(y));
       }
@@ -167,14 +169,14 @@
     ctx.moveTo(sx(xMin), sy(0));
     for (let k = 0; k < n; k++) {
       const x = xMin + ((xMax - xMin) * k) / (n - 1);
-      ctx.lineTo(sx(x), sy(r.frames[fi * n + k]));
+      ctx.lineTo(sx(x), sy(r.frames[f0 * n + k] * (1 - fa) + r.frames[f1 * n + k] * fa));
     }
     ctx.lineTo(sx(xMax), sy(0));
     ctx.closePath();
     ctx.fill();
     ctx.restore();
 
-    drawMath(ctx, `t = ${r.frame_times_fs[fi].toFixed(0)}\\,\\mathrm{fs}`, pad.l + 6, pad.t + 16, { size: 15, color: T.ink });
+    drawMath(ctx, `t = ${(r.frame_times_fs[f0] * (1 - fa) + r.frame_times_fs[f1] * fa).toFixed(1)}\\,\\mathrm{fs}`, pad.l + 6, pad.t + 16, { size: 15, color: T.ink });
     drawMath(ctx, `\\text{势垒 }${(2 * r.barrier_half_nm).toFixed(2)}\\,\\mathrm{nm}`, bx1 + 4, pad.t + 16, { size: 15, color: T.ink });
   }
 
@@ -235,7 +237,7 @@
       }
     }
     draw();
-    if (ts - lastChart > 40) {
+    if (ts - lastChart > 100) {
       drawCharts();
       lastChart = ts;
     }

@@ -25,10 +25,14 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
       const rr = res.r_p_au;
       const xx = px(rr * Math.cos(th));
       const yy = py(rr * Math.sin(th));
-      if (xx >= 0 && xx <= W && yy >= 0 && yy <= H) dot(ctx, xx, yy, 2.4, T.error);
+      if (xx >= 0 && xx <= W && yy >= 0 && yy <= H) dot(ctx, xx, yy, 4.2, T.error, T.paper);
     }
     dot(ctx, px(0), py(0), 10, "#f59e0b", "#fde68a");
     dot(ctx, px(res.x[idx]), py(res.y[idx]), 5.5, T.external, T.paper);
+    // A small radial line makes the turning of the perihelion direction visible under the default display boost.
+    const pa = Math.atan2(res.y[idx], res.x[idx]);
+    ctx.save(); ctx.strokeStyle = T.external; ctx.globalAlpha = .55; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(0) + Math.cos(pa) * R * s, py(0) - Math.sin(pa) * R * s); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.fillStyle = T.body; ctx.font = `13px ${T.fontSong}`; ctx.textAlign = "left"; ctx.fillText(`GR 进动视觉放大 ×${res.boost.toFixed(0)}(用于观察，读数同时给出等效值)`, 16, 20); ctx.fillText(`真实 GR 进动 ≈ ${res.analytic_arcsec_per_century_gr1.toFixed(2)}″/世纪；勾选关闭 GR 可对照无进动轨道`, 16, 40); ctx.restore();
     void niceTick;
   },
   charts: (res, _state, T) => {

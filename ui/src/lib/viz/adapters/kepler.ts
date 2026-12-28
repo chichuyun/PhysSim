@@ -21,12 +21,26 @@ export const keplerAdapter: ViewAdapter<KeplerResult> = {
     for (let i = 0; i < res.x.length; i += stride) full.push([px(res.x[i]), py(res.y[i])]);
     polyline(ctx, full, T.speed, 1.3, { alpha: 0.2 });
     const idx = indexAt(res.x.length, state.frac);
+    // Kepler's second law: shade equal-time swept sectors from the focus (Sun).
+    // Each orbit is divided into 8 equal time bins; the area of each completed bin is equal.
+    const perOrbit = Math.max(16, res.steps_per_orbit), bins = 8, binLen = perOrbit / bins, totalIdx = res.x.length - 1;
+    for (let bin = 0; bin < Math.ceil(totalIdx / binLen); bin++) {
+      const a0 = Math.floor(bin * binLen), a1 = Math.min(totalIdx, idx, Math.ceil((bin + 1) * binLen));
+      if (a1 <= a0) continue;
+      const poly: Array<[number, number]> = [[px(0), py(0)]];
+      for (let i = a0; i <= a1; i++) poly.push([px(res.x[i]), py(res.y[i])]);
+      if (a1 === a0 + 0) continue;
+      ctx.save(); ctx.beginPath(); ctx.moveTo(poly[0][0], poly[0][1]); for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i][0], poly[i][1]); ctx.closePath(); ctx.fillStyle = bin % 2 === 0 ? T.speed : T.energy; ctx.globalAlpha = bin % 2 === 0 ? 0.17 : 0.15; ctx.fill(); ctx.restore();
+    }
     const part: Array<[number, number]> = [];
     for (let i = 0; i <= idx; i += stride) part.push([px(res.x[i]), py(res.y[i])]);
     part.push([px(res.x[idx]), py(res.y[idx])]);
     polyline(ctx, part, T.speed, 2.4);
     dot(ctx, px(0), py(0), 8, "#f59e0b", "#fde68a");
     dot(ctx, px(res.x[idx]), py(res.y[idx]), 6.5, T.external, T.paper);
+    // Draw the radius vector at the current time and label the equal-area law.
+    ctx.save(); ctx.strokeStyle = T.external; ctx.globalAlpha = .65; ctx.lineWidth = 1.3; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(res.x[idx]), py(res.y[idx])); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.fillStyle = T.body; ctx.font = `13px ${T.fontSong}`; ctx.textAlign = "left"; ctx.fillText("开普勒第二定律：相等时间扫过相等面积", 16, 20); ctx.fillText(`每个扇区 Δt = T/8 = ${(res.period_kepler / 8).toFixed(3)} yr；相同颜色面积相等`, 16, 40); ctx.restore();
     // reference axes
     ctx.save();
     ctx.strokeStyle = "rgba(148,163,184,0.35)";
