@@ -12,7 +12,7 @@ function drawSeries(ctx:any,W:number,H:number,T:any,series:Series[],xl:string,yl
 function makeAdapter<K extends ModelKind>(kind:K,keys:(keyof ModelParamsMap[K])[],modes:[string,string][],series:(r:any,mode:string,T:any)=>Series[],labels:[string,string],axes:[string,string,string,string],readouts:(r:any)=>any[]):ViewAdapter<any>{
  return withReveal({duration:3,defaultMode:modes[0][0],modes:modes.map(([id,label])=>({id,label})),run:(p:any)=>{const q:Record<string,any>={};for(const k of keys)q[k as string]=p[k as string];return runModel(kind,q as ModelParamsMap[K]);},draw(ctx,W,H,r,s,T){const ss=series(r,s.mode,T);drawSeries(ctx,W,H,T,ss,axes[0],axes[1],ss[0]?.label??labels[0]);},charts(r,_s,T){const out=[0,1].map(i=>({title:labels[i],series:series(r,modes[i][0],T).map(q=>({x:q.x,y:q.y,color:q.color,width:1.6,label:q.label??""})),opts:{xLabel:axes[2],yLabel:axes[3],legend:false}}));return out as [any,any];},readouts});
 }
-const ro=(label:string,value:string,unit="",accent=false)=>({label,value,unit,accent});
+const ro=(label:string,value:string,unit="",accent=false)=>{const m=/^(-?[\d.]+)e([+-]?\d+)$/i.exec(value);return {label,value:m?`$${m[1]}\\times10^{${Number(m[2])}}$$`:value,unit,accent};};
 export const sech2Adapter=makeAdapter("sech2",["energy_ev","barrier_ev","barrier_width_nm","packet_width_nm","x_span_nm","duration_fs"],[["wave","波包分裂"],["scan","透射/反射"]],
  (r,m,T)=>m==="wave"?[{x:r.x_nm,y:r.probability_initial,color:T.external,label:"初始"},{x:r.x_nm,y:r.probability_final,color:T.speed,label:"末态"}]:[{x:r.x_nm,y:r.probability_final,color:T.speed,label:"末态"}],
  ["波包概率密度","透射/反射份额"],["x\\,/\\,\\mathrm{nm}","|\\psi|^2","x\\,/\\,\\mathrm{nm}","|\\psi|^2"],

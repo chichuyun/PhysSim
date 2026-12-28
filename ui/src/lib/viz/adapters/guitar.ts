@@ -1,6 +1,6 @@
 import { runModel } from "../../models";
 import type { GuitarResult } from "../../models/types";
-import { sciLabel } from "../sci";
+import { sciLabel, sciTex } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, bounds, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 
@@ -57,7 +57,7 @@ export const guitarAdapter: ViewAdapter<GuitarResult> = {
       polyline(ctx, res.energy_t.map((t, i) => [px(t), py(dev[i])]), T.speed, 1.7);
       const tc = state.frac * tmax;
       polyline(ctx, [[px(tc), box.t], [px(tc), box.t + box.h]], T.external, 1.1, { dash: [4, 3] });
-      drawMath(ctx, `\\text{离散能量相对漂移 }${res.energy_rel_max.toExponential(2)}`, 16, 22, { size: 14, color: T.body });
+      drawMath(ctx, `\\text{离散能量相对漂移 }${sciTex(res.energy_rel_max,2)}`, 16, 22, { size: 14, color: T.body });
       return;
     }
     // String mode: animate the computed grid profile in slow motion.

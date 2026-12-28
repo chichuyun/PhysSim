@@ -1,6 +1,7 @@
 import { runModel } from "../../models";
 import type { CyclotronResult } from "../../models/types";
 import { drawMath } from "../mathText";
+import { sciLabel } from "../sci";
 import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 const ticks = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 export const cyclotronAdapter: ViewAdapter<CyclotronResult> = {
@@ -82,7 +83,7 @@ export const cyclotronAdapter: ViewAdapter<CyclotronResult> = {
     ];
   },
   readouts(r) {
-    return [{ label: "拉莫尔半径", value: r.radius_mm.toFixed(4), unit: "mm", accent: true }, { label: "回旋周期", value: r.period_ns.toFixed(3), unit: "ns" }, { label: "回旋频率 $\\omega_c$", value: (r.omega_rad_s / 1e6).toFixed(4), unit: "Mrad/s" }, { label: "螺距", value: r.pitch_mm.toFixed(4), unit: "mm" }, { label: "质子动能", value: r.energy_ev.toFixed(3), unit: "eV" }, { label: "能量相对漂移", value: r.energy_drift_rel.toExponential(2), unit: "" }];
+    return [{ label: "拉莫尔半径", value: r.radius_mm.toFixed(4), unit: "mm", accent: true }, { label: "回旋周期", value: r.period_ns.toFixed(3), unit: "ns" }, { label: "回旋频率 $\\omega_c$", value: (r.omega_rad_s / 1e6).toFixed(4), unit: "Mrad/s" }, { label: "螺距", value: r.pitch_mm.toFixed(4), unit: "mm" }, { label: "质子动能", value: r.energy_ev.toFixed(3), unit: "eV" }, { label: "能量相对漂移", value: sciLabel(r.energy_drift_rel,2), unit: "" }];
   },
   cursorLabel: (r, f) => `$t = ${(r.time_ns[r.time_ns.length - 1] * f).toFixed(1)}\\ \\mathrm{ns}$`,
 };

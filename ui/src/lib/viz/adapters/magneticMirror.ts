@@ -1,6 +1,7 @@
 import { runModel } from "../../models";
 import type { MirrorResult } from "../../models/types";
 import { drawMath } from "../mathText";
+import { sciLabel } from "../sci";
 import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 const ticks = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 export const magneticMirrorAdapter: ViewAdapter<MirrorResult> = {
@@ -37,7 +38,7 @@ export const magneticMirrorAdapter: ViewAdapter<MirrorResult> = {
     ];
   },
   readouts(r) {
-    return [{ label: "损失锥角", value: r.loss_cone_angle_deg.toFixed(2), unit: "°", accent: true }, { label: "状态", value: r.trapped ? "捕获" : "损失锥内/可逃逸", unit: "" }, { label: "最大轴向位移", value: r.mirror_z_mm.toFixed(2), unit: "mm" }, { label: "理论镜点", value: Number.isFinite(r.mirror_z_analytic_mm) ? r.mirror_z_analytic_mm.toFixed(2) : "无", unit: Number.isFinite(r.mirror_z_analytic_mm) ? "mm" : "" }, { label: "磁矩相对漂移", value: `${(r.mu_drift_rel * 100).toFixed(3)}%`, unit: "" }, { label: "能量相对漂移", value: r.energy_drift_rel.toExponential(2), unit: "" }];
+    return [{ label: "损失锥角", value: r.loss_cone_angle_deg.toFixed(2), unit: "°", accent: true }, { label: "状态", value: r.trapped ? "捕获" : "损失锥内/可逃逸", unit: "" }, { label: "最大轴向位移", value: r.mirror_z_mm.toFixed(2), unit: "mm" }, { label: "理论镜点", value: Number.isFinite(r.mirror_z_analytic_mm) ? r.mirror_z_analytic_mm.toFixed(2) : "无", unit: Number.isFinite(r.mirror_z_analytic_mm) ? "mm" : "" }, { label: "磁矩相对漂移", value: `${(r.mu_drift_rel * 100).toFixed(3)}%`, unit: "" }, { label: "能量相对漂移", value: sciLabel(r.energy_drift_rel,2), unit: "" }];
   },
   cursorLabel: (r, f) => `$t = ${(r.duration_us * f).toFixed(1)}\\ \\mathrm{\\mu s}$`,
 };

@@ -1,6 +1,6 @@
 import { runModel } from "../../models";
 import type { FrameResult } from "../../models/types";
-import { sciLabel } from "../sci";
+import { sciLabel, sciTex } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 const ticks = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
@@ -18,7 +18,7 @@ export const frameBrakingAdapter: ViewAdapter<FrameResult> = {
       const px = (t: number) => box.l + (t / r.duration_s) * box.w, py = (v: number) => box.t + (1 - v / ymax) * box.h;
       polyline(ctx, r.time_s.map((t, i) => [px(t), py(ke[i])]), T.speed, 2.0); polyline(ctx, r.time_s.map((t, i) => [px(t), py(mag[i])]), T.external, 1.4);
       drawMath(ctx, `K_0=${r.kinetic_initial_j.toFixed(3)}\\,\\mathrm{J},\\quad K_f=${r.kinetic_final_j.toFixed(3)}\\,\\mathrm{J}`, 16, 18, { size: 14, color: T.body });
-      drawMath(ctx, `Q_R=${r.dissipated_j.toFixed(4)}\\,\\mathrm{J},\\quad \\Delta=${r.energy_balance_rel_error.toExponential(1)}`, W - 18, 18, { size: 13.5, color: T.external, align: "right" }); return;
+      drawMath(ctx, `Q_R=${r.dissipated_j.toFixed(4)}\\,\\mathrm{J},\\quad \\Delta=${sciTex(r.energy_balance_rel_error,1)}`, W - 18, 18, { size: 13.5, color: T.external, align: "right" }); return;
     }
     const y = s.mode === "circuit" ? r.current_a : r.x_mm;
     const ymin = Math.min(...y, 0) * 1.1, ymax = Math.max(...y, 0) * 1.1 || 1, tmax = r.duration_s * 1e3;
@@ -37,7 +37,7 @@ export const frameBrakingAdapter: ViewAdapter<FrameResult> = {
     ];
   },
   readouts(r) {
-    return [{ label: "末速度", value: r.final_v_m_s.toFixed(4), unit: "m/s", accent: true }, { label: "峰值感生电流", value: r.peak_current_a.toFixed(3), unit: "A" }, { label: "最大安培力", value: r.max_force_n.toFixed(4), unit: "N" }, { label: "动能初 / 末", value: `${r.kinetic_initial_j.toFixed(4)} / ${r.kinetic_final_j.toFixed(4)}`, unit: "J" }, { label: "焦耳热", value: r.dissipated_j.toFixed(5), unit: "J" }, { label: "能量闭合相对误差", value: r.energy_balance_rel_error.toExponential(2), unit: "" }];
+    return [{ label: "末速度", value: r.final_v_m_s.toFixed(4), unit: "m/s", accent: true }, { label: "峰值感生电流", value: r.peak_current_a.toFixed(3), unit: "A" }, { label: "最大安培力", value: r.max_force_n.toFixed(4), unit: "N" }, { label: "动能初 / 末", value: `${r.kinetic_initial_j.toFixed(4)} / ${r.kinetic_final_j.toFixed(4)}`, unit: "J" }, { label: "焦耳热", value: r.dissipated_j.toFixed(5), unit: "J" }, { label: "能量闭合相对误差", value: sciLabel(r.energy_balance_rel_error,2), unit: "" }];
   },
   cursorLabel: (r, f) => `$t = ${(r.duration_s * f * 1e3).toFixed(2)}\\ \\mathrm{ms}$`,
 };

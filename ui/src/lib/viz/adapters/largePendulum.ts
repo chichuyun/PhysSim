@@ -1,6 +1,6 @@
 import { runModel } from "../../models";
 import type { LargePendulumResult } from "../../models/types";
-import { sciLabel } from "../sci";
+import { sciLabel, sciTex } from "../sci";
 import { drawMath } from "../mathText";
 import { axisLabels, bounds, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 
@@ -52,7 +52,7 @@ export const largePendulumAdapter: ViewAdapter<LargePendulumResult> = {
       polyline(ctx, res.t.map((t, i) => [px(t), py(errs[i])]), T.speed, 1.4);
       const tc = state.frac * res.t_end;
       polyline(ctx, [[px(tc), box.t], [px(tc), box.t + box.h]], T.external, 1.1, { dash: [4, 3] });
-      drawMath(ctx, `\\max|E-E_0|/E_0=${res.energy_rel_max.toExponential(2)}`, 16, 22, { size: 14, color: T.body });
+      drawMath(ctx, `\\max|E-E_0|/E_0=${sciTex(res.energy_rel_max,2)}`, 16, 22, { size: 14, color: T.body });
       return;
     }
     const ox = W * 0.5;
