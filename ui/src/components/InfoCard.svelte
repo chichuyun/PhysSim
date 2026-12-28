@@ -1,7 +1,6 @@
 <script lang="ts">
   import { formulaHtml } from "../lib/content/formulas";
   import type { SimulationManifest } from "../lib/content/manifest";
-  import { COURSE_TERM, creditNames } from "../lib/content/term";
   import { texToPlain } from "../lib/viz/inlineMath";
   import MixedTex from "./MixedTex.svelte";
 
@@ -52,7 +51,6 @@
   }
 
   const figSrc = (id: string) => `./figures/${manifest.id}/${id}.svg`;
-  const creditLine = $derived(`${COURSE_TERM}：${creditNames(manifest.info.credits)}`);
 
   function onKey(event: KeyboardEvent) {
     if (event.key === "Escape") preview = null;
@@ -141,15 +139,8 @@
   </section>
 
   <section class="block">
-    <h3><span>04</span>致谢与工具</h3>
-    <p class="credits-line"><b>{COURSE_TERM}：</b>{creditNames(manifest.info.credits)}</p>
+    <h3><span>04</span>实现工具</h3>
     <div class="tools">
-      <div>
-        <span class="label">论文自报 AI 工具(自报)</span>
-        <div class="tool-chips">
-          {#each manifest.info.tools.student_reported as t (t)}<span class="chip">{t}</span>{/each}
-        </div>
-      </div>
       <div>
         <span class="label">本实例实现工具</span>
         <div class="tool-chips">
@@ -158,7 +149,7 @@
       </div>
     </div>
     <p class="meta">
-      manifest v{manifest.schema_version} · model {manifest.model_id} · 已教师审定
+      manifest v{manifest.schema_version} · model {manifest.model_id}
     </p>
     <div class="card-actions">
       <button
@@ -169,7 +160,7 @@
       >
         导出信息卡 PDF
       </button>
-      <span class="export-hint">A4 单页 · 含公式、结果图与致谢</span>
+      <span class="export-hint">A4 单页 · 含公式与结果图</span>
     </div>
   </section>
 </aside>
@@ -582,9 +573,10 @@
 
   .modal-body img {
     display: block;
-    width: auto;
+    /* Explicitly enlarge the clicked figure instead of showing its natural CSS size. */
+    width: min(88vw, 1400px);
     height: auto;
-    max-width: 88vw;
+    max-width: none;
     max-height: 78vh;
     object-fit: contain;
     align-self: center;

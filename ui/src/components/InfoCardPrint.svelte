@@ -1,7 +1,6 @@
 <script lang="ts">
   import { formulaHtml } from "../lib/content/formulas";
   import type { SimulationManifest } from "../lib/content/manifest";
-  import { COURSE_TERM, creditNames } from "../lib/content/term";
   import { texToPlain } from "../lib/viz/inlineMath";
   import MixedTex from "./MixedTex.svelte";
 
@@ -90,17 +89,15 @@
   </section>
 
   <section>
-    <h2><span>04</span>致谢与工具</h2>
-    <p class="credits"><b>{COURSE_TERM}：</b>{creditNames(manifest.info.credits)}</p>
+    <h2><span>04</span>实现工具</h2>
     <div class="tools">
-      <div><b>论文自报 AI 工具(自报)</b>{manifest.info.tools.student_reported.join("；")}</div>
       <div><b>本实例实现工具</b>{manifest.info.tools.implementation.join("；")}</div>
     </div>
   </section>
 
   <footer class="sheet-foot">
     <span>PhysSim · 大学物理交互式仿真 · 实例信息卡 v0.1</span>
-    <span>model {manifest.model_id} · 已教师审定 · 教学归档用</span>
+    <span>model {manifest.model_id}</span>
   </footer>
 </article>
 
