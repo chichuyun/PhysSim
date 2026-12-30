@@ -15,7 +15,7 @@
     {
       "key": "inertia",
       "label": "转动惯量 $J$",
-      "unit": "$\\mathrm{kg\\cdot m^2}$",
+      "unit": "$\\text{kg\\cdot m}^{2}$",
       "min": 0.05,
       "max": 1.0,
       "default": 0.2,
@@ -24,7 +24,7 @@
     {
       "key": "m_drive",
       "label": "驱动力矩",
-      "unit": "$\\mathrm{N\\cdot m}$",
+      "unit": "$\\text{N\\cdot m}$",
       "min": 0.5,
       "max": 10,
       "default": 3.0,
@@ -33,7 +33,7 @@
     {
       "key": "m_fric",
       "label": "恒定阻力矩",
-      "unit": "$\\mathrm{N\\cdot m}$",
+      "unit": "$\\text{N\\cdot m}$",
       "min": 0,
       "max": 3,
       "default": 0.5,
@@ -51,7 +51,7 @@
     {
       "key": "drag_b",
       "label": "粘滞阻尼",
-      "unit": "$\\mathrm{N\\cdot m\\cdot s}$",
+      "unit": "$\\text{N\\cdot m\\cdot s}$",
       "min": 0,
       "max": 0.5,
       "default": 0.05,
@@ -135,15 +135,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "飞轮在驱动力矩下从静止启动,启动结束时撤去驱动力矩,飞轮在恒定摩擦与粘滞阻尼作用下制动至停转。观察角速度、角位移、动能与驱动/耗散功的动态变化。",
+    "summary": "飞轮在驱动力矩下从静止启动,启动结束时撤去驱动力矩,飞轮在恒定摩擦与粘滞阻尼作用下制动至停转。",
     "predict": "转动惯量加倍,最大角速度如何变化?制动时间变长还是变短?",
-    "pitfall": "角加速度并非常量:摩擦项与粘滞项随角速度变化;最大角速度由启动结束时净冲量矩决定,而不是由 $M_{\\mathrm{drive}}/J$ 乘 $t_{\\mathrm{drive}}$ 唯一决定。",
+    "pitfall": "角加速度并非常量:摩擦项与粘滞项随角速度变化;最大角速度由启动结束时净冲量矩决定,而不是由$M_{\\text{drive}}/J$乘$t_{\\text{drive}}$唯一决定。",
     "formulas": [
       {
         "id": "f_rotlaw",
         "no": 1,
         "latex": "J\\frac{d\\omega}{dt}=M(t)-M_f\\tanh\\frac{\\omega}{\\omega_s}-b\\omega",
-        "condition": "刚体定轴转动、阻力矩含恒定摩擦与粘滞项,$\\omega_s=0.02\\ \\mathrm{rad/s}$ 仅用于平滑换向",
+        "condition": "刚体定轴转动、阻力矩含恒定摩擦与粘滞项,$\\omega_s=0.02\\ \\text{rad/s}$仅用于平滑换向",
         "symbols": [
           {
             "symbol": "J",
@@ -225,14 +225,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

@@ -1,28 +1,12 @@
 import { runModel } from "../../models";
 import type { CoupledResult } from "../../models/types";
-import { sciLabel } from "../sci";
-import { drawMath } from "../mathText";
+import { drawStageMath } from "../mathText";
 import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { drawSpringBetween } from "../spring";
+import { revealSeries } from "../chart";
 
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
-}
-
-function springPoints(x1: number, y1: number, x2: number, y2: number): Array<[number, number]> {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const len = Math.max(1, Math.hypot(dx, dy));
-  const px = -dy / len;
-  const py = dx / len;
-  const segs = 24;
-  const amp = Math.max(4, Math.min(8, len * 0.025));
-  const pts: Array<[number, number]> = [];
-  for (let j = 0; j <= segs; j++) {
-    const f = j / segs;
-    const off = j === 0 || j === segs ? 0 : j % 2 === 0 ? 1 : -1;
-    pts.push([x1 + dx * f + px * amp * off, y1 + dy * f + py * amp * off]);
-  }
-  return pts;
 }
 
 function scanCurve(res: CoupledResult): Array<[number, number]> {
@@ -53,7 +37,7 @@ export const coupledAdapter: ViewAdapter<CoupledResult> = {
       const e0 = Math.max(1e-300, res.e0);
       const maxY = Math.max(1.0, ...res.e1.map((v) => v / e0), ...res.e2.map((v) => v / e0), ...res.e_spring.map((v) => v / e0)) * 1.12;
       grid(ctx, box, T, 4, 4, ticks(0, res.t_end, 4), ticks(0, maxY, 4));
-      axisLabels(ctx, W, H, T, "t\\,/\\,\\mathrm{s}", "\\text{能量占比}");
+      axisLabels(ctx, W, H, T, "t\\,/\\,\\text{s}", "\\text{能量占比}");
       const px = (t: number) => box.l + (t / res.t_end) * box.w;
       const py = (v: number) => box.t + (1 - v / maxY) * box.h;
       polyline(ctx, res.t.map((t, i) => [px(t), py(res.e1[i] / e0)]), T.speed, 2.0);
@@ -61,9 +45,9 @@ export const coupledAdapter: ViewAdapter<CoupledResult> = {
       polyline(ctx, res.t.map((t, i) => [px(t), py(res.e_spring[i] / e0)]), "#9467bd", 1.6);
       const tm = res.t[idx];
       polyline(ctx, [[px(tm), box.t], [px(tm), box.t + box.h]], T.muted, 1.1, { dash: [4, 3] });
-      drawMath(ctx, "E_1/E_0", box.l + 12, box.t + 18, { size: 14, color: T.speed });
-      drawMath(ctx, "E_2/E_0", box.l + 90, box.t + 18, { size: 14, color: T.external });
-      drawMath(ctx, "E_s/E_0", box.l + 168, box.t + 18, { size: 14, color: "#9467bd" });
+      drawStageMath(ctx, "E_1/E_0", box.l + 12, box.t + 18, { size: 14, color: T.speed });
+      drawStageMath(ctx, "E_2/E_0", box.l + 90, box.t + 18, { size: 14, color: T.external });
+      drawStageMath(ctx, "E_s/E_0", box.l + 168, box.t + 18, { size: 14, color: "#9467bd" });
       return;
     }
     if (state.mode === "scan") {
@@ -71,18 +55,18 @@ export const coupledAdapter: ViewAdapter<CoupledResult> = {
       const pts = scanCurve(res);
       const ymax = Math.max(...pts.map((p) => p[1])) * 1.08;
       grid(ctx, box, T, 4, 4, ticks(0.5, 8, 4), ticks(0, ymax, 4));
-      axisLabels(ctx, W, H, T, "k\\,/\\,(\\mathrm{N/m})", "T_{\\mathrm{beat}}\\,/\\,\\mathrm{s}");
+      axisLabels(ctx, W, H, T, "k\\,/\\,(\\text{N/m})", "T_{\\text{beat}}\\,/\\,\\text{s}");
       const px = (k: number) => box.l + ((k - 0.5) / 7.5) * box.w;
       const py = (v: number) => box.t + (1 - v / ymax) * box.h;
       polyline(ctx, pts.map((p) => [px(p[0]), py(p[1])]), T.speed, 2.2);
       polyline(ctx, [[px(res.k), box.t], [px(res.k), box.t + box.h]], T.external, 1.2, { dash: [4, 3] });
       dot(ctx, px(res.k), py(res.beat_period), 5.5, T.external, T.paper);
-      drawMath(ctx, `k=${res.k.toFixed(2)},\\quad T_{\\mathrm{beat}}=${res.beat_period.toFixed(2)}\\,\\mathrm{s}`, 16, 22, { size: 14, color: T.body });
+      drawStageMath(ctx, `k=${res.k.toFixed(2)},\\quad T_{\\text{beat}}=${res.beat_period.toFixed(2)}\\,\\text{s}`, 16, 22, { size: 14, color: T.body });
       return;
     }
-    // Two pendulums joined by a massless zig-zag spring.
-    const ox1 = W * 0.29;
-    const ox2 = W * 0.71;
+    // Two pendulums joined by a massless helical spring.
+    const ox1 = W * 0.27;
+    const ox2 = W * 0.69;
     const oy = H * 0.13;
     const len = Math.min(W * 0.34, H * 0.76);
     const th1 = res.theta1[idx];
@@ -113,35 +97,85 @@ export const coupledAdapter: ViewAdapter<CoupledResult> = {
     ctx.restore();
     polyline(ctx, [[ox1, oy], [x1, y1]], T.muted, 3.1);
     polyline(ctx, [[ox2, oy], [x2, y2]], T.muted, 3.1);
-    polyline(ctx, springPoints(x1, y1, x2, y2), T.energy, 2.0);
-    dot(ctx, ox1, oy, 6, T.ink);
-    dot(ctx, ox2, oy, 6, T.ink);
     dot(ctx, x1, y1, 11, T.speed, T.paper);
     dot(ctx, x2, y2, 11, T.external, T.paper);
-    drawMath(ctx, `t=${res.t[idx].toFixed(2)}\\,\\mathrm{s}`, 16, 22, { size: 14, color: T.body });
-    drawMath(ctx, `\\theta_1=${(th1 * 180 / Math.PI).toFixed(1)}^\\circ`, ox1 - 56, oy + len + 24, { size: 14, color: T.speed, align: "center" });
-    drawMath(ctx, `\\theta_2=${(th2 * 180 / Math.PI).toFixed(1)}^\\circ`, ox2 + 56, oy + len + 24, { size: 14, color: T.external, align: "center" });
+    drawSpringBetween(ctx, x1, y1, x2, y2, { r1: 11, r2: 11, gap: 3, coils: 26, amp: 7.5, loop: 2.4, color: T.muted, width: 2.0 });
+    dot(ctx, ox1, oy, 6, T.ink);
+    dot(ctx, ox2, oy, 6, T.ink);
+    drawStageMath(ctx, `\\theta_1=${(th1 * 180 / Math.PI).toFixed(1)}^\\circ`, ox1 - 56, oy + len + 24, { size: 14, color: T.speed, align: "center" });
+    drawStageMath(ctx, `\\theta_2=${(th2 * 180 / Math.PI).toFixed(1)}^\\circ`, ox2 + 56, oy + len + 24, { size: 14, color: T.external, align: "center" });
   },
   charts(res, state, T) {
     const idx = indexAt(res.t.length, state.frac);
     const e0 = Math.max(1e-300, res.e0);
+    const maxDeg = Math.max(
+      1,
+      ...res.theta1.map((v) => Math.abs((v * 180) / Math.PI)),
+      ...res.theta2.map((v) => Math.abs((v * 180) / Math.PI)),
+    );
+    const angleBound = Math.max(30, Math.ceil((maxDeg * 1.05) / 10) * 10);
+    const maxOmega = Math.max(
+      1,
+      ...res.omega1.map((v) => Math.abs(v)),
+      ...res.omega2.map((v) => Math.abs(v)),
+    );
+    const omegaBound = Math.max(2, Math.ceil(maxOmega * 1.05));
+    const omegaSeries = [
+      { x: res.t, y: res.omega1, color: T.speed, width: 1.5, label: "$\\omega_1$" },
+      { x: res.t, y: res.omega2, color: T.external, width: 1.5, label: "$\\omega_2$" },
+    ];
+    const angleSeries = [
+      { x: res.t, y: res.theta1.map((v) => (v * 180) / Math.PI), color: T.speed, width: 1.5, label: "$\\theta_1$" },
+      { x: res.t, y: res.theta2.map((v) => (v * 180) / Math.PI), color: T.external, width: 1.5, label: "$\\theta_2$" },
+    ];
+    const energy = [
+      { x: res.t, y: res.e1.map((v) => v / e0), color: T.speed, width: 1.5, label: "$E_1/E_0$" },
+      { x: res.t, y: res.e2.map((v) => v / e0), color: T.external, width: 1.5, label: "$E_2/E_0$" },
+      { x: res.t, y: res.e_spring.map((v) => v / e0), color: "#9467bd", width: 1.2, label: "$E_s/E_0$" },
+    ];
+    const upto = idx + 1;
     return [
       {
-        title: "两摆偏角 — 时间",
-        series: [
-          { x: res.t, y: res.theta1.map((v) => (v * 180) / Math.PI), color: T.speed, width: 1.5, label: "\\theta_1" },
-          { x: res.t, y: res.theta2.map((v) => (v * 180) / Math.PI), color: T.external, width: 1.5, label: "\\theta_2" },
-        ],
-        opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "\\text{角度}\\,/\\,(^\\circ)", legend: true, markerX: res.t[idx] },
+        title: "两摆角速度 - 时间",
+        series: revealSeries(omegaSeries, upto),
+        opts: {
+          xLabel: "t\\,/\\,\\text{s}",
+          yLabel: "\\omega\\,/\\,(\\text{rad/s})",
+          legend: true,
+          markerX: res.t[idx],
+          yMin: -omegaBound,
+          yMax: omegaBound,
+          yStep: omegaBound / 2,
+          pad: { l: 78 },
+        },
+      },
+      {
+        title: "两摆偏角 - 时间",
+        series: revealSeries(angleSeries, upto),
+        opts: {
+          xLabel: "t\\,/\\,\\text{s}",
+          yLabel: "\\text{角度}°",
+          legend: true,
+          markerX: res.t[idx],
+          yMin: -angleBound,
+          yMax: angleBound,
+          yStep: angleBound / 3,
+          pad: { l: 78 },
+        },
       },
       {
         title: "局部机械能交换",
-        series: [
-          { x: res.t, y: res.e1.map((v) => v / e0), color: T.speed, width: 1.5, label: "E_1/E_0" },
-          { x: res.t, y: res.e2.map((v) => v / e0), color: T.external, width: 1.5, label: "E_2/E_0" },
-          { x: res.t, y: res.e_spring.map((v) => v / e0), color: "#9467bd", width: 1.2, label: "E_s/E_0" },
-        ],
-        opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "\\text{能量占比}", legend: true, markerX: res.t[idx], yMin: 0, yMax: 1.12 },
+        series: revealSeries(energy, upto),
+        opts: {
+          xLabel: "t\\,/\\,\\text{s}",
+          yLabel: "\\text{能量占比}",
+          legend: true,
+          markerX: res.t[idx],
+          yMin: 0,
+          yMax: 1.2,
+          yStep: 0.2,
+          pad: { l: 78 },
+        },
       },
     ];
   },
@@ -151,11 +185,10 @@ export const coupledAdapter: ViewAdapter<CoupledResult> = {
     return [
       { label: "$\\theta_1$", value: ((res.theta1[idx] * 180) / Math.PI).toFixed(2), unit: "°" },
       { label: "$\\theta_2$", value: ((res.theta2[idx] * 180) / Math.PI).toFixed(2), unit: "°" },
-      { label: "摆 2 局部能量", value: `${((res.e2[idx] / e0) * 100).toFixed(1)}%`, unit: "", accent: true },
+      { label: "摆 2 局部能量", value: `${((res.e2[idx] / e0) * 100).toFixed(1)} %`, unit: "", accent: true },
       { label: "线性拍周期", value: res.beat_period.toFixed(2), unit: "s" },
-      { label: "最大交换比", value: `${(res.max_e2_fraction * 100).toFixed(1)}%`, unit: "" },
-      { label: "能量残差", value: sciLabel(res.energy_rel_max), unit: "" },
+      { label: "最大交换比", value: `${(res.max_e2_fraction * 100).toFixed(1)} %`, unit: "" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\mathrm{s}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\text{s}$`,
 };

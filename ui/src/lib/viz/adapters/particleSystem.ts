@@ -1,10 +1,16 @@
 import { runModel } from "../../models";
 import type { ParticleSystemResult } from "../../models/types";
-import { drawMath } from "../mathText";
-import { dot, indexAt, niceTick, type ViewAdapter } from "../stage";
+import { revealSeries, niceIntegerAxis } from "../chart";
+import { drawStageMath } from "../mathText";
+import { arrow, dot, indexAt, type ViewAdapter } from "../stage";
+import { drawSpringBetween } from "../spring";
 
 export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
   duration: 3.2,
+  swatches: [
+    { label: "$m_1$", color: "var(--color-speed)", dot: true },
+    { label: "$m_2$", color: "var(--color-external)", dot: true },
+  ],
   run: (p) =>
     runModel("particle_system", {
       m1: p.m1,
@@ -22,21 +28,20 @@ export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
     const i = indexAt(res.t.length, state.frac);
     const x1 = res.x1[i];
     const x2 = res.x2[i];
-    // world x-range: fit all positions reached so far with margin
-    let lo = Math.min(...res.x1.slice(0, i + 1), ...res.x2.slice(0, i + 1), res.x_cm[i]);
-    let hi = Math.max(...res.x1.slice(0, i + 1), ...res.x2.slice(0, i + 1), res.x_cm[i]);
-    if (hi - lo < 0.5) {
-      const mid = (hi + lo) / 2;
-      lo = mid - 0.5;
-      hi = mid + 0.5;
-    }
-    const padWorld = (hi - lo) * 0.14;
-    lo -= padWorld;
-    hi += padWorld;
-    const padL = 26;
-    const padR = 26;
-    const yTrack = H * 0.55;
-    const sx = (x: number) => padL + ((x - lo) / (hi - lo)) * (W - padL - padR);
+    // Fixed, zero-centred world range computed once from the whole run.
+    const maxAbs = Math.max(
+      1,
+      ...res.x1.map((v) => Math.abs(v)),
+      ...res.x2.map((v) => Math.abs(v)),
+      ...res.x_cm.map((v) => Math.abs(v)),
+    );
+    const { step } = niceIntegerAxis(maxAbs * 2, 6);
+    const bound = Math.ceil(maxAbs / step) * step;
+    const tickCount = Math.round(bound / step);
+    const padL = 42;
+    const padR = 42;
+    const yTrack = H * 0.70;
+    const sx = (x: number) => padL + ((x + bound) / (2 * bound)) * (W - padL - padR);
     // track and ticks
     ctx.save();
     ctx.strokeStyle = T.border;
@@ -46,17 +51,17 @@ export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
     ctx.lineTo(W - padR, yTrack + 26);
     ctx.stroke();
     ctx.fillStyle = T.muted;
-    ctx.font = `10px ${T.fontLatin}, ${T.fontSong}`;
+    ctx.font = `13px ${T.fontLatin}, ${T.fontSong}`;
     ctx.textAlign = "center";
-    for (let k = 0; k <= 6; k++) {
-      const xv = lo + ((hi - lo) * k) / 6;
+    for (let k = -tickCount; k <= tickCount; k++) {
+      const xv = k * step;
       const px = sx(xv);
-      ctx.strokeStyle = T.grid;
+      ctx.strokeStyle = xv === 0 ? T.border : T.grid;
       ctx.beginPath();
       ctx.moveTo(px, yTrack + 20);
       ctx.lineTo(px, yTrack + 32);
       ctx.stroke();
-      drawMath(ctx, niceTick(xv), px, yTrack + 48, { size: 13, color: T.muted, align: "center", baseline: "middle" });
+      drawStageMath(ctx, String(xv), px, yTrack + 48, { size: 13, color: T.muted, align: "center", baseline: "middle" });
     }
     ctx.restore();
     // COM guide
@@ -70,31 +75,11 @@ export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
     ctx.lineTo(cx, yTrack + 22);
     ctx.stroke();
     ctx.restore();
-    // spring zigzag between the two masses
+    // Smooth coil spring between the two masses; endpoints follow the balls through a crossing.
     const p1 = sx(x1);
     const p2 = sx(x2);
-        const coils = 12;
-    const left = Math.min(p1, p2) + (p1 < p2 ? 22 : -22);
-    const right = Math.max(p1, p2) - (p1 < p2 ? 22 : -22);
-    ctx.save();
-    ctx.strokeStyle = T.muted;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    if (right - left > 30) {
-      ctx.moveTo(p1, yTrack);
-      ctx.lineTo(left, yTrack);
-      for (let c = 0; c <= coils; c++) {
-        const xx = left + ((right - left) * c) / coils;
-        const yy = yTrack + (c % 2 === 0 ? -9 : 9);
-        ctx.lineTo(xx, yy);
-      }
-      ctx.lineTo(p2, yTrack);
-    } else {
-      ctx.moveTo(p1, yTrack);
-      ctx.lineTo(p2, yTrack);
-    }
-    ctx.stroke();
-    ctx.restore();
+    const R1 = 16, R2 = 15;
+    drawSpringBetween(ctx, p1, yTrack, p2, yTrack, { r1: R1, r2: R2, gap: 3, coils: 14, amp: 9, loop: 4.2, color: T.muted, width: 2.0 });
     ctx.save();
     ctx.strokeStyle = T.muted;
     ctx.lineWidth = 1.2;
@@ -107,8 +92,8 @@ export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
     ctx.stroke();
     ctx.restore();
     // masses (fixed display radii; exact masses are shown in the parameter panel)
-    dot(ctx, p1, yTrack, 16, T.speed, T.paper);
-    dot(ctx, p2, yTrack, 13, T.external, T.paper);
+    dot(ctx, p1, yTrack, R1, T.speed, T.paper);
+    dot(ctx, p2, yTrack, R2, T.external, T.paper);
     // COM marker
     const ty = yTrack - 62;
     ctx.fillStyle = T.accent;
@@ -118,71 +103,60 @@ export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
     ctx.lineTo(cx + 7, ty - 2);
     ctx.closePath();
     ctx.fill();
-    drawMath(ctx, "\\text{质心 }x_{\\mathrm{cm}}", cx, ty - 10, { size: 14.5, color: T.body, align: "center" });
+    drawStageMath(ctx, "\\text{质心 }x_{\\text{cm}}", cx, ty - 10, { size: 14.5, color: T.body, align: "center" });
     // velocity arrows
-    if (Math.abs(res.v1[i]) > 1e-9) {
-      const l1 = Math.max(-70, Math.min(70, res.v1[i] * 34));
-      ctx.save();
-      ctx.strokeStyle = T.speed;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(p1, yTrack + 5);
-      ctx.lineTo(p1 + l1, yTrack + 5);
-      ctx.stroke();
-      ctx.restore();
-    }
-    if (Math.abs(res.v2[i]) > 1e-9) {
-      const l2 = Math.max(-70, Math.min(70, res.v2[i] * 34));
-      ctx.save();
-      ctx.strokeStyle = T.external;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(p2, yTrack + 5);
-      ctx.lineTo(p2 + l2, yTrack + 5);
-      ctx.stroke();
-      ctx.restore();
-    }
-    drawMath(
-      ctx,
-      "x\\,/\\,\\mathrm{m}\\quad \\text{蓝:}m_1,\\ \\text{橙:}m_2,\\ \\text{虚线三角:质心}",
-      padL,
-      H - 12,
-      { size: 13.5, color: T.muted },
-    );
+    const drawVelocity = (px: number, l: number, color: string, label: string, offsetY: number) => {
+      if (Math.abs(l) <= 4) return;
+      arrow(ctx, px, yTrack + 5, px + l, yTrack + 5, color, 3.6);
+      const onRight = l >= 0;
+      drawStageMath(ctx, label, px + l + (onRight ? 8 : -8), yTrack + offsetY, {
+        size: 18,
+        color,
+        align: onRight ? "left" : "right",
+        baseline: "middle",
+      });
+    };
+    const l1 = Math.max(-70, Math.min(70, res.v1[i] * 34));
+    const l2 = Math.max(-70, Math.min(70, res.v2[i] * 34));
+    drawVelocity(p1, l1, T.speed, "\\vec{v}_1", -20);
+    drawVelocity(p2, l2, T.external, "\\vec{v}_2", 26);
   },
   charts: (res, state, T) => {
     const idx = indexAt(res.t.length, state.frac);
+    const upto = Math.min(res.t.length, Math.max(2, idx + 1));
     return [
       {
-        title: "动能分解:$K_{\\mathrm{cm}}$、$K_{\\mathrm{rel}}$ 与总动能",
-        series: [
-          { x: res.t, y: res.k_cm, color: T.muted, width: 1.4, label: "K_{\\mathrm{cm}}" },
-          { x: res.t, y: res.k_rel, color: T.external, width: 1.6, label: "K_{\\mathrm{rel}}" },
-          { x: res.t, y: res.k_total, color: T.speed, width: 1.8, label: "K_{\\mathrm{total}}" },
-        ],
-        opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "\\text{能量}\\,/\\,\\mathrm{J}", legend: true, markerX: res.t[idx] },
+        title: "动能分解:$K_{\\text{cm}}$、$K_{\\text{rel}}$ 与总动能",
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([
+          { x: res.t, y: res.k_cm, color: T.muted, width: 1.4, label: "$K_{\\text{cm}}$" },
+          { x: res.t, y: res.k_rel, color: T.external, width: 1.6, label: "$K_{\\text{rel}}$" },
+          { x: res.t, y: res.k_total, color: T.speed, width: 1.8, label: "$K_{\\text{total}}$" },
+        ], upto),
+        opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "\\text{能量}\\,/\\,\\text{J}", legend: true, markerX: res.t[idx], pad: { l: 78 } },
       },
       {
         title: "弹性势能与总机械能",
-        series: [
-          { x: res.t, y: res.pe_spring, color: T.success, width: 1.6, label: "V_{\\mathrm{spring}}" },
-          { x: res.t, y: res.e_total, color: T.error, width: 1.8, dash: true, label: "E_{\\mathrm{total}}" },
-          { x: res.t, y: res.work_ext, color: T.energy ?? T.external, width: 1.4, label: "W_{\\mathrm{ext}}" },
-        ],
-        opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "\\text{能量}\\,/\\,\\mathrm{J}", legend: true, markerX: res.t[idx] },
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([
+          { x: res.t, y: res.pe_spring, color: T.success, width: 1.6, label: "$V_{\\text{spring}}$" },
+          { x: res.t, y: res.e_total, color: T.error, width: 1.8, dash: true, label: "$E_{\\text{total}}$" },
+          { x: res.t, y: res.work_ext, color: T.energy ?? T.external, width: 1.4, label: "$W_{\\text{ext}}$" },
+        ], upto),
+        opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "\\text{能量}\\,/\\,\\text{J}", legend: true, markerX: res.t[idx], pad: { l: 78 } },
       },
     ];
   },
   readouts: (res, state) => {
     const i = indexAt(res.t.length, state.frac);
     return [
-      { label: "$x_{\\mathrm{cm}}$", value: res.x_cm[i].toFixed(3), unit: "m" },
-      { label: "$v_{\\mathrm{cm}}$", value: res.v_cm[i].toFixed(3), unit: "m/s" },
-      { label: "$K_{\\mathrm{total}}$", value: res.k_total[i].toFixed(3), unit: "J" },
-      { label: "$V_{\\mathrm{spring}}$", value: res.pe_spring[i].toFixed(3), unit: "J" },
-      { label: "$E_{\\mathrm{total}}$", value: res.e_total[i].toFixed(3), unit: "J", accent: true },
-      { label: "$W_{\\mathrm{ext}}$", value: res.work_ext[i].toFixed(3), unit: "J" },
+      { label: "$x_{\\text{cm}}$", value: res.x_cm[i].toFixed(3), unit: "m" },
+      { label: "$v_{\\text{cm}}$", value: res.v_cm[i].toFixed(3), unit: "m/s" },
+      { label: "$K_{\\text{total}}$", value: res.k_total[i].toFixed(3), unit: "J" },
+      { label: "$V_{\\text{spring}}$", value: res.pe_spring[i].toFixed(3), unit: "J" },
+      { label: "$E_{\\text{total}}$", value: res.e_total[i].toFixed(3), unit: "J", accent: true },
+      { label: "$W_{\\text{ext}}$", value: res.work_ext[i].toFixed(3), unit: "J" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\mathrm{s}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\text{s}$`,
 };

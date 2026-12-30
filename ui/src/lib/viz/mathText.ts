@@ -5,7 +5,7 @@
  * typesets a practical LaTeX subset with the KaTeX fonts already shipped with
  * the app (KaTeX_Main / KaTeX_Math): italic math variables, upright digits,
  * operators and units, real sub/superscripts, Greek letters, common accents,
- * \mathrm, \text (CJK via the Song token) and simple fractions/roots.
+ * \text, \text (CJK via the Song token) and simple fractions/roots.
  *
  * It is used for every formula shown on the animation stage, chart axes,
  * legends and annotations so that canvas labels match the build-time KaTeX
@@ -28,6 +28,11 @@ const MATH_MAIN = '"KaTeX_Main", "PhysSim Bookman", "PhysSim Song", serif';
 const MATH_MATH = '"KaTeX_Math", "KaTeX_Main", "PhysSim Song", serif';
 const MATH_TEXT = '"PhysSim Song", "KaTeX_Main", serif';
 const MATH_MONO = '"KaTeX_Typewrite", "PhysSim Mono", "PhysSim Song", monospace';
+const MATH_FUNCTIONS = new Set([
+  "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "coth", "sech", "csch",
+  "sin", "cos", "tan", "cot", "sec", "csc", "sinc", "ln", "log", "exp",
+  "lim", "max", "min", "det", "dim", "ker", "deg", "gcd", "sgn", "erf", "mod", "arg",
+]);
 
 const GREEK_LOWER: Record<string, string> = {
   alpha: "α", beta: "β", gamma: "γ", delta: "δ", epsilon: "ε", varepsilon: "ε",
@@ -232,6 +237,17 @@ class Parser {
         this.attachScript(out, ch === "_" ? "sub" : "sup", script);
         continue;
       }
+      if (mode !== "text" && /[A-Za-z]/.test(ch)) {
+        let end = this.pos;
+        while (end < this.src.length && /[A-Za-z]/.test(this.src[end])) end += 1;
+        const word = this.src.slice(this.pos, end);
+        if (MATH_FUNCTIONS.has(word)) {
+          this.pos = end;
+          out.push(this.makeRun(word, "main", false, true));
+          out.push({ kind: "space", em: 0.12 });
+          continue;
+        }
+      }
       this.pos += 1;
       out.push(this.charToRun(ch, mode, false));
     }
@@ -279,12 +295,13 @@ class Parser {
     }
     if (cmd === "text" || cmd === "textrm" || cmd === "mbox") {
       const raw = this.readRawGroup();
-      out.push(...this.parseRawText(raw, "text"));
+      // \text is upright text with tight kerning, but still supports scripts,
+      // braces and symbols (e.g. \text{s}^{-1}, \text{J}\,\text{mol}^{-1}\,\text{K}^{-1}).
+      out.push(...this.parseTextMath(raw));
       return;
     }
-    if (cmd === "mathrm" || cmd === "operatorname" || cmd === "textrm" || cmd === "rm") {
+    if (cmd === "operatorname" || cmd === "rm") {
       const raw = this.readRawGroup();
-      // Allow scripts inside \mathrm (e.g. \mathrm{s^{-1}}).
       const inner = new Parser(raw, this.ctx, this.size).parseMixedRigid();
       out.push(...inner);
       return;
@@ -312,7 +329,7 @@ class Parser {
       out.push(this.makeRun(SYMBOLS[cmd], "main", false));
       return;
     }
-    if (/^(sin|cos|tan|ln|log|exp|min|max|lim|det)$/.test(cmd)) {
+    if (MATH_FUNCTIONS.has(cmd)) {
       out.push(this.makeRun(cmd, "main", false, true));
       out.push({ kind: "space", em: 0.12 });
       return;
@@ -334,12 +351,158 @@ class Parser {
   }
 
   private parseRawText(raw: string, mode: "text" | "rm" | "math"): Group {
-    // \text keeps spaces and does not interpret operators; \mathrm allows ^/_ in
-    // a second pass through the normal parser.
+    // Plain text mode keeps spaces as one rigid run; other modes go through
+    // the rigid mixed parser so scripts stay supported.
     if (mode === "text") {
       return raw.length ? [this.makeRun(raw, "text", false, true)] : [];
     }
     return new Parser(raw, this.ctx, this.size).parseMixedRigid();
+  }
+
+  /**
+   * Upright text group (\text{...}): tight word kerning while still honoring
+   * sub/superscripts, braces and math symbols, e.g. \text{m/s}^{2},
+   * \text{s}^{-1}, \text{J}\,\text{mol}^{-1}\,\text{K}^{-1}.
+   */
+  private parseTextMath(raw: string): Group {
+    const out: Group = [];
+    let buf = "";
+    const flush = () => {
+      if (buf) {
+        out.push(this.makeRun(buf, "text", false, true));
+        buf = "";
+      }
+    };
+    const readGroup = (start: number): [string, number] => {
+      // start is the index just after "{"
+      let depth = 1;
+      let j = start;
+      while (j < raw.length && depth > 0) {
+        if (raw[j] === "{") depth += 1;
+        else if (raw[j] === "}") depth -= 1;
+        if (depth > 0) j += 1;
+      }
+      return [raw.slice(start, j), depth === 0 ? j + 1 : j];
+    };
+    let i = 0;
+    while (i < raw.length) {
+      const ch = raw[i];
+      if (ch === "\\") {
+        let j = i + 1;
+        if (j >= raw.length) break;
+        if (/[A-Za-z]/.test(raw[j])) {
+          while (j < raw.length && /[A-Za-z]/.test(raw[j])) j += 1;
+          const cmd = raw.slice(i + 1, j);
+          i = j;
+          if (cmd in SPACES || cmd === "quad" || cmd === "qquad") {
+            flush();
+            out.push({ kind: "space", em: cmd in SPACES ? SPACES[cmd] : SPACES[cmd] });
+            continue;
+          }
+          if (cmd === "mathcal" || cmd === "mathbb") {
+            while (i < raw.length && raw[i] === " ") i += 1;
+            if (raw[i] === "{") {
+              const [inner, next] = readGroup(i + 1);
+              i = next;
+              flush();
+              out.push(...this.parseTextMath(inner));
+            }
+            continue;
+          }
+          if (cmd === "text" || cmd === "textrm" || cmd === "mbox") {
+            while (i < raw.length && raw[i] === " ") i += 1;
+            if (raw[i] === "{") {
+              const [inner, next] = readGroup(i + 1);
+              i = next;
+              flush();
+              out.push(...this.parseTextMath(inner));
+            }
+            continue;
+          }
+          if (cmd === "%" || cmd === "_" || cmd === "&" || cmd === "#") {
+            buf += cmd;
+            continue;
+          }
+          if (cmd === "{" || cmd === "}" || cmd === "|") {
+            flush();
+            out.push(this.makeRun(cmd, "main", false));
+            continue;
+          }
+          flush();
+          if (cmd in GREEK_LOWER) out.push(this.makeRun(GREEK_LOWER[cmd], "math", true));
+          else if (cmd in GREEK_UPPER) out.push(this.makeRun(GREEK_UPPER[cmd], "main", false));
+          else if (cmd in SYMBOLS) out.push(this.makeRun(SYMBOLS[cmd], "main", false));
+          else out.push(this.makeRun(cmd, "main", false));
+          continue;
+        }
+        // Single-character command such as \, \; \! \{ \% or "\ ".
+        const sym = raw[j];
+        i = j + 1;
+        if (sym === " " || sym === "," || sym === ":" || sym === ";" || sym === "!") {
+          flush();
+          out.push({ kind: "space", em: sym === " " ? 0.25 : SPACES[sym] });
+          continue;
+        }
+        if (sym === "\\") {
+          flush();
+          out.push({ kind: "space", em: 0.6 });
+          continue;
+        }
+        if (sym === "%" || sym === "_" || sym === "&" || sym === "#") {
+          buf += sym;
+          continue;
+        }
+        if (sym === "{" || sym === "}" || sym === "|") {
+          flush();
+          out.push(this.makeRun(sym, "main", false));
+          continue;
+        }
+        flush();
+        out.push(this.makeRun(sym, "main", false));
+        continue;
+      }
+      if (ch === "{") {
+        const [inner, next] = readGroup(i + 1);
+        i = next;
+        flush();
+        out.push(...this.parseTextMath(inner));
+        continue;
+      }
+      if (ch === "}") {
+        i += 1;
+        continue;
+      }
+      if (ch === "_" || ch === "^") {
+        const which = ch === "_" ? "sub" : "sup";
+        i += 1;
+        let argRaw = "";
+        if (raw[i] === "{") {
+          const [inner, next] = readGroup(i + 1);
+          argRaw = inner;
+          i = next;
+        } else if (raw[i] === "\\") {
+          let j = i + 1;
+          if (j < raw.length && /[A-Za-z]/.test(raw[j])) {
+            while (j < raw.length && /[A-Za-z]/.test(raw[j])) j += 1;
+            argRaw = raw.slice(i, j);
+          } else {
+            argRaw = raw.slice(i, Math.min(raw.length, i + 2));
+            j = i + 2;
+          }
+          i = j;
+        } else if (i < raw.length) {
+          argRaw = raw[i];
+          i += 1;
+        }
+        flush();
+        this.attachScript(out, which, this.parseTextMath(argRaw));
+        continue;
+      }
+      buf += ch;
+      i += 1;
+    }
+    flush();
+    return out;
   }
 
   parseMixedRigid(): Group {
@@ -581,16 +744,25 @@ function drawItems(
       const mid = cx + w / 2;
       const top = y - 0.76 * size;
       if (it.accent === "vec") {
+        // LaTeX-style vector arrow, raised above the glyph with curved open barbs.
+        const half = Math.max(size * 0.22, Math.min(size * 0.32, w * 0.54));
+        const ax0 = mid - half;
+        const ax1 = mid + half;
+        const ay = y - size * 0.86;
+        const headLen = size * 0.22;
+        const headHalf = size * 0.105;
+        ctx.lineWidth = Math.max(1.25, size * 0.085);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
         ctx.beginPath();
-        ctx.moveTo(mid - size * 0.22, top + size * 0.1);
-        ctx.lineTo(mid + size * 0.2, top + size * 0.02);
+        ctx.moveTo(ax0, ay);
+        ctx.lineTo(ax1 - headLen * 0.2, ay);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(mid + size * 0.2, top + size * 0.02);
-        ctx.lineTo(mid + size * 0.06, top - size * 0.04);
-        ctx.lineTo(mid + size * 0.08, top + size * 0.12);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(ax1 - headLen, ay - headHalf);
+        ctx.quadraticCurveTo(ax1 - headLen * 0.52, ay - headHalf * 0.18, ax1, ay);
+        ctx.quadraticCurveTo(ax1 - headLen * 0.52, ay + headHalf * 0.18, ax1 - headLen, ay + headHalf);
+        ctx.stroke();
       } else if (it.accent === "dot" || it.accent === "ddot") {
         ctx.beginPath();
         ctx.arc(mid - (it.accent === "ddot" ? size * 0.1 : 0), top + size * 0.06, size * 0.055, 0, Math.PI * 2);
@@ -688,6 +860,22 @@ export function drawMath(
   else if (opts.baseline === "bottom") y0 = y - size * 0.2;
   drawItems(ctx, items, x0, y0, size, color, opts.weight);
   return width;
+}
+
+const STAGE_FONT_SCALE = 1.3;
+const STAGE_FONT_SCALE_MAX = 17.5;
+
+/** Stage drawings use a common larger label scale; explicit sizes >= 18 stay fixed. */
+export function drawStageMath(
+  ctx: CanvasRenderingContext2D,
+  tex: string,
+  x: number,
+  y: number,
+  opts: MathDrawOptions = {},
+): number {
+  const base = opts.size ?? 12;
+  const size = base <= STAGE_FONT_SCALE_MAX ? base * STAGE_FONT_SCALE : base;
+  return drawMath(ctx, tex, x, y, { ...opts, size });
 }
 
 /** Width of a label with the same options used by drawMath (for layout). */

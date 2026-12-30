@@ -13,13 +13,7 @@
     "particle-mc": "粒子 / 蒙特卡洛",
     "matrix-linear": "矩阵与线性系统",
   };
-  const kindNames: Record<string, string> = {
-    paper_redraw: "论文重绘",
-    software_recompute: "软件复算",
-    overlay_residual: "叠图残差",
-    sweep_or_validation: "参数扫描 / 验证",
-  };
-
+  
   const formulas = $derived(
     manifest.info.formulas.map((f) => ({ ...f, html: formulaHtml(manifest.id, f.id) })),
   );
@@ -32,29 +26,27 @@
   <header class="sheet-head">
     <div class="head-main">
       <div class="badges">
-        <span class="badge strong">第 {manifest.chapter_id} 章 · {manifest.chapter}</span>
+        <span class="badge strong">第 {manifest.chapter_id} 章 | {manifest.chapter}</span>
         <span class="badge">{manifest.level === "flagship" ? "旗舰" : "标准"}</span>
         <span class="badge">{manifest.track === "main" ? "主线" : "并行机动"}</span>
         <span class="badge">{engineNames[manifest.engine] ?? manifest.engine}</span>
       </div>
-      <h1>{manifest.title}</h1>
+      <h1><MixedTex text={manifest.title} /></h1>
       <div class="kps">
-        {#each manifest.knowledge_points as kp (kp)}<span class="kp">{kp}</span>{/each}
+        {#each manifest.knowledge_points as kp (kp)}<span class="kp"><MixedTex text={kp} /></span>{/each}
       </div>
     </div>
     <div class="sheet-meta">
       <div class="brand">PhysSim 实例信息卡</div>
-      <div>manifest v{manifest.schema_version}</div>
-      <div>{manifest.id}</div>
     </div>
   </header>
 
   <section>
     <h2><span>01</span>导读与知识点</h2>
-    <p class="lead"><MixedTex text={manifest.info.summary} /></p>
+    <p class="lead"><MixedTex text={manifest.info.summary} tight /></p>
     <div class="notes">
-      <div class="note"><b>先预测</b><MixedTex text={manifest.info.predict} /></div>
-      <div class="note warn"><b>易错点</b><MixedTex text={manifest.info.pitfall} /></div>
+      <div class="note"><b>先预测</b><MixedTex text={manifest.info.predict} tight /></div>
+      <div class="note warn"><b>易错点</b><MixedTex text={manifest.info.pitfall} tight /></div>
     </div>
   </section>
 
@@ -63,7 +55,7 @@
     <div class="formulas">
       {#each formulas as f (f.id)}
         <div class="formula">
-          <div class="fhead"><b>({f.no})</b><span><MixedTex text={f.condition} /></span></div>
+          <div class="fhead"><b>({f.no})</b><span><MixedTex text={f.condition} tight /></span></div>
           <div class="fbody">{@html f.html}</div>
           <div class="syms">
             {f.symbols.map((s) => `${s.symbol} ${s.meaning}${s.unit ? `(${s.unit})` : ""}`).join("；")}
@@ -80,24 +72,15 @@
         <figure class="fig">
           <img src={figSrc(rf.id)} alt={texToPlain(rf.caption)} />
           <figcaption>
-            <span class="kind">{kindNames[rf.kind] ?? rf.kind}</span><MixedTex text={rf.caption} />
-            <em><MixedTex text={rf.source} /></em>
+            <MixedTex text={rf.caption} tight />
           </figcaption>
         </figure>
       {/each}
     </div>
   </section>
 
-  <section>
-    <h2><span>04</span>实现工具</h2>
-    <div class="tools">
-      <div><b>本实例实现工具</b>{manifest.info.tools.implementation.join("；")}</div>
-    </div>
-  </section>
-
   <footer class="sheet-foot">
-    <span>PhysSim · 大学物理交互式仿真 · 实例信息卡 v0.1</span>
-    <span>model {manifest.model_id}</span>
+    <span>PhysSim | 大学物理交互式仿真 | 实例信息卡 v0.1</span>
   </footer>
 </article>
 
@@ -281,7 +264,7 @@
   .fbody {
     font-size: 10.4pt;
     line-height: 1.2;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .fbody :global(.katex) {

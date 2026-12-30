@@ -1,10 +1,51 @@
 import { runModel } from "../../models";
 import type { AssistResult } from "../../models/types";
-import { drawMath } from "../mathText";
+import { revealSeries } from "../chart";
+import { drawStageMath } from "../mathText";
 import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
+}
+
+const MU_SUN = 4 * Math.PI * Math.PI;
+const PLANET_MASS_RATIO = 1047.35;
+const AU_PER_YR_TO_KMS = 149_597_870.7 / 31_557_600;
+
+/** Probe heliocentric speed and heliocentric Δv relative to the pre-flyby orbit (evaluated at the same solar radius). */
+function assistKinematics(res: AssistResult): { speed: number[]; dvHelio: number[] } {
+  const n = res.t.length;
+  const speed = new Array<number>(n);
+  const dvHelio = new Array<number>(n);
+  const vAu = new Array<number>(n);
+  for (let i = 0; i < n; i++) {
+    let vx: number;
+    let vy: number;
+    if (i === 0) {
+      const dt = Math.max(1e-9, res.t[1] - res.t[0]);
+      vx = (res.sc_x[1] - res.sc_x[0]) / dt;
+      vy = (res.sc_y[1] - res.sc_y[0]) / dt;
+    } else if (i === n - 1) {
+      const dt = Math.max(1e-9, res.t[n - 1] - res.t[n - 2]);
+      vx = (res.sc_x[n - 1] - res.sc_x[n - 2]) / dt;
+      vy = (res.sc_y[n - 1] - res.sc_y[n - 2]) / dt;
+    } else {
+      const dt = Math.max(1e-9, res.t[i + 1] - res.t[i - 1]);
+      vx = (res.sc_x[i + 1] - res.sc_x[i - 1]) / dt;
+      vy = (res.sc_y[i + 1] - res.sc_y[i - 1]) / dt;
+    }
+    vAu[i] = Math.hypot(vx, vy);
+    speed[i] = vAu[i] * AU_PER_YR_TO_KMS;
+  }
+  const vInAu = res.v_helio_in_kms / AU_PER_YR_TO_KMS;
+  const rp = Math.max(1e-9, res.orbit_radius);
+  for (let i = 0; i < n; i++) {
+    const r = Math.max(1e-9, Math.hypot(res.sc_x[i], res.sc_y[i]));
+    const energy = 0.5 * vAu[i] * vAu[i] - MU_SUN / r;
+    const vEq = Math.sqrt(Math.max(0, 2 * (energy + MU_SUN / rp)));
+    dvHelio[i] = (vEq - vInAu) * AU_PER_YR_TO_KMS;
+  }
+  return { speed, dvHelio };
 }
 
 export const assistAdapter: ViewAdapter<AssistResult> = {
@@ -29,7 +70,7 @@ export const assistAdapter: ViewAdapter<AssistResult> = {
     polyline(ctx, orbitPts, "rgba(148,163,184,0.9)", 1.2, { dash: [5, 5] });
     // sun
     dot(ctx, px(0), py(0), 8, "#f59e0b", "#fde68a");
-    drawMath(ctx, "\\text{太阳}", px(0) + 11, py(0) - 8, { size: 14.5, color: T.muted });
+    drawStageMath(ctx, "\\text{太阳}", px(0) + 11, py(0) - 8, { size: 14.5, color: T.muted });
     const n = res.t.length;
     const idx = indexAt(n, state.frac);
     const full: Array<[number, number]> = [];
@@ -42,23 +83,9 @@ export const assistAdapter: ViewAdapter<AssistResult> = {
     polyline(ctx, pfull.slice(Math.max(0, idx - 260), idx + 1), T.external, 1.6, { alpha: 0.9 });
     dot(ctx, px(res.planet_x[idx]), py(res.planet_y[idx]), 7, T.external, T.paper);
     dot(ctx, px(res.sc_x[idx]), py(res.sc_y[idx]), 5, T.speed, T.paper);
-    // labels
-    drawMath(
-      ctx,
-      `b = ${res.b_au.toFixed(2)}\\,\\mathrm{AU},\\ v_\\infty = ${res.v_inf_in_kms.toFixed(1)}\\,\\mathrm{km/s}`,
-      W - 10,
-      18,
-      { size: 15, color: T.body, align: "right" },
-    );
-    drawMath(
-      ctx,
-      `\\delta = ${res.deflection_deg.toFixed(1)}^\\circ\\ (\\delta_{\\text{拼接}} = ${res.patched_deflection_deg.toFixed(1)}^\\circ)`,
-      W - 10,
-      36,
-      { size: 15, color: T.body, align: "right" },
-    );
-    drawMath(ctx, "\\text{探测器}", px(res.sc_x[idx]) + 9, py(res.sc_y[idx]) + 4, { size: 14.5, color: T.speed });
-    drawMath(ctx, "\\text{木星}", px(res.planet_x[idx]) + 9, py(res.planet_y[idx]) + 4, { size: 14.5, color: T.external });
+    // Object labels only; the numerical readouts live in the right-hand legend.
+    drawStageMath(ctx, "\\text{探测器}", px(res.sc_x[idx]) + 9, py(res.sc_y[idx]) + 4, { size: 14.5, color: T.speed });
+    drawStageMath(ctx, "\\text{木星}", px(res.planet_x[idx]) + 9, py(res.planet_y[idx]) + 4, { size: 14.5, color: T.external });
     void axisLabels;
     void grid;
     void plotBox;
@@ -66,18 +93,35 @@ export const assistAdapter: ViewAdapter<AssistResult> = {
   },
   charts: (res, state, T) => {
     const idx = indexAt(res.t.length, state.frac);
+    const upto = Math.min(res.t.length, Math.max(2, idx + 1));
     const rHelio = res.sc_x.map((x, i) => Math.hypot(x, res.sc_y[i]));
     const dPlanet = res.sc_x.map((x, i) => Math.max(1e-3, Math.hypot(x - res.planet_x[i], res.sc_y[i] - res.planet_y[i])));
+    const { speed, dvHelio } = assistKinematics(res);
+    const axis = { xMin: 0, xMax: 3, xTicks: [0, 1, 2, 3], xLabel: "t\\,/\\,\\text{yr}", legend: false, pad: { l: 78 } };
     return [
       {
+        title: "探测器速度 - 时间",
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: speed, color: T.speed, width: 1.8 }], upto),
+        opts: { ...axis, yLabel: "v\\,/\\,\\text{km/s}", markerX: res.t[idx] },
+      },
+      {
+        title: "探测器相对日心的 $\\Delta v$ - 时间",
+        hint: "按木星轨道半径折算的日心速度增量",
+        series: revealSeries([{ x: res.t, y: dvHelio, color: T.energy ?? T.external, width: 1.8 }], upto),
+        opts: { ...axis, yLabel: "\\Delta v\\,/\\,\\text{km/s}", markerX: res.t[idx] },
+      },
+      {
         title: "探测器日心距离 $r(t)$",
-        series: [{ x: res.t, y: rHelio, color: T.speed, width: 1.8 }],
-        opts: { xLabel: "t\\,/\\,\\mathrm{yr}", yLabel: "r\\,/\\,\\mathrm{AU}", legend: false, markerX: res.t[idx] },
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: rHelio, color: T.speed, width: 1.8 }], upto),
+        opts: { ...axis, yLabel: "r\\,/\\,\\text{AU}", markerX: res.t[idx] },
       },
       {
         title: "探测器与木星的距离(对数)",
-        series: [{ x: res.t, y: dPlanet, color: T.external, width: 1.8 }],
-        opts: { xLabel: "t\\,/\\,\\mathrm{yr}", yLabel: "d\\,/\\,\\mathrm{AU}", logY: true, legend: false, markerX: res.t[idx] },
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: dPlanet, color: T.external, width: 1.8 }], upto),
+        opts: { ...axis, yLabel: "d\\,/\\,\\text{AU}", logY: true, markerX: res.t[idx] },
       },
     ];
   },
@@ -89,5 +133,5 @@ export const assistAdapter: ViewAdapter<AssistResult> = {
     { label: "最近距离", value: res.closest_approach_au.toFixed(3), unit: "AU" },
     { label: "$v$ 日心出", value: res.v_helio_out_kms.toFixed(2), unit: "km/s" },
   ],
-  cursorLabel: (res, frac) => `$t = ${(res.t_end_yr * frac).toFixed(2)}\\ \\mathrm{yr}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t_end_yr * frac).toFixed(2)}\\ \\text{yr}$`,
 };

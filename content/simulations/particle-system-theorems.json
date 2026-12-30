@@ -18,7 +18,7 @@
       "unit": "kg",
       "min": 0.2,
       "max": 10,
-      "default": 2.0,
+      "default": 8.0,
       "step": 0.1
     },
     {
@@ -27,7 +27,7 @@
       "unit": "kg",
       "min": 0.2,
       "max": 10,
-      "default": 1.0,
+      "default": 6.5,
       "step": 0.1
     },
     {
@@ -54,7 +54,7 @@
       "unit": "m/s",
       "min": -3,
       "max": 3,
-      "default": 0.0,
+      "default": 0.6,
       "step": 0.1
     },
     {
@@ -63,12 +63,12 @@
       "unit": "m/s",
       "min": -3,
       "max": 3,
-      "default": 1.2,
+      "default": -0.8,
       "step": 0.1
     },
     {
       "key": "f_ext",
-      "label": "外力 $F_{\\mathrm{ext}}$(作用于 $m_2$)",
+      "label": "外力 $F_{\\text{ext}}$(作用于 $m_2$)",
       "unit": "N",
       "min": -10,
       "max": 10,
@@ -80,9 +80,9 @@
       "label": "模拟时长",
       "unit": "s",
       "min": 0.5,
-      "max": 6,
-      "default": 3.0,
-      "step": 0.1
+      "max": 20.0,
+      "default": 20.0,
+      "step": 0.5
     }
   ],
   "presets": [
@@ -96,11 +96,11 @@
     },
     {
       "id": "external",
-      "label": "加外力 $F_{\\mathrm{ext}}=3\\ \\mathrm{N}$",
+      "label": "加外力 $F_{\\text{ext}}=3\\ \\text{N}$",
       "params": {
         "f_ext": 3.0
       },
-      "description": "质心匀加速;$W_{\\mathrm{ext}}$ 等于机械能增量"
+      "description": "质心匀加速;$W_{\\text{ext}}$等于机械能增量"
     },
     {
       "id": "no-stretch",
@@ -116,7 +116,7 @@
       "params": {
         "m1": 0.5
       },
-      "description": "质心更靠近 $m_2$"
+      "description": "质心更靠近$m_2$"
     }
   ],
   "views": [
@@ -166,14 +166,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "两个由轻弹簧相连的质点在光滑直线上运动:可切换是否施加外力。观察总动能如何分解为质心动能与相对(内禀)动能、质心如何按外力加速、弹簧内力如何做功并改变机械能。",
-    "predict": "$F_{\\mathrm{ext}}$ 从 0 增到 3 N 时,质心速度变化多少?总动能中质心项与相对项各占多少?",
-    "pitfall": "内力对质点系总动量无贡献,但对动能可做功(弹簧伸缩);只有外力改变质心动量;Koenig 分解 $K=K_{\\mathrm{cm}}+K_{\\mathrm{rel}}$ 要求相对动能用质心系速度。",
+    "summary": "两个由轻弹簧相连的质点在光滑直线上运动，可施加外力。总动能分解为质心动能与相对(内禀)动能；质心按外力加速，弹簧内力做功并改变机械能。",
+    "predict": "$F_{\\text{ext}}$从 0 增到 3 N 时,质心速度变化多少?总动能中质心项与相对项各占多少?",
+    "pitfall": "内力对质点系总动量无贡献,但对动能可做功(弹簧伸缩);只有外力改变质心动量;Koenig 分解$K=K_{\\text{cm}}+K_{\\text{rel}}$要求相对动能用质心系速度。",
     "formulas": [
       {
         "id": "f_koenig",
         "no": 1,
-        "latex": "E_k=\\tfrac12Mv_{cm}^2+\\sum_i\\tfrac12m_iv_i'^2",
+        "latex": "E_k=\\tfrac12Mv_{cm}^2+\\sum_i\\tfrac12m_iv_i^{\\prime 2}",
         "condition": "质心系分解(Koenig 定理)",
         "symbols": [
           {
@@ -187,7 +187,7 @@
             "unit": "m/s"
           },
           {
-            "symbol": "v_i'",
+            "symbol": "v_i^\\prime",
             "meaning": "相对质心速度",
             "unit": "m/s"
           }
@@ -197,7 +197,7 @@
         "id": "f_com",
         "no": 2,
         "latex": "\\vec F^{ext}=M\\vec a_{cm}",
-        "condition": "质点系(任意内力不影响总动量);$F_{\\mathrm{ext}}$ 仅作用于 $m_2$",
+        "condition": "质点系(任意内力不影响总动量);$F_{\\text{ext}}$仅作用于$m_2$",
         "symbols": [
           {
             "symbol": "F_ext",
@@ -215,7 +215,7 @@
         "id": "f_work",
         "no": 3,
         "latex": "W^{ext}+W^{int}=\\Delta E_k,\\qquad W^{int}=-\\Delta E_p",
-        "condition": "功能原理;弹簧内力为保守力,$E_p=\\frac{1}{2}ks^2$",
+        "condition": "功能原理;弹簧内力为保守力,$E_p=k s^2\\!/\\!2$",
         "symbols": [
           {
             "symbol": "W_ext",
@@ -233,7 +233,7 @@
         "id": "f_spring",
         "no": 4,
         "latex": "E_p=\\tfrac12k\\,[\\,(x_2-x_1)-l_0\\,]^2",
-        "condition": "一维轻弹簧、自然长度 $l_0$、刚度 $k$",
+        "condition": "一维轻弹簧、自然长度$l_0$、刚度$k$",
         "symbols": [
           {
             "symbol": "k",
@@ -256,27 +256,27 @@
     "result_figures": [
       {
         "id": "rf_energy_split",
-        "caption": "自由系统的能量分解:$K_{\\mathrm{cm}}$、$K_{\\mathrm{rel}}$、弹性势能与总机械能",
+        "caption": "自由系统的能量分解:$K_{\\text{cm}}$、$K_{\\text{rel}}$、弹性势能与总机械能",
         "kind": "software_recompute",
-        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s;$\\Delta E=-1.4\\times 10^{-13}\\ \\mathrm{J}$, Koenig 残差 $2\\times 10^{-16}$"
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s;$\\Delta E=-1.4\\times 10^{-13}\\ \\text{J}$, Koenig 残差$2\\times 10^{-16}$"
       },
       {
         "id": "rf_external_work",
-        "caption": "外力 3 N 时外力功 $W_{\\mathrm{ext}}$ 与机械能增量 $\\Delta E$ 随时间重合($W_{\\mathrm{ext}}=16.94\\ \\mathrm{J}$)",
+        "caption": "外力 3 N 时外力功$W_{\\text{ext}}$与机械能增量$\\Delta E$随时间重合($W_{\\text{ext}}=16.94\\ \\text{J}$)",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

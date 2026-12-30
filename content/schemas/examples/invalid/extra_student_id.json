@@ -3,8 +3,8 @@
   "id": "airdrop-drag",
   "model_id": "projectile-quadratic-drag",
   "title": "空投物资的有阻力弹道模拟",
-  "chapter_id": 0,
-  "chapter": "绪论",
+  "chapter_id": 1,
+  "chapter": "力学基础",
   "track": "parallel",
   "level": "standard",
   "knowledge_points": [
@@ -189,26 +189,26 @@
         "id": "rf_trajectory",
         "caption": "有阻力轨迹与无阻力参考叠图(示意图例)",
         "kind": "paper_redraw",
-        "source": "schema 示例，非实际学生结果"
+        "source": "schema 示例，非实际运行结果"
       },
       {
         "id": "rf_range",
-        "caption": "射程随阻力参数变化：论文数据点与软件复算(示意图例)",
+        "caption": "射程随阻力参数变化：参考数据点与软件复算(示意图例)",
         "kind": "overlay_residual",
-        "source": "schema 示例，非实际学生结果"
+        "source": "schema 示例，非实际运行结果"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与结果图(示例占位)",
         "student_id": "000000000"
       }
     ],
     "tools": {
       "student_reported": [
-        "(示例)按原论文 AI 工具自报表填写"
+        "(示例)按登记表填写"
       ],
       "implementation": [
         "phys-core 0.1",

@@ -104,6 +104,7 @@ export interface BounceResult {
   energy0: number;
   energy_end: number;
   dt: number;
+  k: number;
 }
 
 export interface DoublePendulumResult {
@@ -478,7 +479,7 @@ export interface DsmcResult {
   vbar_m_s: number; sound_speed_m_s: number; inflow_speed_m_s: number; collision_rate_s: number;
   realized_collision_rate_s: number; collisions: number;
   domain_lx_m: number; domain_ly_m: number; obstacle_center_x_m: number; obstacle_radius_m: number;
-  frame_times_s: number[]; frames_pos: number[]; frames_speed: number[]; sample_times_s: number[];
+  frame_times_s: number[]; frames_pos: number[]; frames_speed: number[]; frame_temp_k: number[]; sample_times_s: number[];
   sample_temp_k: number[]; speed_bins_m_s: number[]; speed_hist_pdf: number[]; temp_measured_k: number;
   temp_rel_error: number; mean_vx_m_s: number; mean_vy_m_s: number;
 }
@@ -572,7 +573,7 @@ export interface EddyResult {
 }
 export interface MultiSlitResult { wavelength_nm:number;separation_um:number;slit_width_um:number;slits:number;angle_span_deg:number;samples:number;angle_deg:number[];amplitude_real:number[];amplitude_imag:number[];intensity:number[];fringe_spacing_rad:number;central_intensity:number;max_intensity:number;min_intensity:number }
 export interface JonesResult { input_angle_deg:number;waveplate_retardance_deg:number;fast_axis_deg:number;analyzer_angle_deg:number;input_amplitude:number;ex_real:number;ex_imag:number;ey_real:number;ey_imag:number;intensity_after_analyzer:number;total_output_intensity:number;stokes_in:number[];stokes_out:number[];ellipse_orientation_deg:number;ellipticity_deg:number;degree_polarization:number;malus_intensity:number }
-export interface DiffractionResult { wavelength_nm:number;slit_width_um:number;aperture_radius_um:number;angle_span_deg:number;samples:number;theta_deg:number[];slit_intensity:number[];airy_intensity:number[];slit_first_zero_deg:number;airy_first_zero_deg:number;airy_center_fwhm_deg:number }
+export interface DiffractionResult { wavelength_nm:number;slit_width_um:number;aperture_radius_um:number;polygon_sides:number;polygon_edge_um:number;angle_span_deg:number;samples:number;theta_deg:number[];slit_intensity:number[];airy_intensity:number[];polygon_intensity:number[];slit_first_zero_deg:number;airy_first_zero_deg:number;airy_center_fwhm_deg:number;polygon_first_zero_deg:number }
 export interface FresnelResult { wavelength_nm:number;aperture_radius_mm:number;distance_m:number;scan_points:number;fresnel_number:number;zone_count_floor:number;on_axis_intensity_ratio:number;zone_vector_real:number[];zone_vector_imag:number[];cumulative_real:number[];cumulative_imag:number[];z_scan_m:number[];fresnel_scan:number[];intensity_scan:number[];peak_intensity:number|null;min_intensity:number|null }
 export interface WhiteLightResult { film_thickness_nm:number;refractive_index:number;incidence_deg:number;grating_spacing_um:number;orders:number;samples:number;wavelength_nm:number[];reflectance:number[];grating_order:number[];grating_wavelength_nm:number[];grating_theta_deg:number[];max_grating_angle_deg:number }
 export interface ThinFilmResult { wavelength_nm:number;n_substrate:number;n_high:number;n_low:number;high_thickness_nm:number;low_thickness_nm:number;pairs:number;incidence_deg:number;reflectance:number;transmittance:number;absorptance:number;scan_wavelength_nm:number[];scan_reflectance:number[];scan_transmittance:number[] }

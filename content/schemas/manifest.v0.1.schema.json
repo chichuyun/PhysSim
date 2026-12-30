@@ -65,7 +65,7 @@
       "items": {
         "$ref": "#/definitions/ParamSpec"
       },
-      "maxItems": 8,
+      "maxItems": 16,
       "minItems": 1
     },
     "presets": {
@@ -77,7 +77,7 @@
       "minItems": 2
     },
     "reviewed": {
-      "description": "教师审定标记；未审定草稿不得进入构建产物。",
+      "description": "内容审定标记；未审定草稿不得进入构建产物。",
       "type": "boolean"
     },
     "schema_version": {
@@ -108,14 +108,14 @@
     "ChapterName": {
       "type": "string",
       "enum": [
-        "绪论",
         "力学基础",
         "简谐振动与机械波",
         "热力学与气体动理论",
         "静电场",
         "磁场与电磁感应",
         "波动光学",
-        "近代物理"
+        "相对论",
+        "量子理论"
       ]
     },
     "Credit": {
@@ -339,7 +339,7 @@
       "additionalProperties": false
     },
     "Preset": {
-      "description": "预设：固定的一组参数值，供一键切换或课堂对比。",
+      "description": "预设：固定的一组参数值，供一键切换或对比观察。",
       "type": "object",
       "required": [
         "id",

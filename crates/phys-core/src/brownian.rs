@@ -22,6 +22,7 @@ pub struct BrownianParams {
     pub eta_mpa_s: f64,
     pub particles: u32,
     pub time_s: f64,
+    pub seed: u32,
 }
 
 impl Default for BrownianParams {
@@ -32,6 +33,7 @@ impl Default for BrownianParams {
             eta_mpa_s: 0.89,
             particles: 600,
             time_s: 4.0,
+            seed: 2026,
         }
     }
 }
@@ -79,6 +81,9 @@ fn validate(p: &BrownianParams) -> Result<(), String> {
     }
     if !(0.1..=60.0).contains(&p.time_s) {
         return Err("时长超出参数范围 0.1-60 s".into());
+    }
+    if !(1..=9999).contains(&p.seed) {
+        return Err("随机数种子超出参数范围 1-9999".into());
     }
     Ok(())
 }
@@ -128,7 +133,7 @@ pub fn simulate_brownian(p: BrownianParams) -> Result<BrownianResult, String> {
     let trace_points = STEPS / TRACE_EVERY + 1;
     let mut final_x = vec![0.0_f64; n];
 
-    let mut rng = SplitMix64::new(0x5048_5953_5349_4D31);
+    let mut rng = SplitMix64::new(p.seed as u64);
     for i in 0..n {
         let mut x = 0.0_f64;
         let mut y = 0.0_f64;

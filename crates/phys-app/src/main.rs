@@ -118,6 +118,7 @@ struct BrownianReq {
     eta_mpa_s: f64,
     particles: u32,
     time_s: f64,
+    seed: u32,
 }
 
 #[derive(Debug, Serialize)]
@@ -147,6 +148,7 @@ fn run_brownian(req: BrownianReq) -> Result<BrownianResp, String> {
         eta_mpa_s: req.eta_mpa_s,
         particles: req.particles,
         time_s: req.time_s,
+        seed: req.seed,
     };
     let r = phys_core::brownian::simulate_brownian(p)?;
     Ok(BrownianResp {
@@ -448,6 +450,7 @@ struct BounceResp {
     energy0: f64,
     energy_end: f64,
     dt: f64,
+    k: f64,
 }
 
 #[tauri::command]
@@ -477,6 +480,7 @@ fn run_bounce(req: BounceReq) -> Result<BounceResp, String> {
         energy0: r.energy0,
         energy_end: r.energy_end,
         dt: r.dt,
+        k: r.k,
     })
 }
 
@@ -846,6 +850,8 @@ struct KeplerReq {
     e: f64,
     power: f64,
     steps_per_orbit: u32,
+    #[serde(default)]
+    integrator: u32,
 }
 
 #[derive(Debug, Serialize)]
@@ -876,6 +882,7 @@ fn run_kepler(req: KeplerReq) -> Result<KeplerResp, String> {
         e: req.e,
         power: req.power,
         steps_per_orbit: req.steps_per_orbit,
+        integrator: req.integrator,
     };
     let r = phys_core::kepler::simulate_kepler(p)?;
     Ok(KeplerResp {
@@ -1604,7 +1611,7 @@ struct DsmcResp {
     vbar_m_s: f64, sound_speed_m_s: f64, inflow_speed_m_s: f64, collision_rate_s: f64,
     realized_collision_rate_s: f64, collisions: usize,
     domain_lx_m: f64, domain_ly_m: f64, obstacle_center_x_m: f64, obstacle_radius_m: f64,
-    frame_times_s: Vec<f64>, frames_pos: Vec<f32>, frames_speed: Vec<f32>, sample_times_s: Vec<f64>,
+    frame_times_s: Vec<f64>, frames_pos: Vec<f32>, frames_speed: Vec<f32>, frame_temp_k: Vec<f64>, sample_times_s: Vec<f64>,
     sample_temp_k: Vec<f64>, speed_bins_m_s: Vec<f64>, speed_hist_pdf: Vec<f64>, temp_measured_k: f64,
     temp_rel_error: f64, mean_vx_m_s: f64, mean_vy_m_s: f64,
 }
@@ -1620,7 +1627,7 @@ fn run_dsmc(req: DsmcReq) -> Result<DsmcResp, String> {
         collision_rate_s: r.collision_rate_s, realized_collision_rate_s: r.realized_collision_rate_s, collisions: r.collisions,
         domain_lx_m: r.domain_lx_m, domain_ly_m: r.domain_ly_m,
         obstacle_center_x_m: r.obstacle_center_x_m, obstacle_radius_m: r.obstacle_radius_m, frame_times_s: r.frame_times_s,
-        frames_pos: r.frames_pos, frames_speed: r.frames_speed, sample_times_s: r.sample_times_s,
+        frames_pos: r.frames_pos, frames_speed: r.frames_speed, frame_temp_k: r.frame_temp_k, sample_times_s: r.sample_times_s,
         sample_temp_k: r.sample_temp_k, speed_bins_m_s: r.speed_bins_m_s, speed_hist_pdf: r.speed_hist_pdf,
         temp_measured_k: r.temp_measured_k, temp_rel_error: r.temp_rel_error, mean_vx_m_s: r.mean_vx_m_s, mean_vy_m_s: r.mean_vy_m_s,
     })
@@ -1816,7 +1823,7 @@ fn run_image_charge(req: ImageReq) -> Result<ImageResp, String> {
 }
 
 #[derive(Debug, Deserialize)]
-struct MixedReq { voltage_v: f64, eps_lower: f64, eps_upper: f64, interface_fraction: f64, walkers: f64, max_steps: f64 }
+struct MixedReq { voltage_v: f64, eps_lower: f64, eps_upper: f64, interface_fraction: f64, walkers: f64, max_steps: f64, seed: f64 }
 #[derive(Debug, Serialize)]
 struct MixedResp {
     voltage_v: f64, eps_lower: f64, eps_upper: f64, interface_fraction: f64, interface_y_mm: f64, walkers: usize, max_steps: usize,
@@ -1830,7 +1837,7 @@ struct MixedResp {
 fn run_mixed_boundary(req: MixedReq) -> Result<MixedResp, String> {
     let r = phys_core::mixed_boundary_mc::simulate_mixed_boundary(phys_core::mixed_boundary_mc::MixedBoundaryParams {
         voltage_v: req.voltage_v, eps_lower: req.eps_lower, eps_upper: req.eps_upper, interface_fraction: req.interface_fraction,
-        walkers: req.walkers, max_steps: req.max_steps,
+        walkers: req.walkers, max_steps: req.max_steps, seed: req.seed,
     }).map_err(|e| e.to_string())?;
     Ok(MixedResp {
         voltage_v: r.voltage_v, eps_lower: r.eps_lower, eps_upper: r.eps_upper, interface_fraction: r.interface_fraction,
@@ -1966,8 +1973,8 @@ struct MultiSlitReq{wavelength_nm:f64,separation_um:f64,slit_width_um:f64,slits:
 #[tauri::command] fn run_multi_slit(req:MultiSlitReq)->Result<serde_json::Value,String>{let r=phys_core::multi_slit::simulate_multi_slit(phys_core::multi_slit::MultiSlitParams{wavelength_nm:req.wavelength_nm,separation_um:req.separation_um,slit_width_um:req.slit_width_um,slits:req.slits,angle_span_deg:req.angle_span_deg,samples:req.samples}).map_err(|e|e.to_string())?;Ok(serde_json::json!({"wavelength_nm":r.wavelength_nm,"separation_um":r.separation_um,"slit_width_um":r.slit_width_um,"slits":r.slits,"angle_span_deg":r.angle_span_deg,"samples":r.samples,"angle_deg":r.angle_deg,"amplitude_real":r.amplitude_real,"amplitude_imag":r.amplitude_imag,"intensity":r.intensity,"fringe_spacing_rad":r.fringe_spacing_rad,"central_intensity":r.central_intensity,"max_intensity":r.max_intensity,"min_intensity":r.min_intensity}))}
 #[derive(Debug,Deserialize)]struct JonesReq{input_angle_deg:f64,waveplate_retardance_deg:f64,fast_axis_deg:f64,analyzer_angle_deg:f64,input_amplitude:f64}
 #[tauri::command] fn run_jones(req:JonesReq)->Result<serde_json::Value,String>{let r=phys_core::jones_polarization::simulate_jones(phys_core::jones_polarization::JonesParams{input_angle_deg:req.input_angle_deg,waveplate_retardance_deg:req.waveplate_retardance_deg,fast_axis_deg:req.fast_axis_deg,analyzer_angle_deg:req.analyzer_angle_deg,input_amplitude:req.input_amplitude}).map_err(|e|e.to_string())?;Ok(serde_json::json!({"input_angle_deg":r.input_angle_deg,"waveplate_retardance_deg":r.waveplate_retardance_deg,"fast_axis_deg":r.fast_axis_deg,"analyzer_angle_deg":r.analyzer_angle_deg,"input_amplitude":r.input_amplitude,"ex_real":r.ex_real,"ex_imag":r.ex_imag,"ey_real":r.ey_real,"ey_imag":r.ey_imag,"intensity_after_analyzer":r.intensity_after_analyzer,"total_output_intensity":r.total_output_intensity,"stokes_in":r.stokes_in,"stokes_out":r.stokes_out,"ellipse_orientation_deg":r.ellipse_orientation_deg,"ellipticity_deg":r.ellipticity_deg,"degree_polarization":r.degree_polarization,"malus_intensity":r.malus_intensity}))}
-#[derive(Debug,Deserialize)]struct DiffractionReq{wavelength_nm:f64,slit_width_um:f64,aperture_radius_um:f64,angle_span_deg:f64,samples:f64}
-#[tauri::command] fn run_diffraction(req:DiffractionReq)->Result<serde_json::Value,String>{let r=phys_core::diffraction::simulate_diffraction(phys_core::diffraction::DiffractionParams{wavelength_nm:req.wavelength_nm,slit_width_um:req.slit_width_um,aperture_radius_um:req.aperture_radius_um,angle_span_deg:req.angle_span_deg,samples:req.samples}).map_err(|e|e.to_string())?;Ok(serde_json::json!({"wavelength_nm":r.wavelength_nm,"slit_width_um":r.slit_width_um,"aperture_radius_um":r.aperture_radius_um,"angle_span_deg":r.angle_span_deg,"samples":r.samples,"theta_deg":r.theta_deg,"slit_intensity":r.slit_intensity,"airy_intensity":r.airy_intensity,"slit_first_zero_deg":r.slit_first_zero_deg,"airy_first_zero_deg":r.airy_first_zero_deg,"airy_center_fwhm_deg":r.airy_center_fwhm_deg}))}
+#[derive(Debug,Deserialize)]struct DiffractionReq{wavelength_nm:f64,slit_width_um:f64,aperture_radius_um:f64,polygon_sides:f64,polygon_edge_um:f64,angle_span_deg:f64,samples:f64}
+#[tauri::command] fn run_diffraction(req:DiffractionReq)->Result<serde_json::Value,String>{let r=phys_core::diffraction::simulate_diffraction(phys_core::diffraction::DiffractionParams{wavelength_nm:req.wavelength_nm,slit_width_um:req.slit_width_um,aperture_radius_um:req.aperture_radius_um,polygon_sides:req.polygon_sides,polygon_edge_um:req.polygon_edge_um,angle_span_deg:req.angle_span_deg,samples:req.samples}).map_err(|e|e.to_string())?;Ok(serde_json::json!({"wavelength_nm":r.wavelength_nm,"slit_width_um":r.slit_width_um,"aperture_radius_um":r.aperture_radius_um,"polygon_sides":r.polygon_sides,"polygon_edge_um":r.polygon_edge_um,"angle_span_deg":r.angle_span_deg,"samples":r.samples,"theta_deg":r.theta_deg,"slit_intensity":r.slit_intensity,"airy_intensity":r.airy_intensity,"polygon_intensity":r.polygon_intensity,"slit_first_zero_deg":r.slit_first_zero_deg,"airy_first_zero_deg":r.airy_first_zero_deg,"airy_center_fwhm_deg":r.airy_center_fwhm_deg,"polygon_first_zero_deg":r.polygon_first_zero_deg}))}
 #[derive(Debug,Deserialize)]struct FresnelReq{wavelength_nm:f64,aperture_radius_mm:f64,distance_m:f64,scan_points:f64}
 #[tauri::command] fn run_fresnel(req:FresnelReq)->Result<serde_json::Value,String>{let r=phys_core::fresnel_zone::simulate_fresnel(phys_core::fresnel_zone::FresnelParams{wavelength_nm:req.wavelength_nm,aperture_radius_mm:req.aperture_radius_mm,distance_m:req.distance_m,scan_points:req.scan_points}).map_err(|e|e.to_string())?;Ok(serde_json::json!({"wavelength_nm":r.wavelength_nm,"aperture_radius_mm":r.aperture_radius_mm,"distance_m":r.distance_m,"scan_points":r.scan_points,"fresnel_number":r.fresnel_number,"zone_count_floor":r.zone_count_floor,"on_axis_intensity_ratio":r.on_axis_intensity_ratio,"zone_vector_real":r.zone_vector_real,"zone_vector_imag":r.zone_vector_imag,"cumulative_real":r.cumulative_real,"cumulative_imag":r.cumulative_imag,"z_scan_m":r.z_scan_m,"fresnel_scan":r.fresnel_scan,"intensity_scan":r.intensity_scan,"peak_intensity":r.peak_intensity,"min_intensity":r.min_intensity}))}
 #[derive(Debug,Deserialize)]struct WhiteLightReq{film_thickness_nm:f64,refractive_index:f64,incidence_deg:f64,grating_spacing_um:f64,orders:f64,samples:f64}
@@ -2025,6 +2032,17 @@ fn report_stats(app: AppHandle, frames: u32, elapsed_ms: f64) {
             app.exit(0);
         });
     }
+}
+
+/// Apply the fullscreen UI scale through WebView2's native zoom instead of a
+/// CSS transform/zoom on the DOM. The native path re-lays-out and re-rasterizes
+/// fonts, KaTeX and canvas surfaces at the target device pixel ratio.
+#[tauri::command]
+fn set_ui_zoom(window: tauri::WebviewWindow, scale: f64) -> Result<(), String> {
+    if !scale.is_finite() || !(1.0..=4.0).contains(&scale) {
+        return Err("ui zoom out of range".into());
+    }
+    window.set_zoom(scale).map_err(|e| e.to_string())
 }
 
 fn main() {
@@ -2135,7 +2153,8 @@ fn main() {
             run_well_tunneling,
             run_spin,
             report_ready,
-            report_stats
+            report_stats,
+            set_ui_zoom
         ])
         .setup(|app| {
             log_mark("SETUP_ENTER", None);
@@ -2147,6 +2166,8 @@ fn main() {
             .title("PhysSim · 大学物理交互式仿真")
             .inner_size(1600.0, 900.0)
             .min_inner_size(1280.0, 720.0)
+            .maximized(true)
+            .decorations(true)
             .center()
             .resizable(true)
             .visible(false)

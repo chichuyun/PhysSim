@@ -8,6 +8,7 @@
   import InfoCardPrint from "./components/InfoCardPrint.svelte";
   import { manifestById, manifests } from "./lib/content/registry";
   import { getPlatform } from "./lib/platform";
+  import { setUiScale } from "./lib/viz/theme";
 
   type Route = { name: "home" } | { name: "chapter"; id: number } | { name: "topic"; id: string } | { name: "about" };
 
@@ -27,9 +28,16 @@
   }
 
   const platform = getPlatform();
+  let shellEl: HTMLDivElement | undefined = $state();
+  function applyUiScale() {
+    const s = Math.max(0.6, (window.innerWidth || 1920) / 1920);
+    setUiScale(s);
+    if (!shellEl) return;
+    shellEl.style.zoom = String(s);
+    shellEl.style.width = `${100 / s}vw`;
+    shellEl.style.height = `${100 / s}vh`;
+  }
   let route = $state<Route>(initialRoute());
-  let isFullscreen = $state(false);
-  let fsBusy = false;
 
   function openTopic(id: string) {
     window.location.hash = `#/topic/${id}`;
@@ -47,54 +55,13 @@
     window.location.hash = "#/about";
   }
 
-  async function toggleFullscreen() {
-    if (fsBusy) return;
-    fsBusy = true;
-    try {
-      const next = !isFullscreen;
-      await platform.setFullscreen(next);
-      isFullscreen = await platform.isFullscreen();
-    } catch {
-      // Keep the previous state if the shell rejects the request.
-    } finally {
-      fsBusy = false;
-    }
-  }
-
-  async function exitFullscreen() {
-    if (!isFullscreen || fsBusy) return;
-    fsBusy = true;
-    try {
-      await platform.setFullscreen(false);
-      isFullscreen = await platform.isFullscreen();
-    } catch {
-      // ignore
-    } finally {
-      fsBusy = false;
-    }
-  }
-
   onMount(() => {
     const onHash = () => {
       route = parseRoute(window.location.hash);
     };
     window.addEventListener("hashchange", onHash);
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && isFullscreen) void exitFullscreen();
-    };
-    window.addEventListener("keydown", onKey);
-
-    const syncFs = async () => {
-      try {
-        const cur = await platform.isFullscreen();
-        if (cur !== isFullscreen) isFullscreen = cur;
-      } catch {
-        // ignore
-      }
-    };
-    void syncFs();
-    const fsTimer = window.setInterval(syncFs, 600);
+    applyUiScale();
+    window.addEventListener("resize", applyUiScale);
 
     // Startup benchmark hooks (moved from the removed self-check page):
     // first frame -> report_ready, then 2 s of frame counting -> report_stats.
@@ -119,19 +86,18 @@
 
     return () => {
       window.removeEventListener("hashchange", onHash);
-      window.removeEventListener("keydown", onKey);
-      window.clearInterval(fsTimer);
+      window.removeEventListener("resize", applyUiScale);
       cancelAnimationFrame(benchRaf);
     };
   });
 </script>
 
-<div class="shell app-shell">
+<div class="shell app-shell" bind:this={shellEl}>
   <header class="topbar">
     <div class="brand">
-      <img class="mark" src="./brand/physsim-mark.svg" alt="" width="30" height="30" />
+      <img class="mark" src="./brand/physsim-mark.png" alt="" width="30" height="30" />
       <div>
-        <div class="kicker">西安航空学院 · PhysSim 大学物理交互式仿真</div>
+        <div class="kicker">PhysSim 大学物理交互式仿真</div>
         <h1>物理仿真工作台</h1>
       </div>
     </div>
@@ -142,11 +108,8 @@
     </nav>
 
     <div class="meta">
-      <span class="badge">教学序 · {manifests.length}/{catalog.total} 个</span>
+      <span class="badge">教学序 | {manifests.length}/{catalog.total} 个</span>
       <span class="badge">平台:{platform.kind === "tauri" ? "桌面" : "浏览器"}</span>
-      <button class="ghost" type="button" title="再次点击或按 Esc 退出全屏" onclick={() => void toggleFullscreen()}>
-        {isFullscreen ? "退出全屏" : "全屏"}
-      </button>
     </div>
   </header>
 
@@ -229,8 +192,7 @@
     margin-left: auto;
   }
 
-  nav button,
-  .ghost {
+  nav button {
     min-height: 32px;
     padding: 0 var(--space-3);
     border: var(--stroke-width) solid transparent;
@@ -242,8 +204,7 @@
     color: var(--color-body);
   }
 
-  nav button:hover,
-  .ghost:hover {
+  nav button:hover {
     background: var(--color-surface-soft);
   }
 

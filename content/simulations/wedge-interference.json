@@ -1,0 +1,242 @@
+{
+  "schema_version": "0.1",
+  "id": "wedge-interference",
+  "model_id": "wedge-interference",
+  "title": "劈尖干涉",
+  "chapter_id": 6,
+  "chapter": "波动光学",
+  "track": "main",
+  "level": "standard",
+  "knowledge_points": [
+    "等厚干涉与劈尖"
+  ],
+  "engine": "spectral",
+  "params": [
+    {
+      "key": "wavelength_nm",
+      "label": "波长 $\\lambda$",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "default": 589.3,
+      "step": 1
+    },
+    {
+      "key": "wedge_angle_arcsec",
+      "label": "劈尖角 $\\alpha$",
+      "unit": "″",
+      "min": 5,
+      "max": 300,
+      "default": 30,
+      "step": 1
+    },
+    {
+      "key": "medium_n",
+      "label": "劈尖介质折射率 $n$",
+      "unit": "",
+      "min": 1.0,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.01
+    },
+    {
+      "key": "wedge_length_mm",
+      "label": "劈尖长度 $L$",
+      "unit": "mm",
+      "min": 10,
+      "max": 80,
+      "default": 40,
+      "step": 1
+    }
+  ],
+  "presets": [
+    {
+      "id": "default",
+      "label": "空气劈尖 α=30″，n=1.00",
+      "params": {
+        "wavelength_nm": 589.3,
+        "wedge_angle_arcsec": 30,
+        "medium_n": 1.0,
+        "wedge_length_mm": 40
+      }
+    },
+    {
+      "id": "water",
+      "label": "水膜 n=1.33",
+      "params": {
+        "medium_n": 1.33
+      }
+    },
+    {
+      "id": "oil",
+      "label": "油膜 n=1.50",
+      "params": {
+        "medium_n": 1.5
+      }
+    },
+    {
+      "id": "steep",
+      "label": "更大劈尖角 90″",
+      "params": {
+        "wedge_angle_arcsec": 90
+      }
+    },
+    {
+      "id": "shallower",
+      "label": "更小劈尖角 15″",
+      "params": {
+        "wedge_angle_arcsec": 15
+      }
+    },
+    {
+      "id": "green",
+      "label": "绿光546 nm",
+      "params": {
+        "wavelength_nm": 546
+      }
+    }
+  ],
+  "views": [
+    "fringes",
+    "spacing"
+  ],
+  "linkage": {
+    "cursor_views": [
+      "fringes",
+      "spacing"
+    ],
+    "param_formulas": {
+      "wavelength_nm": [
+        "f_delta"
+      ],
+      "wedge_angle_arcsec": [
+        "f_delta",
+        "f_edge"
+      ],
+      "medium_n": [
+        "f_delta"
+      ],
+      "wedge_length_mm": [
+        "f_edge"
+      ]
+    },
+    "param_readouts": [
+      "fringe_spacing_mm",
+      "fringe_count",
+      "edge_thickness_um",
+      "medium_n"
+    ],
+    "ghost": true
+  },
+  "info": {
+    "summary": "劈尖空气膜（或介质膜）厚度 e(x)=x tanα 沿楔长线性增加；垂直入射反射光发生等厚干涉，光强 I∝sin²(2π n e/λ)。相邻明（暗）纹间距 Δx=λ/(2n sinα)≈λ/(2nα)。增大劈尖角或介质折射率都会使条纹变密，三维模型中的条纹直接显示在楔面上。",
+    "predict": "劈尖角增大一倍时条纹间距怎样变？在劈尖中充入折射率 n=1.33 的水后条纹向哪边移动、间距怎样变化？为什么劈尖棱边处是暗纹？",
+    "pitfall": "采用小角度近似 e=x tanα≈xα、理想单色平面波垂直入射和折射率均匀填充；实际劈尖受玻璃板面形、灰尘垫片、入射准直和光强分布影响，条纹并非绝对等间距。",
+    "formulas": [
+      {
+        "id": "f_delta",
+        "no": 1,
+        "latex": "e(x)=x\\tan\\alpha\\approx x\\alpha,\\qquad \\delta=2ne+\\frac{\\lambda}{2}",
+        "condition": "小角度劈尖，介质折射率 n，垂直入射；反射附加半波损失",
+        "symbols": [
+          {
+            "symbol": "e",
+            "meaning": "楔面处膜厚",
+            "unit": "m"
+          },
+          {
+            "symbol": "\\alpha",
+            "meaning": "劈尖角",
+            "unit": "rad"
+          }
+        ]
+      },
+      {
+        "id": "f_fringe",
+        "no": 2,
+        "latex": "I(x)=I_0\\sin^2\\!\\left(\\frac{2\\pi n e(x)}{\\lambda}\\right)",
+        "condition": "反射等厚干涉，棱边 e=0 处为暗纹",
+        "symbols": [
+          {
+            "symbol": "I",
+            "meaning": "反射光强",
+            "unit": "W/m^2"
+          }
+        ]
+      },
+      {
+        "id": "f_spacing",
+        "no": 3,
+        "latex": "\\Delta x=\\frac{\\lambda}{2n\\sin\\alpha}\\approx\\frac{\\lambda}{2n\\alpha}",
+        "condition": "相邻明纹或相邻暗纹的间距",
+        "symbols": [
+          {
+            "symbol": "\\Delta x",
+            "meaning": "条纹间距",
+            "unit": "m"
+          }
+        ]
+      },
+      {
+        "id": "f_edge",
+        "no": 4,
+        "latex": "e_{\\max}=L\\tan\\alpha,\\qquad N\\approx\\frac{2nL\\alpha}{\\lambda}",
+        "condition": "楔长为 L 时开口端膜厚与视场内的干涉条纹数",
+        "symbols": [
+          {
+            "symbol": "L",
+            "meaning": "劈尖长度",
+            "unit": "m"
+          }
+        ]
+      }
+    ],
+    "result_figures": [
+      {
+        "id": "rf_fringes",
+        "caption": "劈尖楔面等厚干涉条纹：棱边暗纹、等间距明暗相间并随 α 与 n 变密",
+        "kind": "software_recompute",
+        "source": "软件复算：楔面等厚干涉模型，默认参数"
+      },
+      {
+        "id": "rf_spacing",
+        "caption": "条纹间距随劈尖角变化：Δx≈λ/(2nα) 反比于劈尖角",
+        "kind": "software_recompute",
+        "source": "软件复算：楔面等厚干涉模型，默认参数"
+      }
+    ],
+    "credits": [
+      {
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
+      }
+    ],
+    "tools": {
+      "student_reported": [
+        "不适用"
+      ],
+      "implementation": [
+        "phys-core 0.1.0",
+        "Tauri 2.13.1",
+        "Svelte 5.45",
+        "Three.js / WebGL",
+        "Canvas 2D"
+      ]
+    }
+  },
+  "verification": {
+    "analytic": "wedge-equal-thickness",
+    "tolerance": 0.01,
+    "checks": [
+      "spacing-inverse-alpha",
+      "medium-shift",
+      "edge-dark",
+      "determinism"
+    ]
+  },
+  "teaching": {
+    "quiz": true
+  },
+  "reviewed": true
+}

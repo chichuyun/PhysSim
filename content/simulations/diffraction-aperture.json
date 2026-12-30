@@ -8,7 +8,7 @@
   "track": "main",
   "level": "standard",
   "knowledge_points": [
-    "单缝与圆孔远场衍射"
+    "单缝、圆孔、多边形孔远场衍射与菲涅尔半波带"
   ],
   "engine": "spectral",
   "params": [
@@ -40,6 +40,24 @@
       "step": 1
     },
     {
+      "key": "polygon_sides",
+      "label": "多边形边数 $N$",
+      "unit": "边",
+      "min": 3,
+      "max": 12,
+      "default": 6,
+      "step": 1
+    },
+    {
+      "key": "polygon_edge_um",
+      "label": "多边形边长 $s$",
+      "unit": "μm",
+      "min": 1,
+      "max": 50,
+      "default": 10,
+      "step": 1
+    },
+    {
       "key": "angle_span_deg",
       "label": "观察半角",
       "unit": "°",
@@ -56,12 +74,39 @@
       "max": 3000,
       "default": 800,
       "step": 100
+    },
+    {
+      "key": "aperture_radius_mm",
+      "label": "菲涅尔圆孔半径 $R$",
+      "unit": "mm",
+      "min": 0.05,
+      "max": 5,
+      "default": 1,
+      "step": 0.05
+    },
+    {
+      "key": "distance_m",
+      "label": "观察距离 $z$",
+      "unit": "m",
+      "min": 0.1,
+      "max": 10,
+      "default": 1,
+      "step": 0.1
+    },
+    {
+      "key": "scan_points",
+      "label": "轴上采样点数",
+      "unit": "点",
+      "min": 101,
+      "max": 501,
+      "default": 201,
+      "step": 10
     }
   ],
   "presets": [
     {
       "id": "default",
-      "label": "默认 a=10 μm，R=10 μm",
+      "label": "默认 $a=10\\ \\mu\\text{m}$，$R=10\\ \\mu\\text{m}$",
       "params": {
         "wavelength_nm": 532,
         "slit_width_um": 10,
@@ -72,41 +117,62 @@
     },
     {
       "id": "narrow-slit",
-      "label": "更窄单缝 5 μm",
+      "label": "更窄单缝 $5\\ \\mu\\text{m}$",
       "params": {
         "slit_width_um": 5
       }
     },
     {
       "id": "small-hole",
-      "label": "更小圆孔 5 μm",
+      "label": "更小圆孔 $5\\ \\mu\\text{m}$",
       "params": {
         "aperture_radius_um": 5
       }
     },
     {
       "id": "red",
-      "label": "红光 630 nm",
+      "label": "红光 $630\\ \\text{nm}$",
       "params": {
         "wavelength_nm": 630
       }
     },
     {
       "id": "wide-angle",
-      "label": "观察±20°",
+      "label": "观察 $\\pm 20^\\circ$",
       "params": {
         "angle_span_deg": 20
+      }
+    },
+    {
+      "id": "polygon10",
+      "label": "正十边形 $s=10\\ \\mu\\text{m}$",
+      "params": {
+        "polygon_sides": 10,
+        "polygon_edge_um": 10,
+        "wavelength_nm": 532
+      }
+    },
+    {
+      "id": "fresnel",
+      "label": "菲涅尔圆孔 $R=1\\ \\text{mm}$，$z=1\\ \\text{m}$",
+      "params": {
+        "wavelength_nm": 630,
+        "aperture_radius_mm": 1,
+        "distance_m": 1,
+        "scan_points": 201
       }
     }
   ],
   "views": [
     "slit",
-    "airy"
+    "airy",
+    "polygon"
   ],
   "linkage": {
     "cursor_views": [
       "slit",
-      "airy"
+      "airy",
+      "polygon"
     ],
     "param_formulas": {
       "wavelength_nm": [
@@ -129,9 +195,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "用远场角谱(Fourier 变换)关系计算单缝与圆孔的衍射强度：单缝为 sinc²(πa sinθ/λ)，圆孔为 [2J1(x)/x]²，x=2πR sinθ/λ。数值用柱对称 Bessel J1 级数求和、等角采样和半高全宽搜索。对照第一极小角、Airy 斑半径与中央峰宽，验证波长或孔径增大/减小使衍射角反比缩放。",
-    "predict": "缝宽加倍时单缝第一极小角怎样变？圆孔半径减半时 Airy 中央斑半径怎样变？把波长从532 nm换到600 nm，角谱的衍射角如何变化？",
-    "pitfall": "这里所谓角谱法是远场 Fraunhofer 关系，不是近场角谱传播；圆孔公式假设理想圆孔、远场、标量标量波，J1级数在角度很大时也需更多项。单缝第一极小 sinθ=λ/a 和圆孔第一极小 x=3.8317 是理想公式；当前角度范围大时空间采样可能漏掉中心，内核会将角采样点数取奇数以包含0°。",
+    "summary": "用远场角谱(Fourier 变换)关系计算单缝、圆孔与正多边形的衍射强度：单缝为 sinc²(πa sinθ/λ)，圆孔为 [2J1(x)/x]²，x=2πR sinθ/λ。第一极小角、Airy 斑半径与中央峰宽随波长或孔径按反比缩放。切换到菲涅尔衍射时，圆孔轴上观察点把波前分成半径 ρ_k=√(kλz) 的半波带，菲涅尔数$N=R^2/(\\lambda z)$决定轴上强度$I/I_{\\text{free}}=4\\sin^2(\\pi N/2)$：整数N亮、偶数N暗，体现有限传播距离效应。若把圆孔换成不透明圆屏，几何阴影中心会出现泊松亮斑；而观察夫琅和费衍射（远场）通常要在衍射屏后加透镜，把平行衍射光会聚到焦平面。",
+    "predict": "缝宽加倍时单缝第一极小角怎样变？圆孔半径减半时 Airy 中央斑半径怎样变？改变多边形边数或边长时衍射光斑的对称性和角宽度怎样变化？切换到菲涅尔衍射后，圆孔半径加倍时菲涅尔数怎样变？半波带数为1与2时轴上点分别亮还是暗？",
+    "pitfall": "角谱法在此指远场 Fraunhofer 关系，不是近场角谱传播；圆孔公式假设理想圆孔、远场、标量波，J1 级数在角度很大时也需更多项。单缝第一极小$\\sin\\theta=\\lambda/a$和圆孔第一极小$x=3.8317$是理想公式。正多边形孔径的远场分布由孔径函数的二维 Fourier 变换求得，边数增多时趋近圆孔的 Airy 圆环，边长增大时衍射斑按反比收缩。",
     "formulas": [
       {
         "id": "f_slit",
@@ -197,22 +263,28 @@
         "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
       },
       {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "id": "rf_fresnel",
+        "caption": "菲涅尔衍射轴上强度随距离振荡：半波带整数明暗交替",
+        "kind": "software_recompute",
+        "source": "软件复算：菲涅尔半波带近似，默认参数"
+      },
+      {
+        "id": "rf_shapes",
+        "caption": "单缝、圆孔与正六边形孔衍射图样对比：中心主极大与旁瓣随孔径形状变化",
+        "kind": "software_recompute",
+        "source": "软件复算：角谱/傅里叶变换积分，默认参数"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

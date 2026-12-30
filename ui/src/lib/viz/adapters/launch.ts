@@ -1,26 +1,150 @@
 import { runModel } from "../../models";
-import { drawMath } from "../mathText";
+import { drawStageMath } from "../mathText";
 import type { AirdropResult } from "../../platform/types";
-import { arrow, axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { niceAxis } from "../axisTicks";
+import {
+  arrow,
+  bounds,
+  dot,
+  grid,
+  indexAt,
+  niceTick,
+  plotBox,
+  polyline,
+  type ChartSpec,
+  type ViewAdapter,
+} from "../stage";
+import type { VizTheme } from "../theme";
 
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 }
 
 let currentK = 0.01;
+
+export type LaunchLegendIcon = "drag" | "vacuum" | "velocity" | "force";
+export interface LaunchLegendRow {
+  icon: LaunchLegendIcon;
+  text: string;
+}
+
+/**
+ * Legend rows for the projectile stage. The gravity arrow (mg) is deliberately
+ * not part of the drawing or of this legend any more: the stage only explains
+ * the drag trajectory, the vacuum reference and the instantaneous v / F_D
+ * arrows. Rows are rendered as separate lines in the upper-right corner.
+ */
+export const launchLegendRows: LaunchLegendRow[] = [
+  { icon: "drag", text: "\\text{有阻力轨迹}" },
+  { icon: "vacuum", text: "\\text{无阻力轨迹}" },
+  { icon: "velocity", text: "\\text{速度 }\\vec v" },
+  { icon: "force", text: "\\text{阻力 }\\vec{F}_D=-m k|\\vec v|\\vec v" },
+];
+
+/**
+ * The two linked time histories keep the complete run as a thick translucent
+ * background curve, with a thin solid line on top that grows with the
+ * animation cursor. Axis limits come from the complete run so they stay still.
+ */
+export function launchCharts(res: AirdropResult, frac: number, T: VizTheme): [ChartSpec, ChartSpec] {
+  const frames = res.frames;
+  const n = frames.length;
+  const t = frames.map((f) => f.t);
+  const y = frames.map((f) => f.y);
+  const v = frames.map((f) => f.speed);
+  const idx = indexAt(n, frac);
+  const upto = Math.min(n, Math.max(2, idx + 1));
+  const xs = t.slice(0, upto);
+  const now = t[idx] ?? 0;
+  const [yLo, yHi] = bounds(y, 0.08);
+  const [vLo, vHi] = bounds(v, 0.08);
+  const xMax = t[n - 1] ?? res.impact_time;
+  return [
+    {
+      title: "高度 - 时间",
+      hint: "曲线随当前时刻延伸",
+      series: [
+        { x: t, y, color: T.speed, width: 4, alpha: 0.2 },
+        { x: xs, y: y.slice(0, upto), color: T.speed, width: 1.8 },
+      ],
+      opts: {
+        xLabel: "t\\,/\\,\\text{s}",
+        yLabel: "y\\,/\\,\\text{m}",
+        legend: false,
+        xMin: 0,
+        xMax,
+        yMin: yLo,
+        yMax: yHi,
+        markerX: now,
+        pad: { l: 78 },
+      },
+    },
+    {
+      title: "速率 - 时间",
+      hint: "曲线随当前时刻延伸",
+      series: [
+        { x: t, y: v, color: T.external, width: 4, alpha: 0.2 },
+        { x: xs, y: v.slice(0, upto), color: T.external, width: 1.8 },
+      ],
+      opts: {
+        xLabel: "t\\,/\\,\\text{s}",
+        yLabel: "|v|\\,/\\,(\\text{m\\,s^{-1}})",
+        legend: false,
+        xMin: 0,
+        xMax,
+        yMin: vLo,
+        yMax: vHi,
+        markerX: now,
+        pad: { l: 78 },
+      },
+    },
+  ];
+}
+
 export const launchAdapter: ViewAdapter<AirdropResult> = {
   duration: 3.0,
-  run: (p) => { currentK = p.k; return runModel("launch", { v0: p.v0, angle_deg: p.angle_deg, k: p.k }); },
+  swatches: launchLegendRows.map((row) => ({
+    label: `$${row.text}$`,
+    color:
+      row.icon === "vacuum"
+        ? "var(--color-muted)"
+        : row.icon === "force"
+          ? "var(--color-external)"
+          : "var(--color-speed)",
+    dash: row.icon === "vacuum",
+  })),
+  run: (p) => {
+    currentK = p.k;
+    return runModel("launch", { v0: p.v0, angle_deg: p.angle_deg, k: p.k });
+  },
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;
     ctx.fillRect(0, 0, W, H);
-    const box = plotBox(W, H, 54, 18, 18, 34);
-    const maxX = Math.max(res.impact_x, res.vacuum_range, 1) * 1.05;
+    // Keep the six numeric readouts inside the plot's upper-left corner.
+    const box = plotBox(W, H, 70, 18, 18, 52);
+    const rawX = Math.max(res.impact_x, res.vacuum_range, 1) * 1.05;
     // The ball's drag trajectory is lower than the vacuum reference parabola;
     // include the reference path so its dashed line is not clipped at the top.
-    const maxY = Math.max(...res.frames.map((f) => f.y), ...res.vacuum_path.map(([, y]) => y), 1) * 1.10;
-    grid(ctx, box, T, 5, 4, ticks(0, maxX, 5), ticks(0, maxY, 4));
-    axisLabels(ctx, W, H, T, "\\text{水平位移 }x\\,/\\,\\mathrm{m}", "\\text{高度 }y\\,/\\,\\mathrm{m}");
+    const rawY = Math.max(...res.frames.map((f) => f.y), ...res.vacuum_path.map(([, y]) => y), 1) * 1.10;
+    const ax = niceAxis(0, rawX, 4, { min: 0 }), ay = niceAxis(0, rawY, 4, { min: 0 });
+    const maxX = ax.max, maxY = ay.max;
+    grid(ctx, box, T, ax.ticks.length - 1, ay.ticks.length - 1, ax.ticks.map(niceTick), ay.ticks.map(niceTick));
+    drawStageMath(ctx, "\\text{水平位移 }x\\,/\\,\\text{m}", box.l + box.w / 2, H - 3, {
+      size: 14.5,
+      color: T.body,
+      align: "center",
+      baseline: "bottom",
+    });
+    ctx.save();
+    ctx.translate(box.l - 54, H / 2);
+    ctx.rotate(-Math.PI / 2);
+    drawStageMath(ctx, "\\text{高度 }y\\,/\\,\\text{m}", 0, 0, {
+      size: 14.5,
+      color: T.body,
+      align: "center",
+      baseline: "middle",
+    });
+    ctx.restore();
     const sx = (x: number) => box.l + (x / maxX) * box.w;
     const sy = (y: number) => box.t + (1 - y / maxY) * box.h;
     polyline(ctx, res.vacuum_path.map(([x, y]) => [sx(x), sy(y)] as [number, number]), T.muted, 1.6, { dash: [7, 5], alpha: 0.85 });
@@ -49,24 +173,33 @@ export const launchAdapter: ViewAdapter<AirdropResult> = {
     ctx.beginPath();
     ctx.ellipse(gx, gy, 10, 3, 0, 0, Math.PI * 2);
     ctx.fill();
-    // Real-time force decomposition for the drag projectile: velocity, gravity and quadratic drag.
-    const g = 9.80665, sp = Math.max(1e-9, f.speed), ratio = currentK * sp * sp / g, gLen = 46, dLen = Math.min(96, gLen * ratio); const dAng = Math.atan2(-f.vx, -f.vy); // screen direction opposite to velocity
-    arrow(ctx, px, py, px + f.vx / sp * 38, py - f.vy / sp * 38, T.speed, 1.9);
-    drawMath(ctx, "v", px + f.vx / sp * 38 + 6, py - f.vy / sp * 38 - 6, { size: 14, color: T.speed });
-    arrow(ctx, px, py, px, py + gLen, T.error, 2.4); drawMath(ctx, "mg", px + 7, py + gLen * .72, { size: 14, color: T.error });
-    if (dLen > 2) { const dx = (-currentK * sp * f.vx / g) * gLen, dy = (currentK * sp * f.vy / g) * gLen; arrow(ctx, px, py, px + dx, py + dy, T.external, 2.6); const dl = Math.hypot(dx, dy) || 1; drawMath(ctx, "F_D", px + dx + dx / dl * 12, py + dy + dy / dl * 10, { size: 14, color: T.external }); }
-    void dAng;
-    drawMath(ctx, `\\text{受力分析: }\\ mg\\downarrow,\\quad F_D=-m k|v|v,\\quad |F_D|/(mg)=k v^2/g=${ratio.toFixed(4)}`, W - 16, 14, { size: 13.5, color: T.body, align: "right" });
+    // Instantaneous velocity and quadratic drag vectors. Gravity (mg) is no
+    // longer drawn: the stage now keeps only the forces it wants to explain.
+    const g = 9.80665;
+    const sp = Math.max(1e-9, f.speed);
+    const vLen = 38;
+    // Keep both arrows inside the axes while the particle is near the ground
+    // or the plot boundary (the vector still starts at the particle).
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(box.l, box.t, box.w, box.h);
+    ctx.clip();
+    arrow(ctx, px, py, px + (f.vx / sp) * vLen, py - (f.vy / sp) * vLen, T.speed, 3.6);
+    drawStageMath(ctx, "\\vec v", px + (f.vx / sp) * vLen + 6, py - (f.vy / sp) * vLen - 6, { size: 18, color: T.speed });
+    // |F_D|/(mg) = k v^2 / g sets the arrow length (g only fixes the scale).
+    const gLen = 46;
+    const dragLen = Math.min(96, gLen * (currentK * sp * sp) / g);
+    if (dragLen > 2) {
+      const scale = dragLen / Math.max(1e-9, gLen * (currentK * sp * sp) / g);
+      const dx = (-currentK * sp * f.vx / g) * gLen * scale;
+      const dy = (currentK * sp * f.vy / g) * gLen * scale;
+      arrow(ctx, px, py, px + dx, py + dy, T.external, 4.4);
+      const dl = Math.hypot(dx, dy) || 1;
+      drawStageMath(ctx, "\\vec{F}_D", px + dx + (dx / dl) * 12, py + dy + (dy / dl) * 10, { size: 18, color: T.external });
+    }
+    ctx.restore();
   },
-  charts: (res, _state, T) => {
-    const t = res.frames.map((f) => f.t);
-    const y = res.frames.map((f) => f.y);
-    const v = res.frames.map((f) => f.speed);
-    return [
-      { title: "高度 — 时间", series: [{ x: t, y, color: T.speed, width: 1.8 }], opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "y\\,/\\,\\mathrm{m}", legend: false } },
-      { title: "速率 — 时间", series: [{ x: t, y: v, color: T.external, width: 1.8 }], opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "|v|\\,/\\,(\\mathrm{m\\,s^{-1}})", legend: false } },
-    ];
-  },
+  charts: (res, state, T) => launchCharts(res, state.frac, T),
   readouts: (res, state) => {
     const f = res.frames[indexAt(res.frames.length, state.frac)];
     return [
@@ -78,5 +211,5 @@ export const launchAdapter: ViewAdapter<AirdropResult> = {
       { label: "落地速度", value: res.impact_speed.toFixed(1), unit: "m/s" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(frac * res.impact_time).toFixed(2)}\\ \\mathrm{s}$`,
+  cursorLabel: (res, frac) => `$t = ${(frac * res.impact_time).toFixed(2)}\\ \\text{s}$`,
 };

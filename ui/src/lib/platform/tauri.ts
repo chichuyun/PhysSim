@@ -87,6 +87,13 @@ export function createTauriAdapter(): PlatformAdapter {
     async isFullscreen(): Promise<boolean> {
       return await getCurrentWindow().isFullscreen();
     },
+    async getWindowPhysicalSize(): Promise<{ width: number; height: number }> {
+      const size = await getCurrentWindow().innerSize();
+      return { width: size.width, height: size.height };
+    },
+    async setUiZoom(scale: number): Promise<void> {
+      await invoke("set_ui_zoom", { scale });
+    },
     log(level, message, data) {
       const line = `[physsim:${level}] ${message}`;
       if (data === undefined) console[level](line);

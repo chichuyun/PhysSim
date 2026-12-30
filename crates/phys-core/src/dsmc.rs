@@ -39,6 +39,8 @@ pub struct DsmcResult {
     pub frame_times_s: Vec<f64>,
     pub frames_pos: Vec<f32>,
     pub frames_speed: Vec<f32>,
+    /// Bulk thermal temperature evaluated at every stored animation frame (starting at t=0).
+    pub frame_temp_k: Vec<f64>,
     pub sample_times_s: Vec<f64>,
     pub sample_temp_k: Vec<f64>,
     pub speed_bins_m_s: Vec<f64>,
@@ -160,6 +162,7 @@ pub fn simulate_dsmc(params: DsmcParams) -> Result<DsmcResult, SimError> {
     let mut frame_times_s = Vec::new();
     let mut frames_pos = Vec::new();
     let mut frames_speed = Vec::new();
+    let mut frame_temp_k = Vec::new();
     let mut push_frame = |time: f64, px: &[f64], py: &[f64], vx: &[f64], vy: &[f64], pos: &mut Vec<f32>, speed: &mut Vec<f32>, ft: &mut Vec<f64>| {
         ft.push(time);
         for i in 0..n {
@@ -169,6 +172,7 @@ pub fn simulate_dsmc(params: DsmcParams) -> Result<DsmcResult, SimError> {
         }
     };
     push_frame(0.0, &px, &py, &vx, &vy, &mut frames_pos, &mut frames_speed, &mut frame_times_s);
+    frame_temp_k.push(thermal_temperature(&vx, &vy).0);
     let mut perm: Vec<usize> = (0..n).collect();
     let mut collision_count = 0_usize;
     let mut sample_times_s = Vec::new();
@@ -239,6 +243,7 @@ pub fn simulate_dsmc(params: DsmcParams) -> Result<DsmcResult, SimError> {
         collision_count += pairs;
         if step % frame_every == 0 || step == steps {
             push_frame(step as f64 * DT, &px, &py, &vx, &vy, &mut frames_pos, &mut frames_speed, &mut frame_times_s);
+            frame_temp_k.push(thermal_temperature(&vx, &vy).0);
         }
         if step >= warm && (step % frame_every == 0 || step == steps) {
             let (temp, mux, muy) = thermal_temperature(&vx, &vy);
@@ -285,6 +290,7 @@ pub fn simulate_dsmc(params: DsmcParams) -> Result<DsmcResult, SimError> {
         frame_times_s,
         frames_pos,
         frames_speed,
+        frame_temp_k,
         sample_times_s,
         sample_temp_k,
         speed_bins_m_s,

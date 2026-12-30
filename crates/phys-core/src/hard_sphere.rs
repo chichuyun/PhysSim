@@ -49,10 +49,10 @@ impl HardSphereParams {
         if !self.packing_fraction.is_finite() || !(0.01..=0.20).contains(&self.packing_fraction) {
             return Err(SimError::InvalidParam("packing_fraction must be in [0.01, 0.20]"));
         }
-        if !self.particles.is_finite() || !(9.0..=64.0).contains(&self.particles)
+        if !self.particles.is_finite() || !(9.0..=500.0).contains(&self.particles)
             || (self.particles - self.particles.round()).abs() > 1e-9
         {
-            return Err(SimError::InvalidParam("particles must be an integer in [9, 64]"));
+            return Err(SimError::InvalidParam("particles must be an integer in [9, 500]"));
         }
         if !self.collisions.is_finite() || !(100.0..=5000.0).contains(&self.collisions)
             || (self.collisions - self.collisions.round()).abs() > 1e-9

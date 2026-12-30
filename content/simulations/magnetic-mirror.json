@@ -79,7 +79,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "默认 $R_m=4$，θ0=60°",
+      "label": "默认 $R_m=4$，$\\theta_0=60^\\circ$",
       "params": {
         "b0_t": 0.05,
         "mirror_ratio": 4,
@@ -92,7 +92,7 @@
     },
     {
       "id": "passing",
-      "label": "损失锥内 θ0=15°",
+      "label": "损失锥内 $\\theta_0=15^\\circ$",
       "params": {
         "pitch_angle_deg": 15
       },
@@ -100,7 +100,7 @@
     },
     {
       "id": "strong-mirror",
-      "label": "更强镜比 8",
+      "label": "更强镜比 $8$",
       "params": {
         "mirror_ratio": 8
       }
@@ -114,14 +114,14 @@
     },
     {
       "id": "longer",
-      "label": "更长积分 60 μs",
+      "label": "更长积分 $60\\ \\mu\\text{s}$",
       "params": {
         "duration_us": 60
       }
     },
     {
       "id": "finer",
-      "label": "每回旋 200 步",
+      "label": "每回旋 $200$ 步",
       "params": {
         "steps_per_gyro": 200
       }
@@ -168,15 +168,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "采用近轴磁镜模型 $B_z(z)=B_0[1+(R_m-1)(z/L)^2]$，由 $\\nabla\\cdot\\vec B=0$ 取径向分量 $B_r=-r\\,dB_z/(2dz)$。质子以投掷角 θ0 从中心出发，用 RK4 积分三维洛伦兹力；(r,z) 轨迹显示回旋和反弹。比较理论损失锥、由 $\\sin^2θ_c=1/R_m$ 预测的镜点、绝热磁矩漂移与能量漂移。",
+    "summary": "采用近轴磁镜模型$B_z(z)=B_0[1+(R_m-1)(z/L)^2]$，由$\\nabla\\cdot\\vec B=0$取径向分量$B_r=-r\\,dB_z/(2dz)$。质子以投掷角 θ0 从中心出发，用 RK4 积分三维洛伦兹力；(r,z) 轨迹显示回旋和反弹。比较理论损失锥、由$\\sin^2θ_c=1/R_m$预测的镜点、绝热磁矩漂移与能量漂移。",
     "predict": "镜比从4增到8时损失锥角和镜点位置怎样变？为什么小投掷角粒子容易从两端逃逸？若粒子在镜点仍有轴向速度，损失锥判断是否可信？",
-    "pitfall": "损失锥公式 $\\sin^2θ_c=1/R_m$ 假设中心场最小、投掷角在均匀中心区定义且粒子绝热运动。默认轨迹是质子而非电子的近轴模型；真实线圈磁场需椭圆积分，本模型只用于展示磁镜基本机制。投掷角越大越容易被捕获；磁矩 $\\mu=mv_\\perp^2/(2B)$ 在弱梯度下近似守恒，但在损失锥边界附近或强梯度下漂移增大。",
+    "pitfall": "损失锥公式$\\sin^2θ_c=1/R_m$假设中心场最小、投掷角在均匀中心区定义且粒子绝热运动。模型以质子而非电子为对象；真实线圈磁场需椭圆积分。投掷角越大越容易被捕获；磁矩$\\mu=mv_\\perp^2/(2B)$在弱梯度下近似守恒，但在损失锥边界附近或强梯度下漂移增大。",
     "formulas": [
       {
         "id": "f_axis",
         "no": 1,
         "latex": "B_z(z)=B_0\\left[1+(R_m-1)(z/L)^2\\right]",
-        "condition": "近轴磁镜场；$z=0$ 为中部弱场，$|z|=L$ 达到鞍点场强 $R_mB_0$",
+        "condition": "近轴磁镜场；$z=0$为中部弱场，$|z|=L$达到鞍点场强$R_mB_0$",
         "symbols": [
           {
             "symbol": "B_0",
@@ -199,7 +199,7 @@
         "id": "f_loss",
         "no": 2,
         "latex": "\\sin^2\\theta_c=\\frac{1}{R_m}",
-        "condition": "损失锥边界投掷角；$\\theta_0>\\theta_c$ 的粒子被反射，$\\theta_0<\\theta_c$ 的粒子可逃逸(近似)",
+        "condition": "损失锥边界投掷角；$\\theta_0>\\theta_c$的粒子被反射，$\\theta_0<\\theta_c$的粒子可逃逸(近似)",
         "symbols": [
           {
             "symbol": "\\theta_c",
@@ -217,7 +217,7 @@
         "id": "f_mirror_field",
         "no": 3,
         "latex": "B_{\\rm mirror}=\\frac{B_0}{\\sin^2\\theta_0}",
-        "condition": "由磁矩守恒估计的镜点场强；相应 $z$ 由场位形反解",
+        "condition": "由磁矩守恒估计的镜点场强；相应$z$由场位形反解",
         "symbols": [
           {
             "symbol": "B_{\\rm mirror}",
@@ -230,7 +230,7 @@
         "id": "f_mu",
         "no": 4,
         "latex": "\\mu=\\frac{mv_\\perp^2}{2B},\\qquad M=m(v_\\parallel^2+v_\\perp^2)/2",
-        "condition": "绝热磁矩不变量与质子动能；$M$ 应近似守恒，$\\mu$ 在绝热区近似守恒",
+        "condition": "绝热磁矩不变量与质子动能；$M$应近似守恒，$\\mu$在绝热区近似守恒",
         "symbols": [
           {
             "symbol": "\\mu",
@@ -243,7 +243,7 @@
     "result_figures": [
       {
         "id": "rf_orbit",
-        "caption": "磁镜中质子的回旋—反弹轨迹：$z$ 方向在镜点反向",
+        "caption": "磁镜中质子的回旋-反弹轨迹：$z$方向在镜点反向",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，RK4，默认 30 μs，100 步/回旋"
       },
@@ -258,24 +258,18 @@
         "caption": "投掷角与最大轴向位移：30°损失锥边界",
         "kind": "sweep_or_validation",
         "source": "软件复算与解析对照：phys-core 0.1.0，12 个投掷角"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

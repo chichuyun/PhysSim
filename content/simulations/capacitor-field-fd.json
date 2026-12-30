@@ -70,7 +70,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "基准 4 mm / 40 mm 与同轴 2–8 mm",
+      "label": "基准 4 mm / 40 mm 与同轴 2-8 mm",
       "params": {
         "voltage_v": 300,
         "plate_separation_mm": 4,
@@ -98,7 +98,7 @@
     },
     {
       "id": "coax-thin",
-      "label": "细同轴 1.5–5 mm",
+      "label": "细同轴 1.5-5 mm",
       "params": {
         "r_inner_mm": 1.5,
         "r_outer_mm": 5
@@ -159,9 +159,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "分别求解平行板电容器的二维 Laplace 方程与同轴电容器的轴对称 Laplace 方程。平行板采用 Gauss–Seidel/SOR 在 121×81 网格上求电势、用全场能量积分得单位长度电容；同轴在 61×41 网格计算径向电场并与对数解析解比较。观察电势云图、径向场和电容偏差。",
+    "summary": "分别求解平行板电容器的二维 Laplace 方程与同轴电容器的轴对称 Laplace 方程。平行板采用 Gauss-Seidel/SOR 在 121x81 网格上求电势、用全场能量积分得单位长度电容；同轴在 61x41 网格计算径向电场并与对数解析解比较。",
     "predict": "把平行板间距从 4 mm 压到 2 mm，单位长度电容怎样变？如果平行板加宽到 60 mm，数值与解析电容的偏差会增大还是减小？同轴电压加倍时，电势、场与电容各怎样变？",
-    "pitfall": "有限长平行板没有封闭的简单解析电容公式，解析 $\\epsilon_0 W/d$ 只是忽略边缘场的基准；数值电容 $97.2$ 对 $88.5$ pF/m 的 +9.8% 不是误差，而是有限宽板边缘场的贡献。外边界用 Neumann 条件近似开放空间，网格与域截断仍影响板端奇异场。同轴解析解 $2\\pi\\epsilon_0/\\ln(R_2/R_1)$ 是无限长理想同轴，二维有限长顶部/底部取解析边界，比较的只是离散误差。",
+    "pitfall": "有限长平行板没有封闭的简单解析电容公式，解析$\\epsilon_0 W/d$只是忽略边缘场的基准；数值电容$97.2$对$88.5$ pF/m 的 +9.8% 不是误差，而是有限宽板边缘场的贡献。外边界用 Neumann 条件近似开放空间，网格与域截断仍影响板端奇异场。同轴解析解$2\\pi\\epsilon_0/\\ln(R_2/R_1)$是无限长理想同轴，二维有限长顶部/底部取解析边界，比较的只是离散误差。",
     "formulas": [
       {
         "id": "f_laplace",
@@ -179,7 +179,7 @@
       {
         "id": "f_plate",
         "no": 2,
-        "latex": "C_{\\mathrm{plate}}'\\simeq\\frac{\\epsilon_0W}{d}",
+        "latex": "C_{\\text{plate}}^\\prime\\simeq\\frac{\\epsilon_0W}{d}",
         "condition": "忽略边缘场的平行板电容近似；本软件另用有限差分能量积分给出包含边缘场的结果",
         "symbols": [
           {
@@ -193,7 +193,7 @@
             "unit": "m"
           },
           {
-            "symbol": "C'",
+            "symbol": "C^\\prime",
             "meaning": "单位长度电容",
             "unit": "F/m"
           }
@@ -202,7 +202,7 @@
       {
         "id": "f_coax",
         "no": 3,
-        "latex": "C_{\\mathrm{coax}}'=\\frac{2\\pi\\epsilon_0}{\\ln(R_2/R_1)},\\qquad \\varphi(r)=\\frac{V\\ln(R_2/r)}{\\ln(R_2/R_1)}",
+        "latex": "C_{\\text{coax}}^\\prime=\\frac{2\\pi\\epsilon_0}{\\ln(R_2/R_1)},\\qquad \\varphi(r)=\\frac{V\\ln(R_2/r)}{\\ln(R_2/R_1)}",
         "condition": "无限长理想同轴电容器，内导体加电压 V，外导体接地",
         "symbols": [
           {
@@ -220,7 +220,7 @@
       {
         "id": "f_energy",
         "no": 4,
-        "latex": "C'=\\frac{2U}{V^2},\\qquad U=\\frac{\\epsilon_0}{2}\\iint|\\nabla\\varphi|^2\\,dS",
+        "latex": "C^\\prime=\\frac{2U}{V^2},\\qquad U=\\frac{\\epsilon_0}{2}\\iint|\\nabla\\varphi|^2\\,dS",
         "condition": "无自由电荷的静电能积分；数值电容由全场电势的差分梯度得到",
         "symbols": [
           {
@@ -241,13 +241,13 @@
         "id": "rf_plate",
         "caption": "有限长平行板电容器二维电势云图：板间近均匀、板端弯曲",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，121×81 网格，SOR 电势解与能量电容"
+        "source": "软件复算：phys-core 0.1.0，121x81 网格，SOR 电势解与能量电容"
       },
       {
         "id": "rf_coax",
         "caption": "同轴电容器中截面径向电场：有限差分数值与解析曲线对照",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，61×41 网格，数值与解析差 0.16%"
+        "source": "软件复算：phys-core 0.1.0，61x41 网格，数值与解析差 0.16%"
       },
       {
         "id": "rf_compare",
@@ -259,25 +259,19 @@
         "id": "rf_coax_map",
         "kind": "software_recompute",
         "caption": "同轴圆柱电容器 (r,z) 子午面电势云图：内极板高电势、外极板接地",
-        "source": "软件复算扩展：data/m31/capacitor_coax.csv；与同题学生论文的同轴电容解析/有限差分代码结果对照"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "软件复算扩展：data/m31/capacitor_coax.csv；与同轴电容解析及有限差分参考结果对照"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

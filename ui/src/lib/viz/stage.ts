@@ -1,5 +1,5 @@
 import type { ChartOptions, LineSeries } from "./chart";
-import { drawMath } from "./mathText";
+import { drawStageMath } from "./mathText";
 import type { VizTheme } from "./theme";
 import { sciTex } from "./sci";
 
@@ -23,17 +23,29 @@ export interface ReadoutSpec {
   accent?: boolean;
 }
 
+/** A line/marker sample shown with the readout legend. */
+export interface LegendSwatch {
+  label: string;
+  color?: string;
+  dash?: boolean;
+  dot?: boolean;
+}
+
 export interface ViewAdapter<R = unknown> {
   run(params: Record<string, number>): Promise<R>;
   modes?: { id: string; label: string }[];
   defaultMode?: string;
   /** Seconds for the full play-through of the cursor time, if the model is an animation. */
   duration?: number;
+  /** Label for the animation slider when the sweep variable is not time. */
+  timeLabel?: string;
   draw(ctx: CanvasRenderingContext2D, W: number, H: number, res: R, state: StageState, T: VizTheme): void;
-  charts(res: R, state: StageState, T: VizTheme): [ChartSpec, ChartSpec, ChartSpec?];
+  charts(res: R, state: StageState, T: VizTheme): ChartSpec[];
   readouts(res: R, state: StageState): ReadoutSpec[];
+  /** Optional curve/marker key placed in the same right-hand legend as the readouts. */
+  swatches?: LegendSwatch[] | ((mode: string) => LegendSwatch[]);
   /** Cursor readout label shown next to the timeline (e.g. "t = 2.4 s"). */
-  cursorLabel?(res: R, frac: number): string;
+  cursorLabel?(res: R, frac: number, mode?: string): string;
 }
 
 export interface Box {
@@ -60,7 +72,7 @@ export function grid(ctx: CanvasRenderingContext2D, box: Box, T: VizTheme, nx = 
     ctx.lineTo(box.l + box.w, y);
     ctx.stroke();
     if (yLabels && yLabels[ny - i]) {
-      drawMath(ctx, yLabels[ny - i], box.l - 6, y, { size: 13, color: T.muted, align: "right", baseline: "middle" });
+      drawStageMath(ctx, yLabels[ny - i], box.l - 6, y, { size: 13, color: T.muted, align: "right", baseline: "middle" });
     }
   }
   for (let i = 0; i <= nx; i++) {
@@ -71,7 +83,7 @@ export function grid(ctx: CanvasRenderingContext2D, box: Box, T: VizTheme, nx = 
     ctx.stroke();
     if (xLabels && xLabels[i]) {
       const align = i === 0 ? "left" : i === nx ? "right" : "center";
-      drawMath(ctx, xLabels[i], x, box.t + box.h + 13, { size: 13, color: T.muted, align, baseline: "middle" });
+      drawStageMath(ctx, xLabels[i], x, box.t + box.h + 13, { size: 13, color: T.muted, align, baseline: "middle" });
     }
   }
   ctx.strokeStyle = T.border;
@@ -87,10 +99,10 @@ export function grid(ctx: CanvasRenderingContext2D, box: Box, T: VizTheme, nx = 
 /** Axis titles are LaTeX strings drawn with the canvas math typesetter. */
 export function axisLabels(ctx: CanvasRenderingContext2D, W: number, H: number, T: VizTheme, xLabel: string, yLabel: string): void {
   ctx.save();
-  drawMath(ctx, xLabel, W / 2, H - 3, { size: 14.5, color: T.body, align: "center", baseline: "bottom" });
+  drawStageMath(ctx, xLabel, W / 2, H - 3, { size: 14.5, color: T.body, align: "center", baseline: "bottom" });
   ctx.translate(12, H / 2);
   ctx.rotate(-Math.PI / 2);
-  drawMath(ctx, yLabel, 0, 0, { size: 14.5, color: T.body, align: "center", baseline: "middle" });
+  drawStageMath(ctx, yLabel, 0, 0, { size: 14.5, color: T.body, align: "center", baseline: "middle" });
   ctx.restore();
 }
 
@@ -138,22 +150,40 @@ export function arrow(
   color: string,
   width = 2,
 ): void {
-  const ang = Math.atan2(y1 - y0, x1 - x0);
-  const head = Math.max(6, width * 3.2);
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.hypot(dx, dy);
+  if (len < 0.5) return;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+  // LaTeX \rightarrow style: slim shaft with open, gently curved barbs.
+  const head = Math.min(len * 0.45, Math.max(8, width * 4));
+  const barb = head * 0.55;
+  const shaftW = Math.max(1, width * 0.78);
+  const barbW = Math.max(1, width * 0.68);
   ctx.save();
   ctx.strokeStyle = color;
-  ctx.fillStyle = color;
-  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = shaftW;
   ctx.beginPath();
   ctx.moveTo(x0, y0);
-  ctx.lineTo(x1, y1);
+  ctx.lineTo(x1 - ux * head * 0.2, y1 - uy * head * 0.2);
   ctx.stroke();
+  const cpx = x1 - ux * head * 0.62;
+  const cpy = y1 - uy * head * 0.62;
+  const b1x = x1 - ux * head + nx * barb;
+  const b1y = y1 - uy * head + ny * barb;
+  const b2x = x1 - ux * head - nx * barb;
+  const b2y = y1 - uy * head - ny * barb;
+  ctx.lineWidth = barbW;
   ctx.beginPath();
-  ctx.moveTo(x1, y1);
-  ctx.lineTo(x1 - head * Math.cos(ang - 0.4), y1 - head * Math.sin(ang - 0.4));
-  ctx.lineTo(x1 - head * Math.cos(ang + 0.4), y1 - head * Math.sin(ang + 0.4));
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(b1x, b1y);
+  ctx.quadraticCurveTo(cpx + nx * barb * 0.22, cpy + ny * barb * 0.22, x1, y1);
+  ctx.quadraticCurveTo(cpx - nx * barb * 0.22, cpy - ny * barb * 0.22, b2x, b2y);
+  ctx.stroke();
   ctx.restore();
 }
 
@@ -196,7 +226,45 @@ export function niceTick(v: number): string {
   const a = Math.abs(v);
   if (a === 0) return "0";
   if (a >= 1e4 || a < 1e-2) return sciTex(v);
-  if (a >= 100) return v.toFixed(0);
-  if (a >= 10) return v.toFixed(1);
+  if (a >= 10) return v.toFixed(0);
+  if (a >= 1) return v.toFixed(1);
   return v.toFixed(2);
+}
+
+/** Comet-style moving marker: the complete path stays as a faint ghost and
+ *  only a short bright fading tail follows the moving head. */
+export function cometPath(
+  ctx: CanvasRenderingContext2D,
+  pts: Array<[number, number]>,
+  upto: number,
+  color: string,
+  opts: { ghost?: number; tail?: number; width?: number; head?: number; ring?: string; ghostColor?: string } = {},
+): void {
+  if (pts.length < 2) return;
+  const ghost = opts.ghost ?? 0.16;
+  const tailLen = Math.max(8, opts.tail ?? Math.round(pts.length * 0.09));
+  const head = Math.max(1, Math.min(pts.length - 1, Math.floor(upto)));
+  polyline(ctx, pts, opts.ghostColor ?? color, 1.35, { alpha: ghost });
+  const start = Math.max(0, head - tailLen);
+  const baseW = opts.width ?? 2.2;
+  ctx.save();
+  ctx.lineCap = "round";
+  for (let i = start; i < head; i++) {
+    const f = (i - start + 1) / (head - start);
+    ctx.globalAlpha = 0.08 + 0.88 * Math.pow(f, 1.8);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 0.8 + baseW * f;
+    ctx.beginPath();
+    ctx.moveTo(pts[i][0], pts[i][1]);
+    ctx.lineTo(pts[i + 1][0], pts[i + 1][1]);
+    ctx.stroke();
+  }
+  ctx.restore();
+  const p = pts[head];
+  ctx.save();
+  ctx.globalAlpha = 0.22;
+  ctx.fillStyle = color;
+  ctx.beginPath(); ctx.arc(p[0], p[1], (opts.head ?? 4.8) * 1.9, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+  dot(ctx, p[0], p[1], opts.head ?? 4.8, color, opts.ring ?? "#ffffff");
 }

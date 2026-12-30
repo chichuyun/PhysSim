@@ -4,7 +4,7 @@
   "model_id": "schwarzschild-lensing",
   "title": "史瓦西黑洞引力透镜效应的数值模拟与光线追踪",
   "chapter_id": 7,
-  "chapter": "近代物理",
+  "chapter": "相对论",
   "track": "parallel",
   "level": "standard",
   "knowledge_points": [
@@ -116,9 +116,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "采用 G=c=M=1 的单位制。零测地线轨道方程 d²u/dφ²+u=3Mu²，u=1/r；初值由远场 b 与 u=1/R 给出，RK4 固定方位角步长积分。若 u 到达视界附近判为捕获，否则越过转向点返回远场并由总方位角减去有限半径直射基线得偏折角。返回主光线轨迹、b 从2到30M的扫描、临界值3sqrt(3)M和绕行圈数。",
+    "summary": "采用 G=c=M=1 的单位制。零测地线轨道方程 d²u/dφ²+u=3Mu²，u=1/r；初值由远场 b 与 u=1/R 给出，RK4 固定方位角步长积分。光线到达视界附近判为捕获，否则越过转向点返回远场，由总方位角减去有限半径直射基线得到偏折角。临界瞄准距为$b_c=3\\sqrt{3}M$，可给出主光线轨迹、绕行圈数及$b$从$2M$到$30M$的偏折扫描。",
     "predict": "碰撞参数从30M减小到10M时偏折角怎样增大？b为什么在约5.2M两侧发生捕获/逃逸突变？临界附近的光线为什么会绕黑洞多圈？",
-    "pitfall": "仅模拟史瓦西真空球对称静态黑洞的零测地线，不含自旋Kerr、吸积盘辐射转移、等离子体折射、观测者有限频率和星系源分布；光线偏折角测量依赖有限起点R=1000M和修正基线。b在临界附近对步长非常敏感，图中扫描在b=5.2附近分辨率有限；默认图不宣称与某篇论文逐点叠图。",
+    "pitfall": "仅模拟史瓦西真空球对称静态黑洞的零测地线，不含自旋Kerr、吸积盘辐射转移、等离子体折射、观测者有限频率和星系源分布；光线偏折角测量依赖有限起点R=1000M和修正基线。b在临界附近对步长非常敏感，$b\\approx5.2$附近分辨率有限。",
     "formulas": [
       {
         "id": "f_orbit",
@@ -200,24 +200,18 @@
         "caption": "引力透镜偏折角随碰撞参数变化：临界值附近急剧增大",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

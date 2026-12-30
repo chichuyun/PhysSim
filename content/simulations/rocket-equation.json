@@ -14,7 +14,7 @@
   "params": [
     {
       "key": "m_dry",
-      "label": "结构质量 $m_{\\mathrm{dry}}$",
+      "label": "结构质量 $m_{\\text{dry}}$",
       "unit": "kg",
       "min": 50,
       "max": 2000,
@@ -23,7 +23,7 @@
     },
     {
       "key": "m_fuel",
-      "label": "燃料质量 $m_{\\mathrm{fuel}}$",
+      "label": "燃料质量 $m_{\\text{fuel}}$",
       "unit": "kg",
       "min": 50,
       "max": 2000,
@@ -75,7 +75,7 @@
         "mass_flow": 6,
         "exhaust_speed": 3000
       },
-      "description": "重力损失更大,但理想 $\\Delta v$ 更高"
+      "description": "重力损失更大,但理想$\\Delta v$更高"
     },
     {
       "id": "heavy",
@@ -121,9 +121,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "单级火箭竖直起飞,燃料以恒定流率燃烧并以相对速度 $u$ 向后喷出;燃料耗尽后火箭在重力下继续上升到最高点。对照齐奥尔科夫斯基理想速度增量与带重力的实际燃尽速度,观察重力损失。",
-    "predict": "质量比从 2.5 增到 4 时,理想 $\\Delta v$ 增加多少?质量流率加倍时重力损失如何变化?",
-    "pitfall": "齐奥尔科夫斯基公式忽略重力与阻力,只是上限;燃烧越快重力损失 $g\\,t_b$ 越小但初始推力与过载越大;燃料耗尽后高度仍在增加。",
+    "summary": "单级火箭竖直起飞,燃料以恒定流率燃烧并以相对速度$u$向后喷出;燃料耗尽后火箭在重力下继续上升到最高点。齐奥尔科夫斯基理想速度增量与带重力的实际燃尽速度之差体现重力损失。",
+    "predict": "质量比从 2.5 增到 4 时,理想$\\Delta v$增加多少?质量流率加倍时重力损失如何变化?",
+    "pitfall": "齐奥尔科夫斯基公式忽略重力与阻力,只是上限;燃烧越快重力损失$g\\,t_b$越小但初始推力与过载越大;燃料耗尽后高度仍在增加。",
     "formulas": [
       {
         "id": "f_motion",
@@ -152,7 +152,7 @@
         "id": "f_tsiolkovsky",
         "no": 2,
         "latex": "\\Delta v=u\\ln\\frac{m_0}{m_f}",
-        "condition": "无外力(无重力、无阻力);$m_0$ 初始总质量,$m_f$ 结构质量",
+        "condition": "无外力(无重力、无阻力);$m_0$初始总质量,$m_f$结构质量",
         "symbols": [
           {
             "symbol": "Delta v",
@@ -193,27 +193,27 @@
     "result_figures": [
       {
         "id": "rf_velocity_altitude",
-        "caption": "速度 $v(t)$ 与高度 $h(t)$:燃烧 50 s 后滑行至 201.6 km 最高点",
+        "caption": "速度$v(t)$与高度$h(t)$:燃烧 50 s 后滑行至 201.6 km 最高点",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0,RK4 dt=0.002 s"
       },
       {
         "id": "rf_gravity_loss",
-        "caption": "理想 $\\Delta v$、实际燃尽速度与重力损失随质量流率的变化",
+        "caption": "理想$\\Delta v$、实际燃尽速度与重力损失随质量流率的变化",
         "kind": "sweep_or_validation",
         "source": "软件复算与参数扫描:phys-core 0.1.0"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

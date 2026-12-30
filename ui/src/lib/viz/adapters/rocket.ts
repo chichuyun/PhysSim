@@ -1,7 +1,101 @@
 import { runModel } from "../../models";
 import type { RocketResult } from "../../models/types";
-import { drawMath } from "../mathText";
-import { sampleAt, type ViewAdapter } from "../stage";
+import { bounds, indexAt, sampleAt, type ChartSpec, type ViewAdapter } from "../stage";
+import type { VizTheme } from "../theme";
+
+function niceKmStep(apogeeM: number): number {
+  const km = Math.max(1, apogeeM / 1000);
+  const steps = [5, 10, 20, 25, 50, 100, 150, 200, 250, 500, 1000];
+  let best = steps[0];
+  let bestErr = Infinity;
+  for (const s of steps) {
+    const err = Math.abs(km / s - 5);
+    if (err < bestErr - 1e-9) {
+      best = s;
+      bestErr = err;
+    }
+  }
+  return best;
+}
+
+/**
+ * Time histories keep the complete run as a thick translucent background
+ * curve and grow a thin solid line of the same colour with the animation
+ * cursor. Axis limits are taken from the complete run so they do not jump.
+ * Order: acceleration, velocity, altitude.
+ */
+export function rocketCharts(res: RocketResult, frac: number, T: VizTheme): [ChartSpec, ChartSpec, ChartSpec] {
+  const n = res.t.length;
+  const idx = indexAt(n, frac);
+  const upto = Math.min(n, Math.max(2, idx + 1));
+  const xs = res.t.slice(0, upto);
+  const now = res.t[idx] ?? 0;
+  const xMax = res.t[n - 1] ?? 0;
+  const hKm = res.h.map((h) => h / 1000);
+  const [aLo, aHi] = bounds(res.a, 0.08);
+  const [vLo, vHi] = bounds(res.v, 0.08);
+  const [hLo, hHi] = bounds(hKm, 0.08);
+  const accelColor = T.energy ?? T.external;
+  return [
+    {
+      title: "加速度 - 时间",
+      hint: "曲线随当前时刻延伸",
+      series: [
+        { x: res.t, y: res.a, color: accelColor, width: 4, alpha: 0.2 },
+        { x: xs, y: res.a.slice(0, upto), color: accelColor, width: 1.8 },
+      ],
+      opts: {
+        xLabel: "t\\,/\\,\\text{s}",
+        yLabel: "a\\,/\\,(\\text{m/s}^2)",
+        legend: false,
+        xMin: 0,
+        xMax,
+        yMin: aLo,
+        yMax: aHi,
+        markerX: now,
+        pad: { l: 78 },
+      },
+    },
+    {
+      title: "速度 - 时间",
+      hint: "曲线随当前时刻延伸",
+      series: [
+        { x: res.t, y: res.v, color: T.speed, width: 4, alpha: 0.2 },
+        { x: xs, y: res.v.slice(0, upto), color: T.speed, width: 1.8 },
+      ],
+      opts: {
+        xLabel: "t\\,/\\,\\text{s}",
+        yLabel: "v\\,/\\,(\\text{m/s})",
+        legend: false,
+        xMin: 0,
+        xMax,
+        yMin: vLo,
+        yMax: vHi,
+        markerX: now,
+        pad: { l: 78 },
+      },
+    },
+    {
+      title: "高度 - 时间",
+      hint: "曲线随当前时刻延伸",
+      series: [
+        { x: res.t, y: hKm, color: T.external, width: 4, alpha: 0.2 },
+        { x: xs, y: hKm.slice(0, upto), color: T.external, width: 1.8 },
+      ],
+      opts: {
+        xLabel: "t\\,/\\,\\text{s}",
+        yLabel: "h\\,/\\,\\text{km}",
+        legend: false,
+        xMin: 0,
+        xMax,
+        yMin: hLo,
+        yMax: hHi,
+        markerX: now,
+        pad: { l: 78 },
+      },
+    },
+  ];
+}
 
 export const rocketAdapter: ViewAdapter<RocketResult> = {
   duration: 3.6,
@@ -36,17 +130,18 @@ export const rocketAdapter: ViewAdapter<RocketResult> = {
     const apogee = Math.max(res.apogee, 1);
     const flightY = (hh: number) => groundY - 18 - (hh / apogee) * (H - 92);
     ctx.fillStyle = T.muted;
-    ctx.font = `10px ${T.fontLatin}, ${T.fontSong}`;
+    ctx.font = `13px ${T.fontLatin}, ${T.fontSong}`;
     ctx.textAlign = "right";
-    for (let k = 0; k <= 4; k++) {
-      const hh = (apogee * k) / 4;
-      const py = flightY(hh);
+    const kmStep = niceKmStep(apogee);
+    const maxTickKm = Math.floor(apogee / 1000 + 1e-9);
+    for (let km = 0; km <= maxTickKm; km += kmStep) {
+      const py = flightY(km * 1000);
       ctx.strokeStyle = T.grid;
       ctx.beginPath();
-      ctx.moveTo(40, py);
+      ctx.moveTo(74, py);
       ctx.lineTo(W - 120, py);
       ctx.stroke();
-      ctx.fillText(`${(hh / 1000).toFixed(hh > 5000 ? 0 : 1)} km`, 36, py);
+      ctx.fillText(`${km} km`, 66, py);
     }
     ctx.textAlign = "left";
     // trajectory path
@@ -120,35 +215,8 @@ export const rocketAdapter: ViewAdapter<RocketResult> = {
     ctx.fillRect(-11, 8, 5, 10);
     ctx.fillRect(6, 8, 5, 10);
     ctx.restore();
-    // side readout
-    const tx = W * 0.70;
-    const y0 = H * 0.22;
-    drawMath(ctx, `t = ${t.toFixed(1)}\\,\\mathrm{s}`, tx, y0, { size: 15.5, color: T.body });
-    drawMath(ctx, `v = ${v.toFixed(0)}\\,\\mathrm{m/s}`, tx, y0 + 24, { size: 15.5, color: T.body });
-    drawMath(ctx, `h = ${(h / 1000).toFixed(1)}\\,\\mathrm{km}`, tx, y0 + 48, { size: 15.5, color: T.body });
-    drawMath(ctx, `m = ${m.toFixed(0)}\\,\\mathrm{kg}`, tx, y0 + 72, { size: 15.5, color: T.body });
-    drawMath(ctx, `a = ${a.toFixed(1)}\\,\\mathrm{m/s^2}`, tx, y0 + 96, { size: 15.5, color: T.body });
-    drawMath(ctx, burning ? "\\text{燃烧中(推力恒定)}" : "\\text{滑行段(仅重力)}", tx, y0 + 124, { size: 15, color: T.body });
-    // thrust bar
-    const bw = W * 0.20;
-    const fracA = Math.max(0, Math.min(1, a / Math.max(1e-6, res.max_accel)));
-    ctx.fillStyle = "rgba(148,163,184,0.25)";
-    ctx.fillRect(tx, y0 + 150, bw, 8);
-    ctx.fillStyle = burning ? T.external : T.muted;
-    ctx.fillRect(tx, y0 + 150, bw * fracA, 8);
   },
-  charts: (res, _state, T) => [
-    {
-      title: "速度 — 时间",
-      series: [{ x: res.t, y: res.v, color: T.speed, width: 1.8 }],
-      opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "v\\,/\\,(\\mathrm{m/s})", legend: false },
-    },
-    {
-      title: "高度 — 时间",
-      series: [{ x: res.t, y: res.h.map((h) => h / 1000), color: T.external, width: 1.8 }],
-      opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "h\\,/\\,\\mathrm{km}", legend: false },
-    },
-  ],
+  charts: (res, state, T) => rocketCharts(res, state.frac, T),
   readouts: (res, state) => {
     const frac = state.frac;
     const v = sampleAt(res.v, frac);
@@ -159,10 +227,10 @@ export const rocketAdapter: ViewAdapter<RocketResult> = {
       { label: "$v$", value: v.toFixed(0), unit: "m/s" },
       { label: "$h$", value: (h / 1000).toFixed(1), unit: "km" },
       { label: "$m$", value: m.toFixed(0), unit: "kg" },
-      { label: "$a$", value: a.toFixed(1), unit: "$\\mathrm{m/s^2}$" },
+      { label: "$a$", value: a.toFixed(1), unit: "$\\text{m/s}^{2}$" },
       { label: "理想 $\\Delta v$", value: res.delta_v_ideal.toFixed(0), unit: "m/s", accent: true },
       { label: "重力损失", value: res.gravity_loss.toFixed(0), unit: "m/s" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(res.t[res.t.length - 1] * frac).toFixed(1)}\\ \\mathrm{s}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t[res.t.length - 1] * frac).toFixed(1)}\\ \\text{s}$`,
 };

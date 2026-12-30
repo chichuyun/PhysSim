@@ -1,5 +1,6 @@
 import { runModel } from "../../models";
 import type { MercuryResult } from "../../models/types";
+import { revealSeries } from "../chart";
 import { dot, indexAt, niceTick, polyline, type ViewAdapter } from "../stage";
 import { sciLabel } from "../sci";
 
@@ -33,10 +34,9 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
     // A small radial line makes the turning of the perihelion direction visible under the default display boost.
     const pa = Math.atan2(res.y[idx], res.x[idx]);
     ctx.save(); ctx.strokeStyle = T.external; ctx.globalAlpha = .55; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(0) + Math.cos(pa) * R * s, py(0) - Math.sin(pa) * R * s); ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.fillStyle = T.body; ctx.font = `13px ${T.fontSong}`; ctx.textAlign = "left"; ctx.fillText(`GR 进动视觉放大 ×${res.boost.toFixed(0)}(用于观察，读数同时给出等效值)`, 16, 20); ctx.fillText(`真实 GR 进动 ≈ ${res.analytic_arcsec_per_century_gr1.toFixed(2)}″/世纪；勾选关闭 GR 可对照无进动轨道`, 16, 40); ctx.restore();
     void niceTick;
   },
-  charts: (res, _state, T) => {
+  charts: (res, state, T) => {
     const theta = res.perihelion_theta;
     const orbits: number[] = [];
     const shift: number[] = [];
@@ -49,19 +49,28 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
       shift.push(sec);
       expect.push(i * perOrbit * k);
     }
+    const progress = Math.max(0, Math.min(1, state.frac)) * res.orbit_count;
+    let reached = 0;
+    for (const th of theta) {
+      if (th <= 2 * Math.PI * progress + 1e-9) reached++;
+    }
+    const upto = Math.min(theta.length, Math.max(2, reached));
+    const markerX = Math.min(Math.max(0, orbits.length - 1), progress);
     return [
       {
         title: "近日点角累积偏移(角秒)",
-        series: [{ x: orbits, y: shift, color: T.speed, width: 1.4, points: true }],
-        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(^{\\prime\\prime})", legend: false },
+        hint: "随轨道推进逐步绘出",
+        series: revealSeries([{ x: orbits, y: shift, color: T.speed, width: 1.4, points: true }], upto),
+        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(^{\\prime\\prime})", legend: false, markerX },
       },
       {
         title: "实测累积 vs 解析线性(角秒)",
-        series: [
-          { x: orbits, y: shift, color: T.speed, width: 1.5, label: "\\text{实测}" },
-          { x: orbits, y: expect, color: T.error, width: 1.2, dash: true, label: "\\text{解析斜率}" },
-        ],
-        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(^{\\prime\\prime})", legend: true },
+        hint: "随轨道推进逐步绘出",
+        series: revealSeries([
+          { x: orbits, y: shift, color: T.speed, width: 1.5, label: "$\\text{实测}$" },
+          { x: orbits, y: expect, color: T.error, width: 1.2, dash: true, label: "$\\text{解析斜率}$" },
+        ], upto),
+        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(^{\\prime\\prime})", legend: true, markerX },
       },
     ];
   },

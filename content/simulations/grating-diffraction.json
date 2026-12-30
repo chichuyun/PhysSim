@@ -18,7 +18,7 @@
       "unit": "nm",
       "min": 400,
       "max": 700,
-      "default": 632.8,
+      "default": 400,
       "step": 1
     },
     {
@@ -79,9 +79,9 @@
   "presets": [
     {
       "id": "default",
-      "label": "d=4 μm，a=2 μm，N=1000",
+      "label": "$d=4\\ \\mu\\text{m}$，$a=2\\ \\mu\\text{m}$，$N=1000$",
       "params": {
-        "wavelength_nm": 632.8,
+        "wavelength_nm": 400,
         "period_um": 4,
         "slit_width_um": 2,
         "n_slits": 1000,
@@ -92,35 +92,35 @@
     },
     {
       "id": "more-slits",
-      "label": "N=3000",
+      "label": "$N=3000$",
       "params": {
         "n_slits": 3000
       }
     },
     {
       "id": "narrow",
-      "label": "更窄缝 a=0.5 μm",
+      "label": "更窄缝 $a=0.5\\ \\mu\\text{m}$",
       "params": {
         "slit_width_um": 0.5
       }
     },
     {
       "id": "red",
-      "label": "波长400 nm",
+      "label": "蓝紫光 $400\\ \\text{nm}$",
       "params": {
         "wavelength_nm": 400
       }
     },
     {
       "id": "wide",
-      "label": "观察±60°",
+      "label": "观察 $\\pm 60^\\circ$",
       "params": {
         "angle_span_deg": 60
       }
     },
     {
       "id": "coarser",
-      "label": "更粗光栅8 μm",
+      "label": "更粗光栅 $8\\ \\mu\\text{m}$",
       "params": {
         "period_um": 8
       }
@@ -165,9 +165,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "沿角度的光栅强度由单缝衍射因子与N缝多光束干涉因子相乘：I=(sinβ/β)²[sin(Nα)/sinα]²/N²，α=πd sinθ/λ，β=πa sinθ/λ。软件同时列出主极大角、缺级级次与mN分辨本领；主极大周期由光栅方程d sinθ=mλ给出，d/a为整数时相应级次缺级。",
+    "summary": "沿角度的光栅强度由单缝衍射因子与N缝多光束干涉因子相乘：I=(sinβ/β)²[sin(Nα)/sinα]²/N²，α=πd sinθ/λ，β=πa sinθ/λ。主极大角、缺级级次与分辨本领$R=mN$由光栅结构决定；光栅方程$d\\sin\\theta=m\\lambda$给出主极大位置，$d/a$为整数时相应级次缺级。",
     "predict": "光栅常数加倍时同级衍射角怎样变？缝数从1000增到3000时主极大宽度和分辨本领怎样变？当d/a=2时哪些级次消失？",
-    "pitfall": "光强公式是理想单色、远场、等宽无限长狭缝标量衍射；实际光栅还有闪耀角、相位台阶、有限深度、偏振与吸收。主极大数学上是极窄的sinc峰，需足够密集角采样才能捕捉峰值；本内核默认采样12000点，并额外给出精确主极大角用于检查。分辨本领R=mN是理想无吸收、两波长相干判据；缺级条件是d/a为整数时对应m为该整数倍数。",
+    "pitfall": "光强公式是理想单色、远场、等宽无限长狭缝标量衍射；实际光栅还有闪耀角、相位台阶、有限深度、偏振与吸收。主极大数学上是极窄的 sinc 峰，实际观测受角度分辨率限制。分辨本领R=mN是理想无吸收、两波长相干判据；缺级条件是d/a为整数时对应m为该整数倍数。",
     "formulas": [
       {
         "id": "f_intensity",
@@ -248,14 +248,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

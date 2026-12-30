@@ -88,7 +88,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "默认 8 V 励磁、10 kHz 铝板",
+      "label": "默认 $8\\ \\text{V}$ 励磁、$10\\ \\text{kHz}$ 铝板",
       "params": {
         "voltage_v": 8,
         "turns": 200,
@@ -102,42 +102,42 @@
     },
     {
       "id": "higher-voltage",
-      "label": "励磁 16 V",
+      "label": "励磁 $16\\ \\text{V}$",
       "params": {
         "voltage_v": 16
       }
     },
     {
       "id": "lower-frequency",
-      "label": "5 kHz",
+      "label": "$5\\ \\text{kHz}$",
       "params": {
         "frequency_hz": 5000
       }
     },
     {
       "id": "higher-frequency",
-      "label": "20 kHz",
+      "label": "$20\\ \\text{kHz}$",
       "params": {
         "frequency_hz": 20000
       }
     },
     {
       "id": "thicker",
-      "label": "4 mm 铝板",
+      "label": "$4\\ \\text{mm}$ 铝板",
       "params": {
         "thickness_mm": 4
       }
     },
     {
       "id": "higher-sigma",
-      "label": "更高电导率 50 MS/m",
+      "label": "更高电导率 $50\\ \\text{MS/m}$",
       "params": {
         "sigma_ms_m": 50
       }
     },
     {
       "id": "lower-inductance",
-      "label": "电感减半 0.025 H",
+      "label": "电感减半 $0.025\\ \\text{H}$",
       "params": {
         "inductance_h": 0.025
       }
@@ -192,7 +192,7 @@
     "ghost": true
   },
   "info": {
-    "summary": "第一部分是电磁铁 RL 励磁：电压 U 加在电阻 R、电感 L 的线圈上，i(t)=U/R[1-exp(-Rt/L)]，气隙磁场近似 B=μ0Ni/(2g)。第二部分是频率为 f 的表面交变磁场向厚度 d 的铝板内部扩散，用复数扩散解 B(z)=B_s cosh(kz)/cosh(kd/2)、k=(1+i)/δ 计算场、涡流密度、相位滞后与单位面积损耗。",
+    "summary": "第一部分是电磁铁 RL 励磁：电压$U$加在电阻$R$、电感$L$的线圈上，$i(t)=U/R\\,[1-e^{-Rt/L}]$，气隙磁场近似$B\\approx\\mu_0 N i/(2g)$。第二部分是频率为$f$的表面交变磁场向厚度$d$的铝板内部扩散，用复数扩散解$B(z)=B_s\\cosh(kz)/\\cosh(kd/2)$、$k=(1+i)/\\delta$计算场、涡流密度、相位滞后与单位面积损耗。",
     "predict": "励磁电压增大时电流、磁场和最终磁能怎样变化？频率升高时趋肤深度、板中心场和涡流损耗分别怎样变化？铝板增厚时屏蔽是增强还是减弱？",
     "pitfall": "电磁铁模型是集总 RL 加两气隙近似，没有铁芯磁滞、饱和、漏磁与气隙边缘场。扩散部分是线性均质无限大平板的一维谐波解，铝磁导率取真空；B 表示与板面平行的切向磁感应强度，边界两侧同为 B_s。默认 2 mm 板在 10 kHz 下 δ=0.851 mm，中心场仍为表面的66%，不是完全屏蔽。涡流损耗为时间平均，未包含温升、非线性电导率或相邻结构。",
     "formulas": [
@@ -223,7 +223,7 @@
         "id": "f_gap",
         "no": 2,
         "latex": "B_{\\rm gap}\\simeq\\frac{\\mu_0 N i}{2g}",
-        "condition": "忽略铁芯磁阻与漏磁，按两处气隙近似；N 为匝数，g 为单处气隙长度",
+        "condition": "忽略铁芯磁阻与漏磁，按两处气隙近似；$N$为匝数，$g$为单处气隙长度",
         "symbols": [
           {
             "symbol": "N",
@@ -241,7 +241,7 @@
         "id": "f_skin",
         "no": 3,
         "latex": "\\delta=\\sqrt{\\frac{1}{\\pi f\\mu_0\\sigma}}",
-        "condition": "良导体准静态近似趋肤深度",
+        "condition": "良导体准静态近似趋肤深度，$\\mu_0$为真空磁导率",
         "symbols": [
           {
             "symbol": "f",
@@ -259,7 +259,7 @@
         "id": "f_diff",
         "no": 4,
         "latex": "B(z)=B_s\\frac{\\cosh(kz)}{\\cosh(kd/2)},\\qquad k=\\frac{1+i}{\\delta}",
-        "condition": "线性均质平板的一维谐波磁扩散解；板中心 z=0，表面 z=±d/2 固定为同相位 B_s",
+        "condition": "线性均质平板的一维谐波磁扩散解；板中心$z=0$，表面$z=\\pm d/2$固定为同相位$B_s$",
         "symbols": [
           {
             "symbol": "d",
@@ -291,25 +291,19 @@
         "id": "rf_frequency",
         "caption": "频率升高使屏蔽增强、涡流损耗增大",
         "kind": "sweep_or_validation",
-        "source": "软件复算与扫描：phys-core 0.1.0，500 Hz 到 20 kHz 六个频率点"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "软件复算与扫描：phys-core 0.1.0，500 Hz 到$20\\ \\text{kHz}$六个频率点"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

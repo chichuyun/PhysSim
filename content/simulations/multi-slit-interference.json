@@ -53,8 +53,8 @@
       "label": "观察半角",
       "unit": "°",
       "min": 0.1,
-      "max": 5,
-      "default": 2,
+      "max": 20,
+      "default": 8.0,
       "step": 0.1
     },
     {
@@ -70,42 +70,63 @@
   "presets": [
     {
       "id": "double",
-      "label": "双缝 d=6 μm，a=2 μm",
+      "label": "双缝 $d=6\\ \\mu\\text{m}$，$a=2\\ \\mu\\text{m}$",
       "params": {
         "wavelength_nm": 532,
         "separation_um": 6,
         "slit_width_um": 2,
         "slits": 2,
-        "angle_span_deg": 2,
+        "angle_span_deg": 8.0,
         "samples": 800
       }
     },
     {
-      "id": "three",
-      "label": "三缝",
-      "params": {
-        "slits": 3
-      }
-    },
-    {
-      "id": "six",
-      "label": "六缝",
-      "params": {
-        "slits": 6
-      }
-    },
-    {
       "id": "red",
-      "label": "红光 630 nm",
+      "label": "红光 $630\\ \\text{nm}$",
       "params": {
         "wavelength_nm": 630
       }
     },
     {
-      "id": "wide",
-      "label": "更大缝距",
+      "id": "orange",
+      "label": "橙光 $600\\ \\text{nm}$",
       "params": {
-        "separation_um": 10
+        "wavelength_nm": 600
+      }
+    },
+    {
+      "id": "yellow",
+      "label": "黄光 $580\\ \\text{nm}$",
+      "params": {
+        "wavelength_nm": 580
+      }
+    },
+    {
+      "id": "green",
+      "label": "绿光 $530\\ \\text{nm}$",
+      "params": {
+        "wavelength_nm": 530
+      }
+    },
+    {
+      "id": "cyan",
+      "label": "青光 $490\\ \\text{nm}$",
+      "params": {
+        "wavelength_nm": 490
+      }
+    },
+    {
+      "id": "blue",
+      "label": "蓝光 $460\\ \\text{nm}$",
+      "params": {
+        "wavelength_nm": 460
+      }
+    },
+    {
+      "id": "violet",
+      "label": "紫光 $420\\ \\text{nm}$",
+      "params": {
+        "wavelength_nm": 420
       }
     }
   ],
@@ -142,9 +163,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "把每个狭缝当作等振幅同频点源，按远场光程差 δ=d sinθ 得到相位 2πδ/λ；N 个复振幅矢量求和并与单缝宽度 a 的 sinc² 包络相乘。返回归一化强度与复振幅实部/虚部，展示相干矢量叠加如何形成主极大、次极大与缺级。",
+    "summary": "把每个狭缝当作等振幅同频点源，按远场光程差 δ=d sinθ 得到相位 2πδ/λ；N 个复振幅矢量求和并与单缝宽度 a 的 sinc² 包络相乘。相干矢量叠加形成主极大、次极大与缺级。",
     "predict": "缝间距增大时条纹间距怎样变？把双缝改为六缝，主极大宽度和次极大数量怎样变？缝宽增大到接近缝间距时哪些级次消失？",
-    "pitfall": "强度公式是标量相干叠加，假设单色、远场 Fraunhofer、狭缝等宽且完全相干，不考虑偏振、缝间耦合或有限缝厚。多缝主极大峰值归一后仍为1，但宽度按1/N变窄；单缝包络乘上后会压低或去掉部分级次。采样点数若为偶数中心角可能不正好是0，内核会将角点数取奇数以包含中心。",
+    "pitfall": "强度公式是标量相干叠加，假设单色、远场 Fraunhofer、狭缝等宽且完全相干，不考虑偏振、缝间耦合或有限缝厚。多缝主极大峰值归一后仍为1，但宽度按1/N变窄；单缝包络乘上后会压低或去掉部分级次。采样点数若为偶数，中心角可能不落在采样点上，需显式包含 0°。",
     "formulas": [
       {
         "id": "f_phase",
@@ -208,24 +229,18 @@
         "caption": "双缝复振幅在复平面上的轨迹",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/m33_verification.json"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

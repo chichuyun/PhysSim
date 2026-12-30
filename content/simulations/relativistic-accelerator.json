@@ -4,7 +4,7 @@
   "model_id": "relativistic-accelerator",
   "title": "相对论动力学与质能关系",
   "chapter_id": 7,
-  "chapter": "近代物理",
+  "chapter": "相对论",
   "track": "parallel",
   "level": "standard",
   "knowledge_points": [
@@ -143,7 +143,7 @@
   "info": {
     "summary": "以c=1的自然单位把能量、动量都用MeV表示。总能量E=K+mc²、动量p=sqrt(K(K+2mc²))、速度β=p/E。均匀加速段内场力F=qU/L；用RK4积分 dp/dt=F、dx/dt=β(p)，直到x达到L，记录时间、位置、动能、动量与β轨迹；与解析总能Kf=K0+qU及βf=pf/Ef比较，并扫描加速电压。",
     "predict": "电子经200 kV升压后动能增加多少MeV？为什么动能可以超过静能，而速度β始终小于1？同一电压下质子与电子谁更快？",
-    "pitfall": "固定靶点、一维匀强有效加速场、忽略辐射反作用、空间电荷、磁聚焦与边缘场；电子始终是非约束经典点粒子，未处理量子隧穿或真空击穿。用c=1单位时时间单位m/c，图中横轴已标为m/c；E=p²/(2m)等牛顿公式不适用于本模型的高能区。",
+    "pitfall": "固定靶点、一维匀强有效加速场、忽略辐射反作用、空间电荷、磁聚焦与边缘场；电子始终是非约束经典点粒子，未处理量子隧穿或真空击穿。用c=1单位时时间单位m/c，横轴以 m/c 为时间单位；E=p²/(2m) 等牛顿公式不适用于高能区。",
     "formulas": [
       {
         "id": "f_total",
@@ -229,14 +229,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

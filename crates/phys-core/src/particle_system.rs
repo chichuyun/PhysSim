@@ -21,11 +21,11 @@ impl Default for ParticleSystemParams {
     fn default() -> Self {
         Self {
             m1: 2.0,
-            m2: 1.0,
+            m2: 1.8,
             k: 40.0,
             l0: 0.6,
-            v1_0: 0.0,
-            v2_0: 1.2,
+            v1_0: 0.8,
+            v2_0: -0.8,
             f_ext: 0.0,
             t_end: 3.0,
         }
@@ -77,8 +77,8 @@ fn validate(p: &ParticleSystemParams) -> Result<(), String> {
     if !(-20.0..=20.0).contains(&p.f_ext) {
         return Err("外力超出范围 -20 到 20 N".into());
     }
-    if !(0.3..=8.0).contains(&p.t_end) {
-        return Err("模拟时长超出范围 0.3-8 s".into());
+    if !(0.3..=20.0).contains(&p.t_end) {
+        return Err("模拟时长超出范围 0.3-20 s".into());
     }
     Ok(())
 }

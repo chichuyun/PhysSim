@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "carnot-refrigerator",
   "model_id": "carnot-refrigerator",
-  "title": "卡诺循环、制冷机与热力学第二定律",
+  "title": "热力学循环、制冷机与热力学第二定律",
   "chapter_id": 3,
   "chapter": "热力学与气体动理论",
   "track": "main",
@@ -155,14 +155,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "一摩尔理想气体在高温 $T_h$ 与低温 $T_c$ 之间经历两条等温线与两条绝热线组成的卡诺循环。计算等温膨胀比 $r$ 对应的吸热、放热、净功、卡诺效率与可逆/实际制冷系数；引入不可逆损失比例后，热机少做功并向冷源多放热，而制冷机移走同样 $Q_c$ 需多输入功，两条支路分别满足 $S_{\\mathrm{gen}}>0$，检验第二定律。",
-    "predict": "保持 $T_h=600$ K，把 $T_c$ 从 300 K 降到 250 K，卡诺效率与制冷系数各怎样变？损失比例为 0.3 时，制冷系数与热泵系数为何同时下降、熵产生在哪里？",
-    "pitfall": "卡诺效率 $1-T_c/T_h$ 只依赖两热源温度，与工质和 $r$ 无关；$r$ 改变一次循环的吸、放热量和净功大小。制冷系数和热泵系数不是效率，不能大于 1 就判断违反能量守恒。不可逆损失要分支处理：热机 $W_{\\mathrm{out}}<W_{\\mathrm{rev}}$ 并向冷源多放热；制冷机移走同样 $Q_c$ 需 $W_{\\mathrm{in}}>W_{\\mathrm{rev}}$，此时 $\\mathrm{COP}_h=1+\\mathrm{COP}_c$ 而不是把可逆热泵系数简单乘 $1-\\lambda_s$。两支路均有 $S_{\\mathrm{gen}}>0$；可逆时工质和宇宙总熵变均为 0。",
+    "summary": "一摩尔理想气体在高温$T_h$与低温$T_c$之间经历两条等温线与两条绝热线组成的卡诺循环。计算等温膨胀比$r$对应的吸热、放热、净功、卡诺效率与可逆/实际制冷系数；引入不可逆损失比例后，热机少做功并向冷源多放热，而制冷机移走同样$Q_c$需多输入功，两条支路分别满足$S_{\\text{gen}}>0$，检验第二定律。参数设置中的循环按钮可在卡诺、奥托、狄塞尔、布雷顿与斯特林循环之间切换，上方$p$-$V$与$T$-$S$图、下方内能、热量和做功曲线及热效率读数会同步更新；默认显示卡诺循环。",
+    "predict": "保持$T_h=600$ K，把$T_c$从 300 K 降到 250 K，卡诺效率与制冷系数各怎样变？损失比例为 0.3 时，制冷系数与热泵系数为何同时下降、熵产生在哪里？",
+    "pitfall": "卡诺效率$1-T_c/T_h$只依赖两热源温度，与工质和$r$无关；$r$改变一次循环的吸、放热量和净功大小。制冷系数和热泵系数不是效率，不能大于 1 就判断违反能量守恒。不可逆损失要分支处理：热机$W_{\\text{out}}<W_{\\text{rev}}$并向冷源多放热；制冷机移走同样$Q_c$需$W_{\\text{in}}>W_{\\text{rev}}$，此时$\\text{COP}_h=1+\\text{COP}_c$而不是把可逆热泵系数简单乘$1-\\lambda_s$。两支路均有$S_{\\text{gen}}>0$；可逆时工质和宇宙总熵变均为 0。",
     "formulas": [
       {
         "id": "f_eff",
         "no": 1,
-        "latex": "\\eta_{\\mathrm{C}}=1-\\frac{T_c}{T_h},\\qquad \\eta=\\frac{W}{Q_h}=(1-\\lambda_s)\\eta_{\\mathrm{C}}",
+        "latex": "\\eta_{\\text{C}}=1-\\frac{T_c}{T_h},\\qquad \\eta=\\frac{W}{Q_h}=(1-\\lambda_s)\\eta_{\\text{C}}",
         "condition": "可逆卡诺热机；λ_s 为相对可逆功的不可逆损失比例",
         "symbols": [
           {
@@ -185,16 +185,16 @@
       {
         "id": "f_cop",
         "no": 2,
-        "latex": "\\mathrm{COP}_{c,\\mathrm{rev}}=\\frac{T_c}{T_h-T_c},\\qquad \\mathrm{COP}_{h,\\mathrm{rev}}=\\frac{T_h}{T_h-T_c}",
-        "condition": "可逆卡诺制冷机与热泵；制冷支路 $\\mathrm{COP}_c=\\mathrm{COP}_{c,\\mathrm{rev}}(1-\\lambda_s)$，$\\mathrm{COP}_h=1+\\mathrm{COP}_c$",
+        "latex": "\\text{COP}_{c,\\text{rev}}=\\frac{T_c}{T_h-T_c},\\qquad \\text{COP}_{h,\\text{rev}}=\\frac{T_h}{T_h-T_c}",
+        "condition": "可逆卡诺制冷机与热泵；制冷支路$\\text{COP}_c=\\text{COP}_{c,\\text{rev}}(1-\\lambda_s)$，$\\text{COP}_h=1+\\text{COP}_c$",
         "symbols": [
           {
-            "symbol": "\\mathrm{COP}_c",
+            "symbol": "\\text{COP}_c",
             "meaning": "制冷系数",
             "unit": "1"
           },
           {
-            "symbol": "\\mathrm{COP}_h",
+            "symbol": "\\text{COP}_h",
             "meaning": "热泵系数",
             "unit": "1"
           }
@@ -203,8 +203,8 @@
       {
         "id": "f_q",
         "no": 3,
-        "latex": "Q_h=RT_h\\ln r,\\qquad Q_c=RT_c\\ln r,\\qquad W_{\\mathrm{rev}}=R(T_h-T_c)\\ln r",
-        "condition": "1 mol 理想气体，等温膨胀比 $r=V_2/V_1=V_3/V_4$；两条绝热线可逆",
+        "latex": "\\begin{aligned}\n&Q_h=RT_h\\ln r,\\qquad Q_c=RT_c\\ln r,\\\\\\\\\n&\\qquad W_{\\text{rev}}=R(T_h-T_c)\\ln r\n\\end{aligned}",
+        "condition": "1 mol 理想气体，等温膨胀比$r=V_2/V_1=V_3/V_4$；两条绝热线可逆",
         "symbols": [
           {
             "symbol": "r",
@@ -226,8 +226,8 @@
       {
         "id": "f_loss",
         "no": 4,
-        "latex": "W_{\\mathrm{out}}=W_{\\mathrm{rev}}(1-\\lambda_s),\\qquad W_{\\mathrm{in}}=\\frac{W_{\\mathrm{rev}}}{1-\\lambda_s},\\qquad \\mathrm{COP}_c=\\frac{Q_c}{W_{\\mathrm{in}}},\\qquad \\mathrm{COP}_h=1+\\mathrm{COP}_c",
-        "condition": "热机支路向冷源多放热；制冷支路移走同样 $Q_c$ 而多输入功。两支路分别检查 $S_{\\mathrm{gen}}\\ge0$，可逆时取等号",
+        "latex": "\\begin{aligned}\n&W_{\\text{out}}=W_{\\text{rev}}(1-\\lambda_s),\\quad W_{\\text{in}}=\\frac{W_{\\text{rev}}}{1-\\lambda_s},\\\\\\\\\n&\\text{COP}_c=\\frac{Q_c}{W_{\\text{in}}},\\quad \\text{COP}_h=1+\\text{COP}_c\n\\end{aligned}",
+        "condition": "热机支路向冷源多放热；制冷支路移走同样$Q_c$而多输入功。两支路分别检查$S_{\\text{gen}}\\ge0$，可逆时取等号",
         "symbols": [
           {
             "symbol": "\\lambda_s",
@@ -235,7 +235,7 @@
             "unit": "1"
           },
           {
-            "symbol": "S_{\\mathrm{gen}}",
+            "symbol": "S_{\\text{gen}}",
             "meaning": "每循环熵产生",
             "unit": "J/K"
           }
@@ -245,33 +245,33 @@
     "result_figures": [
       {
         "id": "rf_pv",
-        "caption": "卡诺循环 p–V 图：两条等温线、两条绝热线与四个状态点",
+        "caption": "卡诺循环 p-V 图：两条等温线、两条绝热线与四个状态点",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，1 mol，600/300 K，r=2，γ=1.4"
       },
       {
         "id": "rf_ts",
-        "caption": "卡诺循环 T–S 图：两条水平等温线与两条竖直径熵线",
+        "caption": "卡诺循环 T-S 图：两条水平等温线与两条竖直径熵线",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，熵轴 0 到 R ln r，循环闭合"
       },
       {
         "id": "rf_scan",
-        "caption": "卡诺效率与制冷系数随低温热源温度 $T_c$ 的变化(可逆与 30% 损失)",
+        "caption": "卡诺效率与制冷系数随低温热源温度$T_c$的变化(可逆与 30% 损失)",
         "kind": "sweep_or_validation",
         "source": "软件复算与参数扫描：phys-core 0.1.0，$T_h=600$ K"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

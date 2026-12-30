@@ -4,7 +4,7 @@
   "model_id": "lorentz-transforms",
   "title": "洛伦兹变换、尺缩效应与时间膨胀",
   "chapter_id": 7,
-  "chapter": "近代物理",
+  "chapter": "相对论",
   "track": "parallel",
   "level": "standard",
   "knowledge_points": [
@@ -61,7 +61,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "μ子 β=0.995，τ0=2.2 μs",
+      "label": "$\\mu$ 子 $\\beta=0.995$，$\\tau_0=2.2\\ \\mu\\text{s}$",
       "params": {
         "beta": 0.995,
         "proper_lifetime_us": 2.2,
@@ -72,35 +72,35 @@
     },
     {
       "id": "muon-low",
-      "label": "较低能 μ子 β=0.9",
+      "label": "较低能 $\\mu$ 子 $\\beta=0.9$",
       "params": {
         "beta": 0.9
       }
     },
     {
       "id": "ultra",
-      "label": "超高能 β=0.9999",
+      "label": "超高能 $\\beta=0.9999$",
       "params": {
         "beta": 0.9999
       }
     },
     {
       "id": "long",
-      "label": "传播距离5 km",
+      "label": "传播距离 $5\\ \\text{km}$",
       "params": {
         "lab_distance_m": 5000
       }
     },
     {
       "id": "ship",
-      "label": "飞船固有长200 m",
+      "label": "飞船固有长 $200\\ \\text{m}$",
       "params": {
         "rest_length_m": 200
       }
     },
     {
       "id": "slow",
-      "label": "低速对照 β=0.1",
+      "label": "低速对照 $\\beta=0.1$",
       "params": {
         "beta": 0.1
       }
@@ -142,7 +142,7 @@
   },
   "info": {
     "summary": "对速度β计算洛伦兹因子γ=1/sqrt(1-β²)，把μ子固有寿命τ0换算为实验室寿命γτ0，平均衰变长度βcγτ0，穿行给定距离的存活概率 exp(-L/(βcγτ0))；飞船静止长度L0在实验室系收缩为L0/γ。输出β从0.01到0.999的γ与收缩长度扫描。",
-    "predict": "β→1时γ、时间膨胀和长度收缩各怎样变化？为什么高速μ子比按固有寿命2.2μs估计飞得更远？在哪个参考系固有寿命最短？",
+    "predict": "β->1时γ、时间膨胀和长度收缩各怎样变化？为什么高速μ子比按固有寿命2.2μs估计飞得更远？在哪个参考系固有寿命最短？",
     "pitfall": "仅匀速惯性系狭义相对论；不含加速启动、广义引力红移、Muon g-2或宇宙射线产生过程。μ子寿命以理想指数衰变描述，存活概率仅对给定实验室距离和单粒子均值；'飞船'为假想惯性飞船的固有长度，没有材料在极端加速下的结构限制。",
     "formulas": [
       {
@@ -219,14 +219,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

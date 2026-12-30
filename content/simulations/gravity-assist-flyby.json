@@ -39,7 +39,7 @@
         "v_inf_kms": 8.0,
         "b_au": -0.12
       },
-      "description": "日心速度 17.03→18.32 km/s"
+      "description": "日心速度 17.03->18.32 km/s"
     },
     {
       "id": "decelerate",
@@ -48,7 +48,7 @@
         "v_inf_kms": 8.0,
         "b_au": 0.12
       },
-      "description": "日心速度 17.02→15.44 km/s"
+      "description": "日心速度 17.02->15.44 km/s"
     },
     {
       "id": "close-flyby",
@@ -98,8 +98,8 @@
   },
   "info": {
     "summary": "探测器从木星轨道附近经过:日心惯性系中受太阳与木星引力作用,行星沿圆轨道运动。飞掠后探测器相对木星的速度大小近似不变,但方向偏转,从而在日心系中获得或失去能量。",
-    "predict": "瞄准距离反号时,探测器被加速还是减速?减小 $|b|$ 会怎样改变偏转角与速度增量?",
-    "pitfall": "引力弹弓不改变行星相对速率(只改变方向);探测器能量来自行星公转动能;偏转角随 $|b|$ 减小而增大,但速度增量在极小 $|b|$ 时趋于饱和并下降。",
+    "predict": "瞄准距离反号时,探测器被加速还是减速?减小$|b|$会怎样改变偏转角与速度增量?",
+    "pitfall": "引力弹弓不改变行星相对速率(只改变方向);探测器能量来自行星公转动能;偏转角随$|b|$减小而增大,但速度增量在极小$|b|$时趋于饱和并下降。",
     "formulas": [
       {
         "id": "f_patched",
@@ -132,8 +132,8 @@
       {
         "id": "f_energy_gain",
         "no": 2,
-        "latex": "\\Delta E=V_p\\cdot(\\vec v_{\\infty,\\mathrm{out}}-\\vec v_{\\infty,\\mathrm{in}})",
-        "condition": "行星速度 $V_p$ 近似常量、飞掠时间短;日心能量变化等于行星对探测器的功",
+        "latex": "\\Delta E=V_p\\cdot(\\vec v_{\\infty,\\text{out}}-\\vec v_{\\infty,\\text{in}})",
+        "condition": "行星速度$V_p$近似常量、飞掠时间短;日心能量变化等于行星对探测器的功",
         "symbols": [
           {
             "symbol": "V_p",
@@ -174,32 +174,27 @@
     "result_figures": [
       {
         "id": "rf_flyby",
-        "caption": "日心系飞掠轨迹:加速($b=-0.12\\ \\mathrm{AU}$)、减速($b=+0.12\\ \\mathrm{AU}$)与远距($b=-0.40\\ \\mathrm{AU}$)",
+        "caption": "日心系飞掠轨迹:加速($b=-0.12\\ \\text{AU}$)、减速($b=+0.12\\ \\text{AU}$)与远距($b=-0.40\\ \\text{AU}$)",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0,RK4 dt=1/8000 yr,行星解析圆轨道"
       },
       {
         "id": "rf_dv_sweep",
-        "caption": "日心速度增量随带符号瞄准距离 $b$ 的变化($v_\\infty=5/8/12\\ \\mathrm{km/s}$)",
+        "caption": "日心速度增量随带符号瞄准距离$b$的变化($v_\\infty=5/8/12\\ \\text{km/s}$)",
         "kind": "sweep_or_validation",
         "source": "软件复算与参数扫描:phys-core 0.1.0,拼接圆锥作对照"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
-      },
-      {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "参数与验证"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "mercury-precession",
   "model_id": "mercury-precession",
-  "title": "水星近日点进动的数值模拟：从轨道方程到43″／世纪",
+  "title": "水星近日点进动的数值模拟",
   "chapter_id": 1,
   "chapter": "力学基础",
   "track": "main",
@@ -32,7 +32,7 @@
     },
     {
       "key": "gr_on",
-      "label": "广义相对论项 $(1/0)$",
+      "label": "广义相对论项 $k$",
       "unit": "1",
       "min": 0,
       "max": 1,
@@ -76,7 +76,7 @@
       "params": {
         "gr_on": 0
       },
-      "description": "进动读数 $0.0000^{\\prime\\prime}$"
+      "description": "进动读数$0.0000^{\\prime\\prime}$"
     },
     {
       "id": "amplified",
@@ -136,15 +136,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "水星在太阳引力下运动,加入 1PN 后牛顿项后轨道不再闭合:用 Binet 轨道方程在极角方向积分,测得每轨道 $0.1035^{\\prime\\prime}$、每世纪 $42.98^{\\prime\\prime}$ 的近日点进动,与解析公式 $6\\pi\\mu/(a(1-e^2)c^2)$ 一致;关闭 GR 项时进动为 0。",
+    "summary": "水星在太阳引力下运动,加入 1PN 后牛顿项后轨道不再闭合:用 Binet 轨道方程在极角方向积分,测得每轨道$0.1035^{\\prime\\prime}$、每世纪$42.98^{\\prime\\prime}$的近日点进动,与解析公式$6\\pi\\mu/(a(1-e^2)c^2)$一致;关闭 GR 项时进动为 0。",
     "predict": "关闭 GR 项后每世纪进动是多少?把放大倍数调到 1800 时轨道形状如何变化?进动读数是否随放大倍数线性变化?",
-    "pitfall": "$43^{\\prime\\prime}$/世纪是广义相对论效应,不是牛顿行星摄动;牛顿二体轨道严格闭合,不要把数值误差当作进动;放大倍数只是演示,物理读数以 $k=1$ 为准。",
+    "pitfall": "$43^{\\prime\\prime}$/世纪是广义相对论效应,不是牛顿行星摄动;牛顿二体轨道严格闭合,数值误差不应误作进动；放大倍数只影响显示，物理读数以$k=1$为准。",
     "formulas": [
       {
         "id": "f_binet",
         "no": 1,
         "latex": "\\frac{d^2u}{d\\theta^2}+u=\\frac{\\mu}{h^2}+\\frac{3k\\mu}{c^2}u^2",
-        "condition": "轨道方程 $u=1/r$;1PN 近似;$k=0$ 牛顿、$k=1$ 广义相对论",
+        "condition": "轨道方程$u=1/r$;1PN 近似;$k=0$牛顿、$k=1$广义相对论",
         "symbols": [
           {
             "symbol": "u",
@@ -167,7 +167,7 @@
         "id": "f_precession",
         "no": 2,
         "latex": "\\Delta\\varpi=\\frac{6\\pi\\mu}{a(1-e^2)c^2}",
-        "condition": "1PN 一阶、弱场、近圆/小 $e$ 的每轨道进动(rad);乘以每世纪轨道数换算角秒",
+        "condition": "1PN 一阶、弱场、近圆/小$e$的每轨道进动(rad);乘以每世纪轨道数换算角秒",
         "symbols": [
           {
             "symbol": "Delta varpi",
@@ -203,27 +203,27 @@
     "result_figures": [
       {
         "id": "rf_orbit",
-        "caption": "GR 项放大 1800 倍的进动轨道与牛顿闭合椭圆对照(仅演示;物理读数取 $k=1$)",
+        "caption": "GR 项放大 1800 倍的进动轨道与牛顿闭合椭圆对照(仅演示;物理读数取$k=1$)",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0,Binet 方程 RK4,32768 步/轨道"
       },
       {
         "id": "rf_perihelion",
-        "caption": "真实 GR 的近日点偏移随轨道序号的变化:每轨道 $0.1035^{\\prime\\prime}$,每世纪 $42.98^{\\prime\\prime}$",
+        "caption": "真实 GR 的近日点偏移随轨道序号的变化:每轨道$0.1035^{\\prime\\prime}$,每世纪$42.98^{\\prime\\prime}$",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0;解析进动 42.98″/世纪"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

@@ -3,9 +3,9 @@
   "id": "brownian-diffusion",
   "model_id": "brownian-diffusion-mc",
   "title": "布朗运动与扩散的蒙特卡洛模拟",
-  "chapter_id": 0,
-  "chapter": "绪论",
-  "track": "parallel",
+  "chapter_id": 3,
+  "chapter": "热力学与气体动理论",
+  "track": "main",
   "level": "standard",
   "knowledge_points": [
     "布朗运动与扩散的蒙特卡洛方法"
@@ -33,7 +33,7 @@
     {
       "key": "eta_mpa_s",
       "label": "介质黏度 $\\eta$",
-      "unit": "$\\mathrm{mPa\\cdot s}$",
+      "unit": "$\\text{mPa\\cdot s}$",
       "min": 0.5,
       "max": 2.0,
       "default": 0.89,
@@ -44,7 +44,7 @@
       "label": "粒子数 $N$",
       "unit": "个",
       "min": 100,
-      "max": 2000,
+      "max": 5000,
       "default": 600,
       "step": 50
     },
@@ -53,9 +53,18 @@
       "label": "模拟时长",
       "unit": "s",
       "min": 1,
-      "max": 10,
-      "default": 4,
+      "max": 60,
+      "default": 10,
       "step": 0.5
+    },
+    {
+      "key": "seed",
+      "label": "随机数种子",
+      "unit": "整数",
+      "min": 1,
+      "max": 9999,
+      "default": 2026,
+      "step": 1
     }
   ],
   "presets": [
@@ -74,7 +83,7 @@
       "params": {
         "temp_k": 330
       },
-      "description": "$D$ 随 $T$ 线性增大"
+      "description": "$D$随$T$线性增大"
     },
     {
       "id": "larger-particle",
@@ -82,7 +91,7 @@
       "params": {
         "radius_um": 1.0
       },
-      "description": "$D$ 约减半"
+      "description": "$D$约减半"
     },
     {
       "id": "viscous",
@@ -90,7 +99,7 @@
       "params": {
         "eta_mpa_s": 1.8
       },
-      "description": "$D$ 约减半"
+      "description": "$D$约减半"
     }
   ],
   "views": [
@@ -131,7 +140,7 @@
     "ghost": true
   },
   "info": {
-    "summary": "水分子的热碰撞让微米颗粒走出无规则的二维随机轨迹。调温度、颗粒半径和黏度,观察均方位移是否随时间线性增长,以及拟合扩散系数与 Stokes-Einstein 公式是否一致。",
+    "summary": "水分子的热碰撞让微米颗粒走出无规则的二维随机轨迹。",
     "predict": "温度升高一倍(开尔文温度),扩散系数是否也恰好增大一倍?",
     "pitfall": "均方位移正比于时间而不是时间的平方;单个粒子轨迹无平均意义,必须对大量粒子统计。",
     "formulas": [
@@ -189,8 +198,8 @@
       {
         "id": "f_fit",
         "no": 3,
-        "latex": "D_{\\mathrm{fit}}=\\frac{1}{4}\\frac{\\sum_k t_k\\,\\mathrm{MSD}_k}{\\sum_k t_k^2}",
-        "condition": "过原点最小二乘拟合;$\\mathrm{MSD}$ 为全部粒子的样本均值",
+        "latex": "D_{\\text{fit}}=\\frac{1}{4}\\frac{\\sum_k t_k\\,\\text{MSD}_k}{\\sum_k t_k^2}",
+        "condition": "过原点最小二乘拟合;$\\text{MSD}$为全部粒子的样本均值",
         "symbols": [
           {
             "symbol": "D_fit",
@@ -208,9 +217,9 @@
     "result_figures": [
       {
         "id": "rf_msd",
-        "caption": "均方位移随时间的变化与理论直线 $4Dt$($N=2000$)",
+        "caption": "均方位移随时间的变化与理论直线$4Dt$($N=2000$)",
         "kind": "software_recompute",
-        "source": "软件复算:phys-core 0.1.0,默认 T=300 K,r=0.5 μm,η=0.89 mPa·s"
+        "source": "软件复算:phys-core 0.1.0,默认 T=300 K,r=0.5 μm,η=0.89 mPa s"
       },
       {
         "id": "rf_paths",
@@ -227,14 +236,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

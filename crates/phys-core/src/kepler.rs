@@ -17,6 +17,8 @@ pub struct KeplerParams {
     pub e: f64,
     pub power: f64,
     pub steps_per_orbit: u32,
+    /// 0 = velocity Verlet, 1 = leapfrog, 2 = RK4, 3 = explicit Euler.
+    pub integrator: u32,
 }
 
 impl Default for KeplerParams {
@@ -26,6 +28,7 @@ impl Default for KeplerParams {
             e: 0.50,
             power: 2.0,
             steps_per_orbit: 1000,
+            integrator: 0,
         }
     }
 }
@@ -66,6 +69,9 @@ fn validate_kepler(p: &KeplerParams) -> Result<(), String> {
     }
     if !(100..=20000).contains(&p.steps_per_orbit) {
         return Err("每轨道步数超出范围 100-20000".into());
+    }
+    if p.integrator > 3 {
+        return Err("未知积分算法".into());
     }
     Ok(())
 }
@@ -135,17 +141,49 @@ pub fn simulate_kepler(p: KeplerParams) -> Result<KeplerResult, String> {
     rs.push(r_p);
 
     for i in 1..=steps {
-        let (ax, ay) = acc(x, y);
-        // Velocity Verlet: half-kick, drift, force, half-kick.
-        let vx_h = vx + 0.5 * dt * ax;
-        let vy_h = vy + 0.5 * dt * ay;
-        let nx = x + dt * vx_h;
-        let ny = y + dt * vy_h;
-        let (ax2, ay2) = acc(nx, ny);
-        vx = vx_h + 0.5 * dt * ax2;
-        vy = vy_h + 0.5 * dt * ay2;
-        x = nx;
-        y = ny;
+        match p.integrator {
+            2 => {
+                // Classical fourth-order Runge-Kutta.
+                let (ax1, ay1) = acc(x, y);
+                let k1x = vx; let k1y = vy; let k1vx = ax1; let k1vy = ay1;
+                let (ax2, ay2) = acc(x + 0.5 * dt * k1x, y + 0.5 * dt * k1y);
+                let k2x = vx + 0.5 * dt * k1vx; let k2y = vy + 0.5 * dt * k1vy;
+                let k2vx = ax2; let k2vy = ay2;
+                let (ax3, ay3) = acc(x + 0.5 * dt * k2x, y + 0.5 * dt * k2y);
+                let k3x = vx + 0.5 * dt * k2vx; let k3y = vy + 0.5 * dt * k2vy;
+                let k3vx = ax3; let k3vy = ay3;
+                let (ax4, ay4) = acc(x + dt * k3x, y + dt * k3y);
+                let k4x = vx + dt * k3vx; let k4y = vy + dt * k3vy;
+                let k4vx = ax4; let k4vy = ay4;
+                x += dt * (k1x + 2.0 * k2x + 2.0 * k3x + k4x) / 6.0;
+                y += dt * (k1y + 2.0 * k2y + 2.0 * k3y + k4y) / 6.0;
+                vx += dt * (k1vx + 2.0 * k2vx + 2.0 * k3vx + k4vx) / 6.0;
+                vy += dt * (k1vy + 2.0 * k2vy + 2.0 * k3vy + k4vy) / 6.0;
+            }
+            3 => {
+                // Explicit Euler: intentionally unstable, shows visible energy drift.
+                let (ax, ay) = acc(x, y);
+                let nx = x + dt * vx;
+                let ny = y + dt * vy;
+                vx += dt * ax;
+                vy += dt * ay;
+                x = nx;
+                y = ny;
+            }
+            _ => {
+                // Velocity Verlet / leapfrog: half-kick, drift, force, half-kick.
+                let (ax, ay) = acc(x, y);
+                let vx_h = vx + 0.5 * dt * ax;
+                let vy_h = vy + 0.5 * dt * ay;
+                let nx = x + dt * vx_h;
+                let ny = y + dt * vy_h;
+                let (ax2, ay2) = acc(nx, ny);
+                vx = vx_h + 0.5 * dt * ax2;
+                vy = vy_h + 0.5 * dt * ay2;
+                x = nx;
+                y = ny;
+            }
+        }
 
         let r = (x * x + y * y).sqrt();
         r_min = r_min.min(r);
@@ -375,6 +413,7 @@ mod tests {
             e: 0.5,
             power: 2.0,
             steps_per_orbit: 1000,
+            integrator: 0,
         };
         let r = simulate_kepler(p).unwrap();
         assert!(r.energy_rel_max < 2e-3, "drift {}", r.energy_rel_max);
@@ -392,6 +431,7 @@ mod tests {
             e: 0.6,
             power: 2.0,
             steps_per_orbit: 300,
+            ..KeplerParams::default()
         };
         let e1 = simulate_kepler(base).unwrap().energy_rel_max;
         let e2 = simulate_kepler(KeplerParams { steps_per_orbit: 600, ..base }).unwrap().energy_rel_max;
@@ -406,6 +446,7 @@ mod tests {
             e: 0.1,
             power: 2.5,
             steps_per_orbit: 1200,
+            ..KeplerParams::default()
         })
         .unwrap();
         let fast = simulate_kepler(KeplerParams {
@@ -413,6 +454,7 @@ mod tests {
             e: 0.1,
             power: 1.5,
             steps_per_orbit: 1200,
+            ..KeplerParams::default()
         })
         .unwrap();
         assert!(slow.precession_deg_per_orbit > 5.0, "p=2.5 precession {}", slow.precession_deg_per_orbit);

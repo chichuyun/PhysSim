@@ -7,8 +7,8 @@ impl Default for MultiSlitParams { fn default()->Self{Self{wavelength_nm:532.0,s
 pub struct MultiSlitResult { pub wavelength_nm:f64, pub separation_um:f64, pub slit_width_um:f64, pub slits:usize, pub angle_span_deg:f64, pub samples:usize,
     pub angle_deg:Vec<f64>, pub amplitude_real:Vec<f64>, pub amplitude_imag:Vec<f64>, pub intensity:Vec<f64>, pub fringe_spacing_rad:f64, pub central_intensity:f64, pub max_intensity:f64, pub min_intensity:f64 }
 impl MultiSlitParams { pub fn validate(&self)->Result<(),SimError>{
-    for (n,v,lo,hi) in [("wavelength_nm",self.wavelength_nm,400.0,700.0),("separation_um",self.separation_um,1.0,20.0),("slit_width_um",self.slit_width_um,0.2,10.0),("slits",self.slits,2.0,12.0),("angle_span_deg",self.angle_span_deg,0.1,5.0),("samples",self.samples,200.0,3000.0)] {
-        if !v.is_finite()||v<lo||v>hi||((n=="slits"||n=="samples")&&(v-v.round()).abs()>1e-9){return Err(SimError::InvalidParam(match n {"wavelength_nm"=>"wavelength_nm must be in [400, 700] nm","separation_um"=>"separation_um must be in [1, 20] um","slit_width_um"=>"slit_width_um must be in [0.2, 10] um","slits"=>"slits must be an integer in [2, 12]","angle_span_deg"=>"angle_span_deg must be in [0.1, 5] deg",_=>"samples must be an integer in [200, 3000]"}));}
+    for (n,v,lo,hi) in [("wavelength_nm",self.wavelength_nm,400.0,700.0),("separation_um",self.separation_um,1.0,20.0),("slit_width_um",self.slit_width_um,0.2,10.0),("slits",self.slits,2.0,12.0),("angle_span_deg",self.angle_span_deg,0.1,20.0),("samples",self.samples,200.0,3000.0)] {
+        if !v.is_finite()||v<lo||v>hi||((n=="slits"||n=="samples")&&(v-v.round()).abs()>1e-9){return Err(SimError::InvalidParam(match n {"wavelength_nm"=>"wavelength_nm must be in [400, 700] nm","separation_um"=>"separation_um must be in [1, 20] um","slit_width_um"=>"slit_width_um must be in [0.2, 10] um","slits"=>"slits must be an integer in [2, 12]","angle_span_deg"=>"angle_span_deg must be in [0.1, 20] deg",_=>"samples must be an integer in [200, 3000]"}));}
     } Ok(()) }
 }
 pub fn simulate_multi_slit(p:MultiSlitParams)->Result<MultiSlitResult,SimError>{

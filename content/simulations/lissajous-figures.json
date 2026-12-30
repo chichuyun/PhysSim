@@ -62,7 +62,7 @@
       "label": "观测时长",
       "unit": "s",
       "min": 3.0,
-      "max": 8,
+      "max": 10.0,
       "default": 4.0,
       "step": 0.5
     }
@@ -152,8 +152,8 @@
     "ghost": true
   },
   "info": {
-    "summary": "两个方向互相垂直的简谐振动合成李萨如图形。内核在加性噪声中采集 $x(t)$、$y(t)$，用 Hann 窗离散傅里叶扫描定位两个基频，并用分母不超过 8 的互质整数给出最接近的频率比。",
-    "predict": "固定 $f_x=1.5\\ \\mathrm{Hz}$，把 $f_y$ 从 2.25 Hz 调到 3 Hz，图形与识别出的整数比怎样变？噪声从 0.02 增到 0.20 时，峰值频率和频率比是否仍稳定？",
+    "summary": "两个方向互相垂直的简谐振动合成李萨如图形。在加性噪声中，$x(t)$、$y(t)$的 Hann 窗离散傅里叶谱峰定位两个基频，并用分母不超过 8 的互质整数给出最接近的频率比。",
+    "predict": "固定$f_x=1.5\\ \\text{Hz}$，把$f_y$从 2.25 Hz 调到 3 Hz，图形与识别出的整数比怎样变？噪声从 0.02 增到 0.20 时，峰值频率和频率比是否仍稳定？",
     "pitfall": "李萨如图形只对可通约的频率比闭合；任意实数比都能被某个小数分母近似，因此识别结果必须和失配度、信噪比一起看。相位改变图形取向，但不改变频率比；有限观测时长与噪声决定谱峰能否分辨。",
     "formulas": [
       {
@@ -193,7 +193,7 @@
         "id": "f_ratio",
         "no": 2,
         "latex": "\\frac{f_x}{f_y}=\\frac{p}{q},\\qquad \\gcd(p,q)=1",
-        "condition": "图形闭合且为简单李萨如图形时；$p,q$ 为互质小整数",
+        "condition": "图形闭合且为简单李萨如图形时；$p,q$为互质小整数",
         "symbols": [
           {
             "symbol": "p",
@@ -231,11 +231,11 @@
         "id": "rf_patterns",
         "caption": "四组典型频率比的李萨如图形：1:1、1:2、2:3、3:4",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，无噪声参数扫描，$t\\in[0,4]\\ \\mathrm{s}$"
+        "source": "软件复算：phys-core 0.1.0，无噪声参数扫描，$t\\in[0,4]\\ \\text{s}$"
       },
       {
         "id": "rf_spectrum",
-        "caption": "默认 2:3 加噪信号的 $x$、$y$ 归一化频谱峰值($f_x=1.5\\ \\mathrm{Hz}$，$f_y=2.25\\ \\mathrm{Hz}$)",
+        "caption": "默认 2:3 加噪信号的$x$、$y$归一化频谱峰值($f_x=1.5\\ \\text{Hz}$，$f_y=2.25\\ \\text{Hz}$)",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，Hann 窗 DFT 精细扫描"
       },
@@ -248,14 +248,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

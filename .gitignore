@@ -1,36 +1,74 @@
-.toolchain/
-temp/
-target/
-ui/node_modules/
-ui/dist/
-项目文档/*.aux
-项目文档/*.log
-项目文档/*.out
-项目文档/*.toc
-__pycache__/
-*.pyc
-.ui-svelte-check/
-ui/test-results/
-__pycache__/
-*.pyc
-.ui-svelte-check/
-ui/test-results/
+# PhysSim upload exclusions. Source, manifests, figures, fonts and build files stay tracked.
+# Keep internal plans, local scratch and student data off GitHub.
 
+# ---------- Node / Svelte / Vite ----------
+node_modules/
+ui/node_modules/
+.svelte-kit/
+ui/.svelte-kit/
+.vite/
+ui/.vite/
+ui/dist/
+ui/coverage/
+ui/playwright-report/
+ui/test-results/
+ui/.vitest/
+
+# ---------- Rust / Tauri build ----------
+target/
+.toolchain/
+*.tsbuildinfo
+*.pdb
+
+# ---------- Built application / installers / release artifacts ----------
 dist/
-项目文档/
-.github/workflows/ci.yml
-*.pdf
 *.exe
 *.msi
+*.dll
+
+# ---------- Python tooling ----------
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+htmlcov/
+.coverage
+
+# ---------- Local scratch, logs and private student reports ----------
+temp/
+report_work/
+*.log
+*.tmp
+*.bak
+*.swp
 .env
+.env.*
 .DS_Store
 Thumbs.db
 
+# ---------- Office/PDF documents and internal development notes ----------
+/.github/workflows/ci.yml
+项目文档/
+*.pdf
+AGENT.md
+AGENTS.md
+HANDOFF_*.md
 /assets/README.md
 /content/README.md
 /embed/m33/README.md
 /规范/README.md
-/规范/cards/实例信息卡字段与版式-v0.1.md
+/规范/cards/
 /规范/fonts/字体子集与许可方案-v0.1.md
-/规范/templates/学生小论文使用授权书-v0.1.md
-/规范/templates/学生授权登记表-v0.1.csv
+/规范/templates/
+
+
+# ---------- Build-external working tools and non-runtime material ----------
+# Not imported or invoked by `npm run build` / `cargo build -p phys-app --release`;
+# the generated catalog, fonts CSS and formula JSON are already checked in.
+scripts/
+ui/tests/
+content/models/
+embed/

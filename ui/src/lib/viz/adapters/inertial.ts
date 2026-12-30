@@ -1,6 +1,7 @@
 import { runModel } from "../../models";
 import type { InertialResult } from "../../models/types";
-import { drawMath } from "../mathText";
+import { revealSeries } from "../chart";
+import { drawStageMath } from "../mathText";
 import { arrow, axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 
 function ticks(lo: number, hi: number, n: number): string[] {
@@ -8,12 +9,19 @@ function ticks(lo: number, hi: number, n: number): string[] {
 }
 
 export const inertialAdapter: ViewAdapter<InertialResult> = {
-  duration: 5.0,
+  duration: 10.0,
   defaultMode: "cart",
   modes: [
     { id: "cart", label: "加速车厢" },
     { id: "turntable", label: "旋转转盘" },
   ],
+  swatches: (mode) =>
+    mode === "turntable"
+      ? [
+          { label: "转盘系轨迹", color: "var(--color-speed)" },
+          { label: "惯性系直线", color: "var(--color-muted)", dash: true },
+        ]
+      : [],
   run: (p) => runModel("inertial", { a_cart: p.a_cart, omega: p.omega, v0: p.v0 }),
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;
@@ -22,13 +30,17 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       const i = indexAt(res.cart_theta.length, state.frac);
       const th = res.cart_theta[i];
       const xEnd = Math.max(1e-6, res.cart_x[res.cart_x.length - 1]);
-      const groundY = H * 0.70;
+      // Centre the cart vertically; the pendulum still hangs clear below it.
+      const groundY = H * 0.5 + 32;
       const xMin = 0;
       const xMax = xEnd * 1.08;
-      const px = (x: number) => 40 + ((x - xMin) / (xMax - xMin)) * (W - 80);
-      const cartX = res.cart_x[i];
       const cw = 96;
-      const cx = Math.min(W - 60 - cw, px(cartX));
+      // Leave room on the right for the a arrow, v/x readouts and legend.
+      const trackLeft = 40;
+      const cartRight = W - 520;
+      const px = (x: number) => trackLeft + ((x - xMin) / (xMax - xMin)) * (cartRight - trackLeft);
+      const cartX = res.cart_x[i];
+      const cx = Math.min(cartRight, px(cartX));
       // ground and moving stripe marks
       ctx.save();
       ctx.strokeStyle = T.border;
@@ -87,22 +99,50 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       ctx.lineTo(eqx, eqy);
       ctx.stroke();
       ctx.restore();
-      drawMath(ctx, `t = ${res.t[i].toFixed(2)}\\,\\mathrm{s}`, 22, 28, { size: 15.5, color: T.body });
-      drawMath(ctx, `\\theta = ${((th * 180) / Math.PI).toFixed(1)}^\\circ`, 22, 52, { size: 15.5, color: T.body });
-      drawMath(
-        ctx,
-        `\\theta_{\\mathrm{eq}} = -\\arctan\\frac{a}{g} = ${((res.theta_eq * 180) / Math.PI).toFixed(1)}^\\circ`,
-        22,
-        76,
-        { size: 15.5, color: T.body },
-      );
-      drawMath(ctx, `a = ${res.a_cart.toFixed(1)}\\,\\mathrm{m/s^2}`, 22, 100, { size: 15.5, color: T.body });
+      // Angle arc between the vertical and the pendulum string, labelled θ.
+      const arcR = Math.min(46, L * 0.42);
+      if (Math.abs(th) > 1e-4) {
+        ctx.save();
+        ctx.strokeStyle = T.speed;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(pvx, pvy, arcR, Math.PI / 2, Math.PI / 2 - th, th > 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const midAng = Math.PI / 2 - th / 2;
+      let thLabelX = pvx + (arcR + 16) * Math.cos(midAng);
+      let thLabelY = pvy + (arcR + 16) * Math.sin(midAng);
+      if (Math.abs(th) < 0.08) {
+        thLabelX = pvx + 17;
+        thLabelY = pvy + arcR * 0.85;
+      }
+      drawStageMath(ctx, "\\theta", thLabelX, thLabelY, {
+        size: 15.5,
+        color: T.ink,
+        align: "center",
+        baseline: "middle",
+      });
       // acceleration arrow on cart
       ctx.save();
       const ax0 = cx + cw + 8;
-      arrow(ctx, ax0, pvy - 24, ax0 + 46, pvy - 24, T.speed, 2.6);
-      ctx.font = `12px ${T.fontSong}, ${T.fontLatin}`;
-      drawMath(ctx, "a", ax0 + 20, pvy - 32, { size: 15.5, color: T.speed });
+      arrow(ctx, ax0, pvy - 24, ax0 + 52, pvy - 24, T.speed, 4.4);
+      drawStageMath(ctx, "\\vec a", ax0 + 26, pvy - 46, { size: 18, color: T.speed });
+      // Velocity and displacement readouts to the right of the a arrow.
+      const tNow = res.t[i] ?? 0;
+      const vNow = res.a_cart * tNow;
+      const infoY = pvy - 24;
+      const infoX = ax0 + 58;
+      const wv = drawStageMath(ctx, `v=${vNow.toFixed(1)}\\,\\text{m/s}`, infoX, infoY, {
+        size: 14,
+        color: T.ink,
+        baseline: "middle",
+      });
+      drawStageMath(ctx, `x=${res.cart_x[i].toFixed(1)}\\,\\text{m}`, infoX + wv + 18, infoY, {
+        size: 14,
+        color: T.ink,
+        baseline: "middle",
+      });
       ctx.restore();
       return;
     }
@@ -112,14 +152,18 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
     const cx = W * 0.42;
     const cy = H * 0.52;
     const s = Math.min(W * 0.34, H * 0.42) / maxR;
-    const t = res.t[i] ?? (res.t_end * state.frac);
+    const t = (i / Math.max(1, res.rot_x.length - 1)) * res.t_end;
     // turntable disc
     ctx.save();
     ctx.fillStyle = "rgba(31,119,180,0.06)";
     ctx.strokeStyle = T.border;
     ctx.lineWidth = 2;
+    // Draw the rotating platform large enough to contain the full 10 s
+    // trajectory; its radius is illustrative (the free puck is not constrained
+    // by the platform edge).
+    const discR = maxR * 0.95 * s;
     ctx.beginPath();
-    ctx.arc(cx, cy, res.puck_r0 * s * 3.2, 0, Math.PI * 2);
+    ctx.arc(cx, cy, discR, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     // radial lines rotating with the turntable
@@ -129,7 +173,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
-      ctx.lineTo(cx + res.puck_r0 * s * 3.2 * Math.cos(a), cy - res.puck_r0 * s * 3.2 * Math.sin(a));
+      ctx.lineTo(cx + discR * Math.cos(a), cy - discR * Math.sin(a));
       ctx.stroke();
     }
     ctx.restore();
@@ -145,42 +189,200 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
     polyline(ctx, rotPts, T.speed, 2.4);
     dot(ctx, inPts[inPts.length - 1][0], inPts[inPts.length - 1][1], 5, T.muted);
     dot(ctx, rotPts[rotPts.length - 1][0], rotPts[rotPts.length - 1][1], 7, T.external, T.paper);
-    drawMath(ctx, `t = ${t.toFixed(2)}\\,\\mathrm{s}`, 22, 28, { size: 15.5, color: T.body });
-    drawMath(ctx, `\\omega = ${res.omega.toFixed(1)}\\,\\mathrm{rad/s}`, 22, 52, { size: 15.5, color: T.body });
-    drawMath(ctx, `v_0 = ${res.v0.toFixed(1)}\\,\\mathrm{m/s}`, 22, 76, { size: 15.5, color: T.body });
-    drawMath(ctx, "\\text{实线:转盘系轨迹}", W - 160, 28, { size: 15, color: T.speed });
-    drawMath(ctx, "\\text{虚线:惯性系直线}", W - 160, 50, { size: 15, color: T.muted });
   },
   charts: (res, state, T) => {
     const idx = indexAt(res.t.length, state.frac);
+    const upto = Math.min(res.t.length, Math.max(2, idx + 1));
+    if (state.mode === "turntable") {
+      const rotUpto = Math.min(res.rot_x.length, Math.max(2, indexAt(res.rot_x.length, state.frac) + 1));
+      const rotReveal = revealSeries(
+        [{ x: res.rot_x, y: res.rot_y, color: T.external, width: 1.8, label: "转盘系轨迹" }],
+        rotUpto,
+      );
+      const vRot: number[] = [];
+      const aRot: number[] = [];
+      const r0 = res.puck_r0;
+      const om = res.omega;
+      const v0 = res.v0;
+      for (const tt of res.t) {
+        const sn = Math.sin(om * tt);
+        const cs = Math.cos(om * tt);
+        const xr = r0 * cs + v0 * tt * sn;
+        const yr = -r0 * sn + v0 * tt * cs;
+        const vxr = (v0 - r0 * om) * sn + v0 * tt * om * cs;
+        const vyr = (v0 - r0 * om) * cs - v0 * tt * om * sn;
+        vRot.push(Math.hypot(vxr, vyr));
+        const axr = 2 * om * vyr + om * om * xr;
+        const ayr = -2 * om * vxr + om * om * yr;
+        aRot.push(Math.hypot(axr, ayr));
+      }
+      return [
+        {
+          title: "转盘系加速度 $a^\\prime(t)$",
+          hint: "曲线随当前时刻延伸",
+          series: revealSeries([{ x: res.t, y: aRot, color: "#9467bd", width: 1.7 }], upto),
+          opts: {
+            xLabel: "t\\,/\\,\\text{s}",
+            yLabel: "a^\\prime\\,/\\,\\text{m/s}^{2}",
+            xMin: 0,
+            xMax: 10,
+            xStep: 2,
+            yMin: 0,
+            yMax: 30,
+            yStep: 10,
+            pad: { l: 72 },
+            legend: false,
+            markerX: res.t[idx],
+          },
+        },
+        {
+          title: "转盘系速度 $v^\\prime(t)$",
+          hint: "曲线随当前时刻延伸",
+          series: revealSeries([{ x: res.t, y: vRot, color: T.speed, width: 1.7 }], upto),
+          opts: {
+            xLabel: "t\\,/\\,\\text{s}",
+            yLabel: "v^\\prime\\,/\\,\\text{m/s}",
+            xMin: 0,
+            xMax: 10,
+            xStep: 2,
+            yMin: 0,
+            yMax: 20,
+            yStep: 5,
+            pad: { l: 72 },
+            legend: false,
+            markerX: res.t[idx],
+          },
+        },
+        {
+          title: "转盘系轨迹 $(x^\\prime,\\ y^\\prime)$",
+          hint: "轨迹随当前时刻延伸",
+          series: [
+            ...rotReveal,
+            { x: res.turntable_ax, y: res.turntable_ay, color: T.muted, width: 1.3, dash: true, label: "惯性系直线" },
+          ],
+          opts: {
+            xLabel: "x^\\prime\\,/\\,\\text{m}",
+            yLabel: "y^\\prime\\,/\\,\\text{m}",
+            xMin: -12,
+            xMax: 12,
+            yMin: -12,
+            yMax: 12,
+            xStep: 5,
+            yStep: 5,
+            xTicks: [-10, -5, 0, 5, 10],
+            yTicks: [-10, -5, 0, 5, 10],
+            pad: { l: 72 },
+            legend: false,
+          },
+        },
+      ];
+    }
+    const thetaDeg = res.cart_theta.map((v) => (v * 180) / Math.PI);
+    const n = res.t.length;
+    const dt = n > 1 ? (res.t[n - 1] - res.t[0]) / (n - 1) : 1;
+    const omegaAng = new Array<number>(n).fill(0);
+    const alphaAng = new Array<number>(n).fill(0);
+    for (let k = 1; k < n - 1; k++) omegaAng[k] = (res.cart_theta[k + 1] - res.cart_theta[k - 1]) / (2 * dt);
+    for (let k = 1; k < n - 1; k++) alphaAng[k] = (res.cart_theta[k + 1] - 2 * res.cart_theta[k] + res.cart_theta[k - 1]) / (dt * dt);
+    const L = res.pend_len;
+    const bobAccel = res.cart_theta.map((th, k) => {
+      const w = omegaAng[k], al = alphaAng[k];
+      const ax = res.a_cart + L * (-Math.sin(th) * w * w + Math.cos(th) * al);
+      const ay = L * (-Math.cos(th) * w * w - Math.sin(th) * al);
+      return Math.hypot(ax, ay);
+    });
+    const vCart = res.t.map((tt) => res.a_cart * tt);
     return [
       {
         title: "车厢摆角 $\\theta(t)$",
-        series: [{ x: res.t, y: res.cart_theta.map((v) => (v * 180) / Math.PI), color: T.speed, width: 1.7 }],
-        opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "\\theta\\,/\\,(^\\circ)", legend: false, markerX: res.t[idx] },
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: thetaDeg, color: T.speed, width: 1.7 }], upto),
+        opts: {
+          xLabel: "t\\,/\\,\\text{s}",
+          yLabel: "\\theta°",
+          xMin: 0,
+          xMax: 10,
+          xStep: 2,
+          yMin: -30,
+          yMax: 10,
+          yStep: 10,
+          pad: { l: 72 },
+          legend: false,
+          markerX: res.t[idx],
+        },
       },
       {
-        title: "转盘系轨迹 $(x\',\\ y\')$",
-        series: [
-          { x: res.rot_x.slice(0, indexAt(res.rot_x.length, state.frac) + 1), y: res.rot_y.slice(0, indexAt(res.rot_x.length, state.frac) + 1), color: T.external, width: 1.8, label: "转盘系轨迹" },
-          { x: res.turntable_ax, y: res.turntable_ay, color: T.muted, width: 1.3, dash: true, label: "惯性系直线" },
-        ],
-        opts: { xLabel: "x'\\,/\\,\\mathrm{m}", yLabel: "y'\\,/\\,\\mathrm{m}", legend: false },
+        title: "摆球加速度 $a(t)$",
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: bobAccel, color: "#9467bd", width: 1.7 }], upto),
+        opts: {
+          xLabel: "t\\,/\\,\\text{s}",
+          yLabel: "a\\,/\\,\\text{m/s}^{2}",
+          xMin: 0,
+          xMax: 10,
+          xStep: 2,
+          pad: { l: 72 },
+          legend: false,
+          markerX: res.t[idx],
+        },
+      },
+      {
+        title: "车厢速度 $v(t)$",
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: vCart, color: T.external, width: 1.7 }], upto),
+        opts: {
+          xLabel: "t\\,/\\,\\text{s}",
+          yLabel: "v\\,/\\,\\text{m/s}",
+          xMin: 0,
+          xMax: 10,
+          xStep: 2,
+          yMin: -5,
+          yMax: 35,
+          yStep: 5,
+          pad: { l: 72 },
+          legend: false,
+          markerX: res.t[idx],
+        },
+      },
+      {
+        title: "车厢位移 $x(t)$",
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: res.cart_x, color: "#2ca02c", width: 1.7 }], upto),
+        opts: {
+          xLabel: "t\\,/\\,\\text{s}",
+          yLabel: "x\\,/\\,\\text{m}",
+          xMin: 0,
+          xMax: 10,
+          xStep: 2,
+          yMin: -10,
+          yMax: 170,
+          yStep: 30,
+          pad: { l: 72 },
+          legend: false,
+          markerX: res.t[idx],
+        },
       },
     ];
   },
   readouts: (res, state) => {
     const i = indexAt(res.t.length, state.frac);
-    const theta = state.mode === "turntable" ? 0 : res.cart_theta[i];
     const k = indexAt(res.rot_x.length, state.frac);
+    if (state.mode === "turntable") {
+      const rRot = Math.hypot(res.rot_x[k], res.rot_y[k]);
+      const rIn = Math.hypot(res.turntable_ax[k], res.turntable_ay[k]);
+      return [
+        { label: "转盘系 $r^\\prime$", value: rRot.toFixed(2), unit: "m" },
+        { label: "惯性系 $r$", value: rIn.toFixed(2), unit: "m", accent: true },
+        { label: "$\\omega$", value: res.omega.toFixed(1), unit: "rad/s" },
+        { label: "$v_0$", value: res.v0.toFixed(1), unit: "m/s" },
+      ];
+    }
     return [
-      { label: "$\\theta$", value: ((theta * 180) / Math.PI).toFixed(1), unit: "°" },
-      { label: "$\\theta_{\\mathrm{eq}}$", value: ((res.theta_eq * 180) / Math.PI).toFixed(2), unit: "°", accent: true },
-      { label: "$x_{\\mathrm{cart}}$", value: res.cart_x[i].toFixed(1), unit: "m" },
-      { label: "转盘系 $r\'$", value: Math.hypot(res.rot_x[k], res.rot_y[k]).toFixed(2), unit: "m" },
-      { label: "惯性系 $r$", value: Math.hypot(res.turntable_ax[k], res.turntable_ay[k]).toFixed(2), unit: "m" },
-      { label: "$a\\,/\\,\\omega$", value: `${res.a_cart.toFixed(1)} / ${res.omega.toFixed(1)}`, unit: "" },
+      { label: "$\\theta$", value: ((res.cart_theta[i] * 180) / Math.PI).toFixed(1), unit: "°" },
+      { label: "$\\theta_{\\text{eq}}$", value: ((res.theta_eq * 180) / Math.PI).toFixed(2), unit: "°", accent: true },
+      { label: "$x_{\\text{cart}}$", value: res.cart_x[i].toFixed(1), unit: "m" },
+      { label: "$a$", value: res.a_cart.toFixed(1), unit: "m/s²" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\mathrm{s}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\text{s}$`,
 };

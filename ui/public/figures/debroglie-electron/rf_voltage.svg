@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-28T20:24:17.044172</dc:date>
+    <dc:date>2026-12-28T20:56:28.064837</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -1942,14 +1942,14 @@ z
    </g>
    <g id="legend_1">
     <g id="line2d_36">
-     <path d="M 359.32 42.92375 
-L 369.32 42.92375 
-L 379.32 42.92375 
+     <path d="M 367.22 42.92375 
+L 377.22 42.92375 
+L 387.22 42.92375 
 " style="fill: none; stroke: #1f77b4; stroke-width: 1.7; stroke-linecap: square"/>
     </g>
     <g id="text_15">
      <!-- $\lambda$ / nm -->
-     <g transform="translate(387.32 46.42375) scale(0.1 -0.1)">
+     <g transform="translate(395.22 46.42375) scale(0.1 -0.1)">
       <defs>
        <path id="BookmanOldStyle-Italic-1cc" d="M 1959 4053 
 L 1256 4053 
@@ -1990,14 +1990,14 @@ z
      </g>
     </g>
     <g id="line2d_37">
-     <path d="M 359.32 58.52375 
-L 369.32 58.52375 
-L 379.32 58.52375 
+     <path d="M 367.22 58.52375 
+L 377.22 58.52375 
+L 387.22 58.52375 
 " style="fill: none; stroke: #ff7f0e; stroke-width: 1.7; stroke-linecap: square"/>
     </g>
     <g id="text_16">
-     <!-- $2\theta$ / deg -->
-     <g transform="translate(387.32 62.02375) scale(0.1 -0.1)">
+     <!-- $2\theta$° -->
+     <g transform="translate(395.22 62.02375) scale(0.1 -0.1)">
       <defs>
        <path id="BookmanOldStyle-15" d="M 725 2716 
 L 422 2678 
@@ -2062,94 +2062,10 @@ Q 3159 1353 3297 2069
 L 1356 2069 
 z
 " transform="scale(0.015625)"/>
-       <path id="SourceHanSerifCN-Regular-45" d="M 2765 -64 
-L 3859 0 
-L 3859 179 
-L 3258 218 
-L 3258 4122 
-L 3277 5094 
-L 3187 5152 
-L 2170 4960 
-L 2170 4787 
-L 2752 4755 
-L 2752 2912 
-C 2458 3258 2138 3398 1798 3398 
-C 966 3398 307 2714 307 1613 
-C 307 595 896 -96 1709 -96 
-C 2112 -96 2470 70 2746 416 
-L 2765 -64 
-z
-M 2739 621 
-C 2470 326 2221 211 1894 211 
-C 1312 211 870 653 870 1626 
-C 870 2675 1357 3104 1939 3104 
-C 2227 3104 2464 2989 2739 2714 
-L 2739 621 
-z
-" transform="scale(0.015625)"/>
-       <path id="SourceHanSerifCN-Regular-46" d="M 1939 -96 
-C 2515 -96 2944 166 3226 602 
-L 3123 691 
-C 2861 384 2534 224 2080 224 
-C 1376 224 877 666 864 1683 
-L 3168 1683 
-C 3200 1786 3213 1914 3213 2067 
-C 3213 2822 2720 3398 1888 3398 
-C 1037 3398 307 2720 307 1645 
-C 307 486 992 -96 1939 -96 
-z
-M 870 1882 
-C 915 2714 1344 3194 1875 3194 
-C 2394 3194 2701 2797 2701 2253 
-C 2701 1997 2637 1882 2413 1882 
-L 870 1882 
-z
-" transform="scale(0.015625)"/>
-       <path id="SourceHanSerifCN-Regular-48" d="M 1670 1306 
-C 1203 1306 915 1683 915 2253 
-C 915 2829 1216 3206 1677 3206 
-C 2131 3206 2438 2835 2438 2259 
-C 2438 1690 2131 1306 1670 1306 
-z
-M 1670 1114 
-C 2438 1114 2925 1568 2925 2253 
-C 2925 2541 2842 2790 2688 2982 
-L 3443 2957 
-L 3443 3302 
-L 3334 3373 
-L 2534 3123 
-C 2336 3296 2035 3398 1677 3398 
-C 902 3398 422 2944 422 2253 
-C 422 1818 614 1472 954 1280 
-C 621 1011 486 787 486 538 
-C 486 269 627 77 922 -13 
-C 486 -218 262 -467 262 -819 
-C 262 -1312 634 -1664 1594 -1664 
-C 2778 -1664 3411 -1075 3411 -480 
-C 3411 58 3046 371 2272 371 
-L 1338 371 
-C 986 371 845 525 845 742 
-C 845 922 922 1043 1082 1222 
-C 1248 1152 1446 1114 1670 1114 
-z
-M 1050 -64 
-C 1171 -83 1293 -90 1459 -90 
-L 2246 -90 
-C 2784 -90 2957 -333 2957 -621 
-C 2957 -1082 2496 -1434 1606 -1434 
-C 1005 -1434 666 -1190 666 -730 
-C 666 -448 787 -275 1050 -64 
-z
-" transform="scale(0.015625)"/>
       </defs>
       <use xlink:href="#BookmanOldStyle-15" transform="translate(0 0.5)"/>
       <use xlink:href="#BookmanOldStyle-Italic-1c9" transform="translate(62.011719 0.5)"/>
-      <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(120.703125 0.5)"/>
-      <use xlink:href="#SourceHanSerifCN-Regular-10" transform="translate(146.303101 0.5)"/>
-      <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(181.503067 0.5)"/>
-      <use xlink:href="#SourceHanSerifCN-Regular-45" transform="translate(207.103043 0.5)"/>
-      <use xlink:href="#SourceHanSerifCN-Regular-46" transform="translate(270.002975 0.5)"/>
-      <use xlink:href="#SourceHanSerifCN-Regular-48" transform="translate(324.702927 0.5)"/>
+      <use xlink:href="#SourceHanSerifCN-Regular-6e" transform="translate(120.703125 0.5)"/>
      </g>
     </g>
    </g>

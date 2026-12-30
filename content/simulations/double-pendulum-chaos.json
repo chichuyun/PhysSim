@@ -166,9 +166,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "等长等质量平面双摆自 $120^\\circ$、$-10^\\circ$ 静止释放:系统无耗散,机械能精确守恒,但轨道对初值极端敏感。内核同时积分两条相差 $10^{-8}\\ \\mathrm{rad}$ 的轨道并周期重正化,给出 $\\lambda\\approx 1.06\\ \\mathrm{s^{-1}}$ 的混沌判据;切换到“相图/守恒”模式可查看相平面轨迹与能量漂移。",
-    "predict": "把初始角差从 $10^{-8}\\ \\mathrm{rad}$ 改成 $10^{-3}\\ \\mathrm{rad}$,两条轨道在第几秒变得完全不同?小振幅 $4^\\circ$ 时 $\\lambda$ 是多少?混沌轨道的机械能是否仍守恒?",
-    "pitfall": "双摆是不可积系统,长期轨道不能逐点复现;混沌不是随机;$\\lambda$ 是统计量,短时间估计依赖时长与重正化间隔,小振幅为规则运动($\\lambda$ 显著更小);混沌轨道在相空间不闭合但能量仍守恒。",
+    "summary": "等长等质量平面双摆自$120^\\circ$、$-10^\\circ$静止释放:系统无耗散,机械能精确守恒,但轨道对初值极端敏感。两条相差$10^{-8}\\ \\text{rad}$的轨道迅速分离，最大 Lyapunov 指数约$\\lambda\\approx 1.06\\ \\text{s}^{-1}$；相平面轨迹与能量漂移反映其混沌特征。",
+    "predict": "把初始角差从$10^{-8}\\ \\text{rad}$改成$10^{-3}\\ \\text{rad}$,两条轨道在第几秒变得完全不同?小振幅$4^\\circ$时$\\lambda$是多少?混沌轨道的机械能是否仍守恒?",
+    "pitfall": "双摆是不可积系统,长期轨道不能逐点复现;混沌不是随机;$\\lambda$是统计量,短时间估计依赖时长与重正化间隔,小振幅为规则运动($\\lambda$显著更小);混沌轨道在相空间不闭合但能量仍守恒。",
     "formulas": [
       {
         "id": "f_lagrange",
@@ -191,7 +191,7 @@
       {
         "id": "f_energy",
         "no": 2,
-        "latex": "E=T+V,\\quad V=-(m_1+m_2)gl_1\\cos\\theta_1-m_2gl_2\\cos\\theta_2",
+        "latex": "\\begin{aligned}\n&E=T+V,\\\\\\\\\n&V=-(m_1+m_2)gl_1\\cos\\theta_1\\\\\\\\\n&\\qquad -m_2gl_2\\cos\\theta_2\n\\end{aligned}",
         "condition": "无耗散;T 见正文模型卡",
         "symbols": [
           {
@@ -214,8 +214,8 @@
       {
         "id": "f_lyap",
         "no": 3,
-        "latex": "\\lambda=\\lim_{T\\to\\infty}\\frac1T\\sum_k\\ln\\frac{\\|\\delta\\mathbf z_k\\|}{\\|\\delta\\mathbf z_{k-1}\\|}",
-        "condition": "按固定时间间隔重正化扰动,$\\delta z_0=10^{-8}$;短时间估计依赖 $t_{\\mathrm{end}}$",
+        "latex": "\\lambda=\\lim_{T\\to\\infty}\\frac1T\\sum_k\\ln\\frac{\\|\\delta\\vec z_k\\|}{\\|\\delta\\vec z_{k-1}\\|}",
+        "condition": "按固定时间间隔重正化扰动,$\\delta z_0=10^{-8}$;短时间估计依赖$t_{\\text{end}}$",
         "symbols": [
           {
             "symbol": "lambda",
@@ -233,55 +233,39 @@
     "result_figures": [
       {
         "id": "rf_sensitivity",
-        "caption": "两条初值相差 $0.001^\\circ$ 的 $\\theta_1(t)$ 演化:约 6 s 后完全分离",
+        "caption": "两条初值相差$0.001^\\circ$的$\\theta_1(t)$演化:约 6 s 后完全分离",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s"
       },
       {
         "id": "rf_lambda",
-        "caption": "运行李雅普诺夫指数 $\\lambda(t)$ 的收敛(重正化间隔 0.25 s)",
+        "caption": "运行李雅普诺夫指数$\\lambda(t)$的收敛(重正化间隔 0.25 s)",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0,默认参数 lambda=1.055 s^-1"
       },
       {
         "id": "rf_phase_portrait",
-        "caption": "相平面 $(\\theta_1,\\omega_1)$ 轨迹($\\theta_1=120^\\circ,\\ \\theta_2=-10^\\circ$, 30 s, 颜色为时间)",
+        "caption": "相平面$(\\theta_1,\\omega_1)$轨迹($\\theta_1=120^\\circ,\\ \\theta_2=-10^\\circ$, 30 s, 颜色为时间)",
         "kind": "software_recompute",
-        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s;能量相对漂移 $< 1\\times 10^{-8}$"
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/2000 s;能量相对漂移$< 1\\times 10^{-8}$"
       },
       {
-        "id": "rf_paper_overlay",
-        "caption": "论文 $\\theta_1(t)$ 重绘与软件复算叠图及偏差增长(对数坐标, $\\theta_1=2.0\\ \\mathrm{rad},\\ \\theta_2=2.5\\ \\mathrm{rad}$)",
+        "id": "rf_reference_overlay",
+        "caption": "$\\theta_1(t)$对比与偏差增长(对数坐标, $\\theta_1=2.0\\ \\text{rad},\\ \\theta_2=2.5\\ \\text{rad}$)",
         "kind": "overlay_residual",
-        "source": "论文结果数据:trajectory.csv(西安航空学院学生);软件复算:phys-core 0.1.0;0-8 s RMS=0.0029 rad, t(|Δθ1|>0.1 rad)=12.26 s"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "参考结果数据:trajectory.csv;软件复算:phys-core 0.1.0;0-8 s RMS=0.0029 rad, t(|Δθ1|>0.1 rad)=12.26 s"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
-      },
-      {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "结果图与守恒验证"
-      },
-      {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "参数与验证"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

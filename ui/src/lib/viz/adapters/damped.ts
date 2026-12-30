@@ -1,7 +1,8 @@
 import { runModel } from "../../models";
 import type { DampedResult } from "../../models/types";
 import { sciLabel } from "../sci";
-import { drawMath } from "../mathText";
+import { drawStageMath } from "../mathText";
+import { revealSeries } from "../chart";
 import { axisLabels, bounds, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
 
 function ticks(lo: number, hi: number, n: number): string[] {
@@ -41,10 +42,10 @@ export const dampedAdapter: ViewAdapter<DampedResult> = {
       const [xmin, xmax] = bounds(res.x, 0.1);
       const [ymin, ymax] = bounds(res.v, 0.1);
       grid(ctx, box, T, 5, 4, ticks(xmin, xmax, 5), ticks(ymin, ymax, 4));
-      axisLabels(ctx, W, H, T, "x\\,/\\,\\mathrm{m}", "v\\,/\\,(\\mathrm{m/s})");
+      axisLabels(ctx, W, H, T, "x\\,/\\,\\text{m}", "v\\,/\\,(\\text{m/s})");
       polyline(ctx, res.x.map((x, i) => [box.l + ((x - xmin) / (xmax - xmin)) * box.w, box.t + (1 - (res.v[i] - ymin) / (ymax - ymin)) * box.h]), T.speed, 1.7, { alpha: 0.85 });
       dot(ctx, box.l + ((res.x[idx] - xmin) / (xmax - xmin)) * box.w, box.t + (1 - (res.v[idx] - ymin) / (ymax - ymin)) * box.h, 5.5, T.external, T.paper);
-      drawMath(ctx, `\\zeta=${res.zeta.toFixed(2)}`, 16, 24, { size: 14, color: T.body });
+      drawStageMath(ctx, `\\zeta=${res.zeta.toFixed(2)}`, 16, 24, { size: 14, color: T.body });
       return;
     }
     if (state.mode === "energy") {
@@ -52,14 +53,14 @@ export const dampedAdapter: ViewAdapter<DampedResult> = {
       const e0 = Math.max(1e-300, res.energy0);
       const total = res.energy.map((e, i) => (e + res.ediss[i]) / e0);
       grid(ctx, box, T, 4, 4, ticks(0, res.t_end, 4), ticks(0, 1.1, 4));
-      axisLabels(ctx, W, H, T, "t\\,/\\,\\mathrm{s}", "E\\,/\\,E_0");
+      axisLabels(ctx, W, H, T, "t\\,/\\,\\text{s}", "E\\,/\\,E_0");
       const px = (t: number) => box.l + (t / res.t_end) * box.w;
       const py = (v: number) => box.t + (1 - v / 1.1) * box.h;
       polyline(ctx, res.t.map((t, i) => [px(t), py(res.energy[i] / e0)]), T.speed, 2.0);
       polyline(ctx, res.t.map((t, i) => [px(t), py(res.ediss[i] / e0)]), T.external, 2.0);
       polyline(ctx, res.t.map((t, i) => [px(t), py(total[i])]), "#9467bd", 1.6, { dash: [4, 3] });
-      drawMath(ctx, "\\text{机械能}", box.l + 14, box.t + 18, { size: 14, color: T.speed });
-      drawMath(ctx, "\\text{累计耗散}", box.l + 14, box.t + 39, { size: 14, color: T.external });
+      drawStageMath(ctx, "\\text{机械能}", box.l + 14, box.t + 18, { size: 14, color: T.speed });
+      drawStageMath(ctx, "\\text{累计耗散}", box.l + 14, box.t + 39, { size: 14, color: T.external });
       return;
     }
     // Mass-spring animation. The equilibrium vertical line stays fixed while
@@ -114,26 +115,26 @@ export const dampedAdapter: ViewAdapter<DampedResult> = {
     ctx.stroke();
     ctx.restore();
     dot(ctx, eqX, cy, 4.0, T.muted);
-    drawMath(ctx, `t=${res.t[idx].toFixed(2)}\\,\\mathrm{s}`, 18, 24, { size: 14, color: T.body });
-    drawMath(ctx, `\\zeta=${res.zeta.toFixed(2)}`, W - 18, 24, { size: 14, color: T.body, align: "right" });
   },
   charts(res, state, T) {
     const idx = indexAt(res.t.length, state.frac);
     const e0 = Math.max(1e-300, res.energy0);
     return [
       {
-        title: "位移—时间",
-        series: [{ x: res.t, y: res.x, color: T.speed, width: 1.7 }],
-        opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "x\\,/\\,\\mathrm{m}", legend: false, markerX: res.t[idx] },
+        title: "位移-时间",
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([{ x: res.t, y: res.x, color: T.speed, width: 1.7 }], idx + 1),
+        opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "x\\,/\\,\\text{m}", legend: false, markerX: res.t[idx], pad: { l: 78 } },
       },
       {
         title: "能量演化 $E/E_0$ 与耗散",
-        series: [
-          { x: res.t, y: res.energy.map((v) => v / e0), color: T.speed, width: 1.6, label: "E/E_0" },
-          { x: res.t, y: res.ediss.map((v) => v / e0), color: T.external, width: 1.6, label: "E_{\\mathrm{diss}}/E_0" },
-          { x: res.t, y: res.energy.map((v, i) => (v + res.ediss[i]) / e0), color: "#9467bd", width: 1.2, dash: true, label: "(E+E_{\\mathrm{diss}})/E_0" },
-        ],
-        opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "\\text{能量比}", legend: true, markerX: res.t[idx], yMin: 0, yMax: 1.12 },
+        hint: "曲线随当前时刻延伸",
+        series: revealSeries([
+          { x: res.t, y: res.energy.map((v) => v / e0), color: T.speed, width: 1.6, label: "$E/E_0$" },
+          { x: res.t, y: res.ediss.map((v) => v / e0), color: T.external, width: 1.6, label: "$E_{\\text{diss}}/E_0$" },
+          { x: res.t, y: res.energy.map((v, i) => (v + res.ediss[i]) / e0), color: "#9467bd", width: 1.2, dash: true, label: "$(E+E_{\\text{diss}})/E_0$" },
+        ], idx + 1),
+        opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "\\text{能量比}", legend: true, legendPos: "rm", markerX: res.t[idx], yMin: 0, yMax: 1.2, yStep: 0.2, pad: { l: 78 } },
       },
     ];
   },
@@ -142,11 +143,11 @@ export const dampedAdapter: ViewAdapter<DampedResult> = {
     return [
       { label: "位移 $x$", value: res.x[idx].toFixed(4), unit: "m" },
       { label: "速度 $v$", value: res.v[idx].toFixed(4), unit: "m/s" },
-      { label: "阻尼周期 $T_d$", value: res.period_damped === null ? "—" : res.period_damped.toFixed(3), unit: "s", accent: true },
+      { label: "阻尼周期 $T_d$", value: res.period_damped === null ? "-" : res.period_damped.toFixed(3), unit: "s", accent: true },
       { label: "阻尼比 $\\zeta$", value: res.zeta.toFixed(2), unit: "" },
       { label: "机械能 $E$", value: res.energy[idx].toFixed(4), unit: "J" },
       { label: "能量残差", value: sciLabel(res.energy_rel_max), unit: "" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\mathrm{s}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac).toFixed(2)}\\ \\text{s}$`,
 };

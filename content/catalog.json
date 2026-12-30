@@ -6,107 +6,8 @@
     "项目文档/data/teaching_order.csv"
   ],
   "note": "由 scripts/build_catalog.py 生成，勿手改；章节与题目口径以规划文档附录 A 为准。题序、单一主知识点、模拟类型与综合型安排以 teaching_order.csv 为准。",
-  "total": 65,
+  "total": 52,
   "chapters": [
-    {
-      "id": 0,
-      "name": "绪论",
-      "track": "parallel",
-      "total": 8,
-      "flagship": 0,
-      "standard": 8,
-      "knowledge_points": "二维抛体运动与阻力模型 → 布朗运动与扩散的蒙特卡洛方法 → 黑体辐射与普朗克量子假设 → 光电效应与光子 → 康普顿散射与光子动量 → 方势垒量子隧穿 → 四步相移干涉与相位解包裹 → 光纤孤子与非线性薛定谔方程",
-      "topics": [
-        {
-          "id": "airdrop-drag",
-          "title": "空投物资的有阻力弹道模拟",
-          "engine": "ODE+事件",
-          "level": "标准",
-          "knowledge_points": "二维抛体运动与阻力模型",
-          "teaching_order": 1,
-          "teaching_role": "综合型",
-          "teaching_anchor": "牛顿第二定律与曲线运动",
-          "lecture_ref": "绪论·物理建模、量纲分析与抛体运动"
-        },
-        {
-          "id": "brownian-diffusion",
-          "title": "布朗运动与扩散的蒙特卡洛模拟",
-          "engine": "粒子/蒙特卡洛",
-          "level": "标准",
-          "knowledge_points": "布朗运动与扩散的蒙特卡洛方法",
-          "teaching_order": 2,
-          "teaching_role": "基础型",
-          "teaching_anchor": "布朗运动与扩散的蒙特卡洛方法",
-          "lecture_ref": "绪论·统计方法与随机过程"
-        },
-        {
-          "id": "blackbody-planck",
-          "title": "黑体辐射与普朗克公式",
-          "engine": "谱方法",
-          "level": "标准",
-          "knowledge_points": "黑体辐射与普朗克量子假设",
-          "teaching_order": 3,
-          "teaching_role": "基础型",
-          "teaching_anchor": "黑体辐射与普朗克量子假设",
-          "lecture_ref": "绪论·近代物理概览：早期量子论：黑体辐射"
-        },
-        {
-          "id": "photoelectric-effect",
-          "title": "光电效应与光子",
-          "engine": "矩阵与线性系统",
-          "level": "标准",
-          "knowledge_points": "光电效应与光子",
-          "teaching_order": 4,
-          "teaching_role": "基础型",
-          "teaching_anchor": "光电效应与光子",
-          "lecture_ref": "绪论·近代物理概览：早期量子论：光电效应"
-        },
-        {
-          "id": "compton-scattering",
-          "title": "康普顿散射",
-          "engine": "ODE+事件",
-          "level": "标准",
-          "knowledge_points": "康普顿散射与光子动量",
-          "teaching_order": 5,
-          "teaching_role": "基础型",
-          "teaching_anchor": "康普顿散射与光子动量",
-          "lecture_ref": "绪论·近代物理概览：早期量子论：康普顿散射"
-        },
-        {
-          "id": "barrier-tunneling",
-          "title": "方势垒量子隧穿的数值模拟",
-          "engine": "矩阵与线性系统",
-          "level": "标准",
-          "knowledge_points": "方势垒量子隧穿",
-          "teaching_order": 6,
-          "teaching_role": "基础型",
-          "teaching_anchor": "方势垒量子隧穿",
-          "lecture_ref": "绪论·波粒二象性与势垒隧穿"
-        },
-        {
-          "id": "phase-shift-interferometry",
-          "title": "相移干涉条纹的图像处理",
-          "engine": "谱方法",
-          "level": "标准",
-          "knowledge_points": "四步相移干涉与相位解包裹",
-          "teaching_order": 7,
-          "teaching_role": "综合型",
-          "teaching_anchor": "光的干涉与相位测量",
-          "lecture_ref": "绪论·光学测量与图像处理"
-        },
-        {
-          "id": "fiber-soliton",
-          "title": "光纤孤子的分步傅里叶模拟",
-          "engine": "谱方法",
-          "level": "标准",
-          "knowledge_points": "光纤孤子与非线性薛定谔方程",
-          "teaching_order": 8,
-          "teaching_role": "综合型",
-          "teaching_anchor": "色散波与非线性效应",
-          "lecture_ref": "绪论·非线性光学与谱方法"
-        }
-      ]
-    },
     {
       "id": 1,
       "name": "力学基础",
@@ -114,7 +15,8 @@
       "total": 12,
       "flagship": 2,
       "standard": 10,
-      "knowledge_points": "牛顿第一定律与惯性参考系 → 二维抛体运动与空气阻力 → 变力做功、功率与动能定理 → 动量定理与碰撞事件检测 → 变质量系统与火箭方程 → 质点系动能定理与质心运动定理 → 定轴转动定律与转动动能 → 引力弹弓与机械能、角动量守恒 → 中心力场中的轨道与角动量守恒 → 开普勒轨道的Velocity Verlet数值稳定性 → 约束系统混沌与李雅普诺夫指数 → 中心力场微扰与水星近日点进动",
+      "knowledge_points": "牛顿第一定律与惯性参考系 → 二维抛体运动与空气阻力 → 变力做功、功率与动能定理 → 动量定理与碰撞事件检测 → 变质量系统与火箭方程 → 质点系动能定理与质心运动定理 → 定轴转动定律与转动动能 → 引力弹弓与机械能、角动量守恒 → 中心力场中的轨道与角动量守恒 → 约束系统混沌与李雅普诺夫指数 → 中心力场微扰与水星近日点进动 → 抛体阻力建模与数值验证",
+      "learning_summary": "从牛顿定律与惯性参考系出发，串联动量、动能与功能原理、刚体转动和万有引力，结合抛体阻力、碰撞、火箭、轨道与混沌等数值实验，训练把实际运动抽象为方程并用计算检验守恒律的能力。",
       "topics": [
         {
           "id": "newton-inertial-frame",
@@ -139,12 +41,23 @@
           "lecture_ref": "第1章 PPT第37页·牛顿第二定律"
         },
         {
+          "id": "airdrop-drag",
+          "title": "空投物资的有阻力弹道模拟",
+          "engine": "ODE+事件",
+          "level": "标准",
+          "knowledge_points": "二维抛体运动与阻力模型",
+          "teaching_order": 3,
+          "teaching_role": "综合型",
+          "teaching_anchor": "牛顿第二定律与曲线运动",
+          "lecture_ref": "第1章·抛体运动与阻力建模综合"
+        },
+        {
           "id": "variable-force-work",
           "title": "变力做功、功率与动能定理",
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "变力做功、功率与动能定理",
-          "teaching_order": 3,
+          "teaching_order": 4,
           "teaching_role": "基础型",
           "teaching_anchor": "变力做功、功率与动能定理",
           "lecture_ref": "第1章 PPT第47--56页·功率与动能定理"
@@ -155,7 +68,7 @@
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "动量定理与碰撞事件检测",
-          "teaching_order": 4,
+          "teaching_order": 5,
           "teaching_role": "综合型",
           "teaching_anchor": "冲量、动量定理与动量守恒",
           "lecture_ref": "第1章 PPT第38、73--78页·牛顿第三定律与动量"
@@ -166,7 +79,7 @@
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "变质量系统与火箭方程",
-          "teaching_order": 5,
+          "teaching_order": 6,
           "teaching_role": "基础型",
           "teaching_anchor": "变质量系统与火箭方程",
           "lecture_ref": "第1章 PPT第81页·火箭方程"
@@ -177,7 +90,7 @@
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "质点系动能定理与质心运动定理",
-          "teaching_order": 6,
+          "teaching_order": 7,
           "teaching_role": "综合型",
           "teaching_anchor": "质点系动能定理、功能原理与质心运动定理",
           "lecture_ref": "第1章 PPT第61--84页·质点系与功能原理"
@@ -188,7 +101,7 @@
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "定轴转动定律与转动动能",
-          "teaching_order": 7,
+          "teaching_order": 8,
           "teaching_role": "基础型",
           "teaching_anchor": "定轴转动定律与转动动能",
           "lecture_ref": "第1章 PPT第110页·刚体转动动能"
@@ -199,7 +112,7 @@
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "引力弹弓与机械能、角动量守恒",
-          "teaching_order": 8,
+          "teaching_order": 9,
           "teaching_role": "综合型",
           "teaching_anchor": "引力势能、角动量守恒与参考系变换",
           "lecture_ref": "第1章 PPT第110页前后·刚体角动量与功、能综合"
@@ -210,21 +123,10 @@
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "中心力场中的轨道与角动量守恒",
-          "teaching_order": 9,
+          "teaching_order": 10,
           "teaching_role": "基础型",
           "teaching_anchor": "中心力场中的轨道与角动量守恒",
           "lecture_ref": "第1章·中心力场与轨道方程"
-        },
-        {
-          "id": "kepler-verlet",
-          "title": "二维开普勒问题的Velocity Verlet数值模拟：能量守恒与轨道稳定性分析",
-          "engine": "ODE+事件",
-          "level": "标准",
-          "knowledge_points": "开普勒轨道的Velocity Verlet数值稳定性",
-          "teaching_order": 10,
-          "teaching_role": "综合型",
-          "teaching_anchor": "中心力场轨道与数值积分",
-          "lecture_ref": "第1章·中心力场数值轨道"
         },
         {
           "id": "double-pendulum-chaos",
@@ -239,7 +141,7 @@
         },
         {
           "id": "mercury-precession",
-          "title": "水星近日点进动的数值模拟：从轨道方程到43″／世纪",
+          "title": "水星近日点进动的数值模拟",
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "中心力场微扰与水星近日点进动",
@@ -254,14 +156,15 @@
       "id": 2,
       "name": "简谐振动与机械波",
       "track": "main",
-      "total": 8,
+      "total": 7,
       "flagship": 2,
       "standard": 6,
       "knowledge_points": "非线性单摆的周期修正与能量 → 阻尼振动与相图 → 受迫振动、共振与混沌分岔 → 垂直简谐振动合成与李萨如图形 → 同方向振动合成、拍与频谱 → 耦合振子的简正模与能量交换 → 平面简谐波方程与波的能量 → 弦驻波与有限差分色散",
+      "learning_summary": "围绕简谐振动方程、阻尼与受迫响应、振动合成和波动传播，利用相图、频谱、耦合摆与有限差分波场，帮助理解共振、拍、驻波和数值色散，建立从单振子到连续波动的完整图像。",
       "topics": [
         {
           "id": "large-angle-pendulum",
-          "title": "大角度单摆非线性振动的RK4数值模拟：周期修正与能量守恒验证",
+          "title": "大角度单摆非线性振动的RK4数值模拟",
           "engine": "ODE+事件",
           "level": "标准",
           "knowledge_points": "非线性单摆的周期修正与能量",
@@ -326,19 +229,8 @@
           "lecture_ref": "第2章·耦合振动与简正模"
         },
         {
-          "id": "wave-equation-fdtd",
-          "title": "一维波动方程的FDTD模拟",
-          "engine": "网格/场计算",
-          "level": "旗舰",
-          "knowledge_points": "平面简谐波方程与波的能量",
-          "teaching_order": 7,
-          "teaching_role": "基础型",
-          "teaching_anchor": "平面简谐波方程与波的能量",
-          "lecture_ref": "第2章 PPT第63--74页·平面简谐波与波的能量"
-        },
-        {
           "id": "guitar-string-fd",
-          "title": "吉他弦拨弦振动的有限差分模拟：数值色散、能量与音高偏差",
+          "title": "吉他弦拨弦振动的有限差分模拟",
           "engine": "网格/场计算",
           "level": "标准",
           "knowledge_points": "弦驻波与有限差分色散",
@@ -353,31 +245,21 @@
       "id": 3,
       "name": "热力学与气体动理论",
       "track": "main",
-      "total": 8,
+      "total": 6,
       "flagship": 0,
-      "standard": 8,
-      "knowledge_points": "奥托循环与热机效率 → 卡诺循环与热力学第二定律 → 能量均分定理与热容 → 理想气体压强与麦克斯韦分布的分子模拟 → 分子碰撞频率与平均自由程 → 气体扩散与输运的随机游走 → 稀薄气体输运的DSMC模拟 → 多层热防护温度场与第一定律",
+      "standard": 6,
+      "knowledge_points": "热力学循环与热力学第二定律 → 能量均分定理与热容 → 理想气体压强与麦克斯韦分布的分子模拟 → 布朗运动与扩散 → 稀薄气体输运的DSMC模拟 → 多层热防护温度场与第一定律",
+      "learning_summary": "由热力学第一、第二定律和常见热力学循环切入，结合能量均分、麦克斯韦分布、分子碰撞与平均自由程、布朗扩散及热传导模型，沟通微观随机过程与宏观温度、压强、熵和热机效率。",
       "topics": [
         {
-          "id": "otto-cycle-integration",
-          "title": "奥托循环 p-V 图的数值积分",
-          "engine": "ODE+事件",
-          "level": "标准",
-          "knowledge_points": "奥托循环与热机效率",
-          "teaching_order": 1,
-          "teaching_role": "基础型",
-          "teaching_anchor": "奥托循环与热机效率",
-          "lecture_ref": "第3章 PPT第17--35页·热力学第一定律与循环"
-        },
-        {
           "id": "carnot-refrigerator",
-          "title": "卡诺循环、制冷机与热力学第二定律",
+          "title": "热力学循环、制冷机与热力学第二定律",
           "engine": "ODE+事件",
           "level": "标准",
-          "knowledge_points": "卡诺循环与热力学第二定律",
+          "knowledge_points": "热力学循环与热力学第二定律",
           "teaching_order": 2,
           "teaching_role": "基础型",
-          "teaching_anchor": "卡诺循环与热力学第二定律",
+          "teaching_anchor": "热力学循环与热力学第二定律",
           "lecture_ref": "第3章 PPT第36--53页·卡诺循环与第二定律"
         },
         {
@@ -403,26 +285,15 @@
           "lecture_ref": "第3章 PPT第61--75页·气体动理论"
         },
         {
-          "id": "mean-free-path-collisions",
-          "title": "分子碰撞频率与平均自由程",
+          "id": "brownian-diffusion",
+          "title": "布朗运动与扩散的蒙特卡洛模拟",
           "engine": "粒子/蒙特卡洛",
           "level": "标准",
-          "knowledge_points": "分子碰撞频率与平均自由程",
-          "teaching_order": 5,
-          "teaching_role": "基础型",
-          "teaching_anchor": "分子碰撞频率与平均自由程",
-          "lecture_ref": "第3章 PPT第80--81页·平均自由程"
-        },
-        {
-          "id": "gas-diffusion-random-walk",
-          "title": "气体扩散的随机游走与布朗运动模拟",
-          "engine": "粒子/蒙特卡洛",
-          "level": "标准",
-          "knowledge_points": "气体扩散与输运的随机游走",
+          "knowledge_points": "布朗运动与扩散的蒙特卡洛方法",
           "teaching_order": 6,
           "teaching_role": "基础型",
-          "teaching_anchor": "气体扩散与输运的随机游走",
-          "lecture_ref": "第3章 PPT第72页后·气体输运现象"
+          "teaching_anchor": "布朗运动与扩散的蒙特卡洛方法",
+          "lecture_ref": "第3章·布朗运动与扩散的随机过程"
         },
         {
           "id": "dsmc-rarefied-flow",
@@ -456,6 +327,7 @@
       "flagship": 0,
       "standard": 5,
       "knowledge_points": "高斯定理与电偶极子场线 → 导体边界与镜像法 → 带电粒子在匀强电场中的偏转 → 平行板与同轴电容器的电容电场 → 有介质高斯定理与混合边界条件",
+      "learning_summary": "从库仑定律、场强叠加与高斯定理出发，覆盖电势与电势梯度、导体边界镜像法、电容电场及有介质界面，通过偶极子场线、带电液滴偏转和有限差分场计算掌握静电场建模。",
       "topics": [
         {
           "id": "dipole-field-lines",
@@ -521,7 +393,8 @@
       "total": 5,
       "flagship": 0,
       "standard": 5,
-      "knowledge_points": "毕奥-萨伐尔定律与安培环路定理 → 洛伦兹力与带电粒子回旋运动 → 非均匀磁场中的磁镜约束 → 法拉第电磁感应与自感制动 → 涡流磁扩散与RL励磁",
+      "knowledge_points": "毕奥-萨伐尔定律与安培环路定理 → 洛伦兹力与带电粒子回旋运动 → 非均匀磁场中的磁镜约束 → 法拉第电磁感应与自感制动",
+      "learning_summary": "围绕毕奥—萨伐尔定律、安培环路定理和洛伦兹力，延伸到磁镜约束、电磁感应与自感制动，借助载流线圈、回旋运动与制动模拟理解磁场能量与动态过程。",
       "topics": [
         {
           "id": "carrying-loop-solenoid",
@@ -584,10 +457,11 @@
       "id": 6,
       "name": "波动光学",
       "track": "main",
-      "total": 9,
+      "total": 8,
       "flagship": 0,
-      "standard": 9,
-      "knowledge_points": "杨氏双缝与多缝干涉 → 等倾干涉与增透、增反膜 → 等厚干涉与牛顿环 → 菲涅尔半波带法 → 白光等厚干涉与光栅色散 → 光栅方程、缺级与分辨本领 → 单缝与圆孔远场衍射 → 偏振态、马吕斯定律与波片 → 电磁波在介质分界面的反射与透射",
+      "standard": 8,
+      "knowledge_points": "杨氏双缝与多缝干涉 → 等倾干涉与增透、增反膜 → 劈尖等厚干涉 → 等厚干涉与牛顿环 → 菲涅尔半波带法（并入角谱法衍射页） → 白光等厚干涉与光栅色散 → 光栅方程、缺级与分辨本领 → 单缝与圆孔远场衍射、单缝衍射的不确定性诠释 → 偏振态、马吕斯定律与波片 → 电磁波在介质分界面的反射与透射 → 光纤孤子与非线性薛定谔方程",
+      "learning_summary": "以干涉、衍射和偏振为主线，包含双缝与多缝、薄膜、劈尖与牛顿环、光栅色散、圆孔衍射、偏振波片以及光纤孤子传播，结合复振幅求和、特征矩阵和分步傅里叶方法分析光场分布；单缝衍射中，缝宽对应位置不确定度$\\Delta x$，衍射角展宽对应动量不确定度$\\Delta p_x$，两者满足$\\Delta x\\,\\Delta p_x \\ge h/(4\\pi)$，直观展示不确定性原理与波动光学的联系。",
       "topics": [
         {
           "id": "multi-slit-interference",
@@ -612,37 +486,26 @@
           "lecture_ref": "第6章 PPT第26页·等倾干涉与薄膜"
         },
         {
+          "id": "wedge-interference",
+          "title": "劈尖干涉",
+          "engine": "谱方法",
+          "level": "标准",
+          "knowledge_points": "等厚干涉与劈尖",
+          "teaching_order": 3,
+          "teaching_role": "基础型",
+          "teaching_anchor": "劈尖等厚干涉",
+          "lecture_ref": "第6章 PPT第30--40页·等厚干涉与牛顿环"
+        },
+        {
           "id": "newton-rings",
           "title": "牛顿环与等厚干涉测曲率半径",
           "engine": "谱方法",
           "level": "标准",
           "knowledge_points": "等厚干涉与牛顿环",
-          "teaching_order": 3,
+          "teaching_order": 4,
           "teaching_role": "基础型",
           "teaching_anchor": "等厚干涉与牛顿环",
           "lecture_ref": "第6章 PPT第30--40页·等厚干涉与牛顿环"
-        },
-        {
-          "id": "fresnel-zone-aperture",
-          "title": "菲涅尔圆孔衍射的半波带数值模拟",
-          "engine": "谱方法",
-          "level": "标准",
-          "knowledge_points": "菲涅尔半波带法",
-          "teaching_order": 4,
-          "teaching_role": "基础型",
-          "teaching_anchor": "菲涅尔半波带法",
-          "lecture_ref": "第6章 PPT第54页·惠更斯-菲涅尔半波带"
-        },
-        {
-          "id": "white-light-grating",
-          "title": "白光干涉与光栅光谱的多波长模拟",
-          "engine": "谱方法",
-          "level": "标准",
-          "knowledge_points": "白光等厚干涉与光栅色散",
-          "teaching_order": 5,
-          "teaching_role": "综合型",
-          "teaching_anchor": "等厚干涉、光栅方程与角色散",
-          "lecture_ref": "第6章 PPT第30--39、68页·白光干涉与光栅方程"
         },
         {
           "id": "grating-diffraction",
@@ -678,26 +541,27 @@
           "lecture_ref": "第6章 PPT第89页·偏振与马吕斯定律"
         },
         {
-          "id": "fdtd-interface",
-          "title": "基于一维FDTD的电磁波在介质分界面反射与透射的数值模拟",
-          "engine": "网格/场计算",
+          "id": "fiber-soliton",
+          "title": "光纤孤子的分步傅里叶模拟",
+          "engine": "谱方法",
           "level": "标准",
-          "knowledge_points": "电磁波在介质分界面的反射与透射",
-          "teaching_order": 9,
+          "knowledge_points": "光纤孤子与非线性薛定谔方程",
+          "teaching_order": 10,
           "teaching_role": "综合型",
-          "teaching_anchor": "电磁波、折射与反射",
-          "lecture_ref": "第6章·电磁波与介质界面拓展综合"
+          "teaching_anchor": "色散波与非线性效应",
+          "lecture_ref": "第6章·非线性光学与光纤孤子拓展"
         }
       ]
     },
     {
       "id": 7,
-      "name": "近代物理",
+      "name": "相对论",
       "track": "parallel",
-      "total": 10,
+      "total": 3,
       "flagship": 0,
-      "standard": 10,
-      "knowledge_points": "洛伦兹变换、时间膨胀与长度收缩 → 相对论动量、能量与质能关系 → 史瓦西时空与引力透镜 → 玻尔氢原子模型与能级跃迁 → 德布罗意波与电子衍射 → 不确定性原理与波包 → 薛定谔方程、势阱与隧道效应 → 含时波包隧穿与波包分裂 → 电子自旋、空间量子化与量子数 → 开放量子系统的退相干与纠错阈值",
+      "standard": 3,
+      "knowledge_points": "洛伦兹变换、时间膨胀与长度收缩 → 相对论动量、能量与质能关系 → 史瓦西时空与引力透镜",
+      "learning_summary": "从洛伦兹变换、同时性的相对性、长度收缩与时间膨胀出发，讨论相对论动量、能量与质能关系，并延伸到史瓦西时空和引力透镜，帮助建立高速运动与强引力场中的时空观念。",
       "topics": [
         {
           "id": "lorentz-transforms",
@@ -731,6 +595,51 @@
           "teaching_role": "综合型",
           "teaching_anchor": "狭义相对论与万有引力",
           "lecture_ref": "第7章·广义相对论拓展"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "量子理论",
+      "track": "parallel",
+      "total": 6,
+      "flagship": 0,
+      "standard": 6,
+      "knowledge_points": "黑体辐射与普朗克量子假设 → 光电效应与光子 → 康普顿散射与光子动量 → 玻尔氢原子模型与能级跃迁 → 德布罗意波与电子衍射 → 薛定谔方程、势垒与势阱隧穿",
+      "learning_summary": "从黑体辐射、光电效应和康普顿散射进入量子假设，进而学习玻尔原子、德布罗意波、薛定谔方程、常见势垒与无限深势阱中的波包演化，形成微观概率描述。",
+      "topics": [
+        {
+          "id": "blackbody-planck",
+          "title": "黑体辐射与普朗克公式",
+          "engine": "谱方法",
+          "level": "标准",
+          "knowledge_points": "黑体辐射与普朗克量子假设",
+          "teaching_order": 1,
+          "teaching_role": "基础型",
+          "teaching_anchor": "黑体辐射与普朗克量子假设",
+          "lecture_ref": "第8章·早期量子论：黑体辐射"
+        },
+        {
+          "id": "photoelectric-effect",
+          "title": "光电效应与光子",
+          "engine": "矩阵与线性系统",
+          "level": "标准",
+          "knowledge_points": "光电效应与光子",
+          "teaching_order": 2,
+          "teaching_role": "基础型",
+          "teaching_anchor": "光电效应与光子",
+          "lecture_ref": "第8章·早期量子论：光电效应"
+        },
+        {
+          "id": "compton-scattering",
+          "title": "康普顿散射",
+          "engine": "ODE+事件",
+          "level": "标准",
+          "knowledge_points": "康普顿散射与光子动量",
+          "teaching_order": 3,
+          "teaching_role": "基础型",
+          "teaching_anchor": "康普顿散射与光子动量",
+          "lecture_ref": "第8章·早期量子论：康普顿散射"
         },
         {
           "id": "bohr-hydrogen",
@@ -741,7 +650,7 @@
           "teaching_order": 4,
           "teaching_role": "基础型",
           "teaching_anchor": "玻尔氢原子模型与能级跃迁",
-          "lecture_ref": "第7章·玻尔原子模型与光谱"
+          "lecture_ref": "第8章·玻尔原子模型与光谱"
         },
         {
           "id": "debroglie-electron",
@@ -752,62 +661,18 @@
           "teaching_order": 5,
           "teaching_role": "基础型",
           "teaching_anchor": "德布罗意波与电子衍射",
-          "lecture_ref": "第7章·德布罗意波与电子衍射"
+          "lecture_ref": "第8章·德布罗意波与电子衍射"
         },
         {
-          "id": "uncertainty-slit",
-          "title": "不确定性原理与单缝衍射",
-          "engine": "谱方法",
+          "id": "barrier-tunneling",
+          "title": "势垒与势阱中的量子隧穿",
+          "engine": "矩阵与线性系统",
           "level": "标准",
-          "knowledge_points": "不确定性原理与波包",
-          "teaching_order": 6,
-          "teaching_role": "基础型",
-          "teaching_anchor": "不确定性原理与波包",
-          "lecture_ref": "第7章·不确定性原理"
-        },
-        {
-          "id": "infinite-well-tunneling",
-          "title": "薛定谔方程、无限深势阱与隧道效应",
-          "engine": "谱方法",
-          "level": "标准",
-          "knowledge_points": "薛定谔方程、势阱与隧道效应",
-          "teaching_order": 7,
-          "teaching_role": "基础型",
-          "teaching_anchor": "薛定谔方程、势阱与隧道效应",
-          "lecture_ref": "第7章·薛定谔方程与势阱隧穿"
-        },
-        {
-          "id": "sech2-wavepacket-tunneling",
-          "title": "sech²势垒中电子波包的隧穿：透射率、分裂与参数敏感性",
-          "engine": "谱方法",
-          "level": "标准",
-          "knowledge_points": "含时波包隧穿与波包分裂",
+          "knowledge_points": "方势垒量子隧穿",
           "teaching_order": 8,
-          "teaching_role": "综合型",
-          "teaching_anchor": "含时薛定谔方程、波包与势垒贯穿",
-          "lecture_ref": "第7章·含时波包与势垒隧穿综合"
-        },
-        {
-          "id": "spin-stern-gerlach",
-          "title": "电子自旋、施特恩–盖拉赫实验与四个量子数",
-          "engine": "矩阵与线性系统",
-          "level": "标准",
-          "knowledge_points": "电子自旋、空间量子化与量子数",
-          "teaching_order": 9,
           "teaching_role": "基础型",
-          "teaching_anchor": "电子自旋、空间量子化与量子数",
-          "lecture_ref": "第7章·电子自旋与量子数"
-        },
-        {
-          "id": "open-quantum-decoherence",
-          "title": "开放量子系统中退相干动力学与量子纠错阈值的协同机制研究",
-          "engine": "矩阵与线性系统",
-          "level": "标准",
-          "knowledge_points": "开放量子系统的退相干与纠错阈值",
-          "teaching_order": 10,
-          "teaching_role": "综合型",
-          "teaching_anchor": "自旋量子比特、密度矩阵与测量",
-          "lecture_ref": "第7章·开放量子系统与量子信息拓展"
+          "teaching_anchor": "方势垒量子隧穿",
+          "lecture_ref": "第8章·波粒二象性与势垒隧穿"
         }
       ]
     }

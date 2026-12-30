@@ -1,6 +1,7 @@
 <script lang="ts">
   import rawCatalog from "@content/catalog.json";
   import { manifests } from "../lib/content/registry";
+  import ArrowIcon from "../components/ArrowIcon.svelte";
 
   interface CatalogTopic {
     title: string;
@@ -17,6 +18,7 @@
     flagship: number;
     standard: number;
     knowledge_points: string;
+    learning_summary: string;
     topics: CatalogTopic[];
   }
 
@@ -36,10 +38,10 @@
 <div class="page">
   <section class="overview">
     <div class="intro">
-      <div class="eyebrow">课程物理仿真 · 共 {catalog.chapters.length} 章 · {catalog.total} 个</div>
+      <div class="eyebrow">课程物理仿真 | 共 {catalog.chapters.length} 章 | {catalog.total} 个</div>
       <h2>选择章节</h2>
       <p class="muted">
-        每个章节包含一组同主题的模拟实验。进入章节后查看并打开仿真；已接入 {integrated} / {catalog.total} 个。
+        每个章节包含一组同主题的互动实验。进入章节后点击实验卡片即可开始；已接入 {integrated} / {catalog.total} 个。
       </p>
     </div>
     <div class="stats">
@@ -80,8 +82,8 @@
           </div>
         </div>
         <div class="card-right">
-          <span class="arrow" aria-hidden="true">→</span>
-          <p class="kp">{chapter.knowledge_points}</p>
+          <span class="arrow" aria-hidden="true"><ArrowIcon size={24} /></span>
+          <p class="kp">{chapter.learning_summary || chapter.knowledge_points}</p>
         </div>
       </button>
     {/each}
@@ -216,8 +218,10 @@
   }
 
   .arrow {
-    font-size: 22px;
     line-height: 1.2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--color-muted);
     transition: transform var(--motion-fast) var(--motion-ease-out), color var(--motion-fast) var(--motion-ease-out);
   }
@@ -257,12 +261,12 @@
 
   .kp {
     margin: 0;
-    font-size: 15px;
+    font-size: 14.5px;
     line-height: 1.6;
     color: var(--color-body);
     display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }

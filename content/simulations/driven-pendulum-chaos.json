@@ -59,7 +59,7 @@
         "wd": 0.6667,
         "theta0_deg": 20
       },
-      "description": "$\\lambda=0.111\\ \\mathrm{s^{-1}}$"
+      "description": "$\\lambda=0.111\\ \\text{s}^{-1}$"
     },
     {
       "id": "periodic",
@@ -124,15 +124,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "受迫阻尼单摆在驱动力幅值 $F$ 变化时经历周期运动、倍周期分岔与混沌。摆动模式显示受迫摆与驱动力；庞加莱截面、分岔图($48\\times 48$)与功率谱三种模式分别给出频闪采样、通向混沌的倍周期路径，以及“离散峰/连续宽带”的谱判据；默认 $F=1.10$ 时 $\\lambda>0$，$F=0.90$ 处于周期窗口。",
-    "predict": "$F$ 从 0.90 增到 1.10 时,庞加莱截面从几个点变成什么?$\\lambda$ 的符号怎样改变?分岔图上周期 1、2、4 的分岔点在哪里?",
-    "pitfall": "固定 $(\\gamma,\\omega_d)$ 时存在周期窗口(如 $F=0.90$ 落入周期窗,$\\lambda<0$);混沌区间与周期窗交替,判断阈值需要扫描而不是单点测试;倍周期分岔只是通向混沌的一条路径,有限分辨率的分岔图可能漏掉窄周期窗。",
+    "summary": "受迫阻尼单摆在驱动力幅值$F$变化时经历周期运动、倍周期分岔与混沌。庞加莱截面、分岔图与功率谱分别反映频闪采样、通向混沌的倍周期路径，以及“离散峰/连续宽带”的谱判据；$F=1.10$时$\\lambda>0$，$F=0.90$处于周期窗口。",
+    "predict": "$F$从 0.90 增到 1.10 时,庞加莱截面从几个点变成什么?$\\lambda$的符号怎样改变?分岔图上周期 1、2、4 的分岔点在哪里?",
+    "pitfall": "固定$(\\gamma,\\omega_d)$时存在周期窗口(如$F=0.90$落入周期窗,$\\lambda<0$);混沌区间与周期窗交替,判断阈值需要扫描而不是单点测试;倍周期分岔只是通向混沌的一条路径,有限分辨率的分岔图可能漏掉窄周期窗。",
     "formulas": [
       {
         "id": "f_eq",
         "no": 1,
         "latex": "\\ddot\\theta+\\gamma\\dot\\theta+\\sin\\theta=F\\cos(\\omega_d t)",
-        "condition": "无量纲单位 $\\omega_0=1$;单摆受周期力矩与线性阻尼",
+        "condition": "无量纲单位$\\omega_0=1$;单摆受周期力矩与线性阻尼",
         "symbols": [
           {
             "symbol": "theta",
@@ -154,7 +154,7 @@
       {
         "id": "f_poincare",
         "no": 2,
-        "latex": "\\theta_n=\\theta(t_0+nT_d)\\bmod 2\\pi,\\quad \\omega_n=\\dot\\theta(t_0+nT_d),\\quad T_d=\\frac{2\\pi}{\\omega_d}",
+        "latex": "\\begin{aligned}\n&\\theta_n=\\theta(t_0+nT_d)\\bmod 2\\pi,\\quad \\omega_n=\\dot\\theta(t_0+nT_d),\\\\\\\\\n&T_d=\\frac{2\\pi}{\\omega_d}\n\\end{aligned}",
         "condition": "每个驱动周期同一相位的频闪采样(庞加莱截面)",
         "symbols": [
           {
@@ -172,8 +172,8 @@
       {
         "id": "f_lyap",
         "no": 3,
-        "latex": "\\lambda=\\frac1T\\ln\\frac{|\\delta\\mathbf z(T)|}{|\\delta\\mathbf z(0)|}",
-        "condition": "重正化后的最大李雅普诺夫指数;$\\lambda>0$ 为混沌的必要判据",
+        "latex": "\\lambda=\\frac1T\\ln\\frac{|\\delta\\vec z(T)|}{|\\delta\\vec z(0)|}",
+        "condition": "重正化后的最大李雅普诺夫指数;$\\lambda>0$为混沌的必要判据",
         "symbols": [
           {
             "symbol": "delta z",
@@ -192,13 +192,13 @@
       },
       {
         "id": "rf_lyapunov_scan",
-        "caption": "最大李雅普诺夫指数随驱动力幅值 $F$ 的扫描(36 点)",
+        "caption": "最大李雅普诺夫指数随驱动力幅值$F$的扫描(36 点)",
         "kind": "sweep_or_validation",
         "source": "软件复算与参数扫描:phys-core 0.1.0"
       },
       {
         "id": "rf_bifurcation",
-        "caption": "倍周期分岔图:$F\\in[0.60,1.50]$ 的 48 个值,每个 $F$ 记录 48 个频闪点",
+        "caption": "倍周期分岔图:$F\\in[0.60,1.50]$的 48 个值,每个$F$记录 48 个频闪点",
         "kind": "sweep_or_validation",
         "source": "软件复算与参数扫描:phys-core 0.1.0,RK4 每驱动周期 48 步"
       },
@@ -212,19 +212,19 @@
         "id": "rf_wave",
         "kind": "software_recompute",
         "caption": "受迫阻尼单摆角位移时域波形：稳态周期响应",
-        "source": "软件复算扩展：data/m13/driven_wave.csv；综合学生论文中的受迫振动、倍周期与混沌阈值讨论"
+        "source": "软件复算扩展：data/m13/driven_wave.csv；综合受迫振动、倍周期与混沌阈值分析"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

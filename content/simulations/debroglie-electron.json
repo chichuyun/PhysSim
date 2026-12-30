@@ -3,8 +3,8 @@
   "id": "debroglie-electron",
   "model_id": "debroglie-electron",
   "title": "德布罗意波与电子衍射",
-  "chapter_id": 7,
-  "chapter": "近代物理",
+  "chapter_id": 8,
+  "chapter": "量子理论",
   "track": "parallel",
   "level": "standard",
   "knowledge_points": [
@@ -17,18 +17,27 @@
       "label": "加速电压 $U$",
       "unit": "V",
       "min": 1,
-      "max": 10000,
+      "max": 300,
       "default": 54,
       "step": 1
     },
     {
-      "key": "crystal_spacing_nm",
-      "label": "晶面间距 $d$",
+      "key": "cell_a_nm",
+      "label": "晶胞长度 $a$",
       "unit": "nm",
-      "min": 0.05,
-      "max": 2,
-      "default": 0.215,
-      "step": 0.005
+      "min": 0.15,
+      "max": 0.8,
+      "default": 0.35,
+      "step": 0.01
+    },
+    {
+      "key": "cell_c_nm",
+      "label": "六方晶胞高度 $c$",
+      "unit": "nm",
+      "min": 0.2,
+      "max": 1.0,
+      "default": 0.57,
+      "step": 0.01
     },
     {
       "key": "order_max",
@@ -61,48 +70,64 @@
   "presets": [
     {
       "id": "default",
-      "label": "54 V，Ni d=0.215 nm",
+      "label": "$54\\ \\text{V}$，简单立方 $a=0.35\\ \\text{nm}$",
       "params": {
         "accelerating_voltage_v": 54,
-        "crystal_spacing_nm": 0.215,
         "order_max": 3,
         "angle_span_deg": 120,
-        "samples": 600
+        "samples": 600,
+        "cell_a_nm": 0.35,
+        "cell_c_nm": 0.57
       }
     },
     {
       "id": "davisson",
-      "label": "原始54V级次只到2",
+      "label": "原始 $54\\ \\text{V}$ 级次只到 $2$",
       "params": {
         "order_max": 2
       }
     },
     {
       "id": "low-v",
-      "label": "低电压20V",
+      "label": "低电压 $20\\ \\text{V}$",
       "params": {
         "accelerating_voltage_v": 20
       }
     },
     {
       "id": "high-v",
-      "label": "高电压200V",
+      "label": "高电压 $200\\ \\text{V}$",
       "params": {
         "accelerating_voltage_v": 200
       }
     },
     {
-      "id": "other-crystal",
-      "label": "不同晶面间距0.15nm",
+      "id": "bcc",
+      "label": "体心立方 bcc",
       "params": {
-        "crystal_spacing_nm": 0.15
+        "cell_a_nm": 0.35
       }
     },
     {
-      "id": "wide",
-      "label": "显示到180°",
+      "id": "fcc",
+      "label": "面心立方 fcc",
       "params": {
-        "angle_span_deg": 180
+        "cell_a_nm": 0.42
+      }
+    },
+    {
+      "id": "hcp",
+      "label": "密排六方 hcp",
+      "params": {
+        "cell_a_nm": 0.3,
+        "cell_c_nm": 0.5
+      }
+    },
+    {
+      "id": "diamond",
+      "label": "金刚石立方 $a=0.357\\ \\text{nm}$",
+      "params": {
+        "cell_a_nm": 0.357
       }
     }
   ],
@@ -120,9 +145,6 @@
         "f_wave",
         "f_bragg"
       ],
-      "crystal_spacing_nm": [
-        "f_bragg"
-      ],
       "order_max": [
         "f_bragg",
         "f_orders"
@@ -132,6 +154,12 @@
       ],
       "samples": [
         "f_orders"
+      ],
+      "cell_a_nm": [
+        "f_bragg"
+      ],
+      "cell_c_nm": [
+        "f_bragg"
       ]
     },
     "param_readouts": [
@@ -144,14 +172,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "将加速电子动能视为eU，用非相对论关系λ=h/sqrt(2m_eeU)≈1.226426 nm/sqrt(U/V)。按布拉格条件2d sinθ_n=nλ求允许级次θ_n，散射峰出现在2θ_n方向，用固定宽度3°的高斯峰叠加画出相对强度。输出λ、电子动量、首级布拉格角θ1、散射角2θ1、允许级次和随电压扫描的λ与2θ。",
-    "predict": "加速电压从54 V升到200 V时电子波长和第一衍射峰散射角怎样变？为什么说这些峰支持电子具有波动性？如果晶面间距取错，按峰角反推的λ会怎样偏离h/sqrt(2meU)？",
-    "pitfall": "采用非相对论动能和理想晶格镜面反射布拉格模型，峰形用高斯示意而非从第一性原理原子散射结构因子计算；真实戴维孙-革末使用镍多晶表面，峰强与角度、德拜-瓦尔效应、晶体结构有关。高电压下电子速度可能需相对论修正；模型只给首级/不同级次峰位，不替代实验拟合。",
+    "summary": "将加速电子动能视为$eU$，用非相对论关系$\\lambda=h\\!/\\!\\sqrt{2m_e eU}\\approx 1.226426\\ \\text{nm}\\!/\\!\\sqrt{U\\!/\\!\\text{V}}$。按布拉格条件$2d\\sin\\theta_n=n\\lambda$求允许级次$\\theta_n$，散射峰出现在$2\\theta_n$方向，用固定宽度$3^\\circ$的高斯峰叠加画出相对强度。输出$\\lambda$、电子动量、首级布拉格角$\\theta_1$、散射角$2\\theta_1$、允许级次和随电压扫描的$\\lambda$与$2\\theta$。晶胞构型可选简单立方、体心立方、面心立方、密排六方和金刚石立方；改变晶胞长度、六方高度与加速电压会改变布拉格角，衍射屏上的离散斑点位置随之移动。",
+    "predict": "改变晶胞构型或晶胞长度$a$、$c$时，衍射斑点怎样排列和移动？加速电压升高时斑点向中心还是向外移动？为什么衍射屏上是一堆离散斑点而不是连续亮条？",
+    "pitfall": "采用非相对论动能和理想晶格镜面反射布拉格模型，峰形用高斯示意而非从第一性原理原子散射结构因子计算；真实戴维孙-革末使用镍多晶表面，峰强与角度、德拜-瓦尔效应、晶体结构有关。高电压下电子速度可能需相对论修正；模型只给首级/不同级次峰位，不替代实验拟合。三维晶胞和离散斑点用于展示布拉格衍射的几何关系，斑点强度采用简化的结构因子与衰减规律，并非完整动力学电子衍射计算。",
     "formulas": [
       {
         "id": "f_wave",
         "no": 1,
-        "latex": "\\lambda=\\frac{h}{p}=\\frac{h}{\\sqrt{2m_eeU}}\\simeq\\frac{1.22642599\\,\\mathrm{nm}}{\\sqrt{U/\\mathrm V}}",
+        "latex": "\\lambda=\\frac{h}{p}=\\frac{h}{\\sqrt{2m_eeU}}\\simeq\\frac{1.22642599\\,\\text{nm}}{\\sqrt{U/\\text V}}",
         "condition": "非相对论电子德布罗意波长；hPlanck，m_e电子质量，e元电荷",
         "symbols": [
           {
@@ -237,14 +265,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

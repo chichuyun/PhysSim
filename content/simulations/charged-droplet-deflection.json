@@ -79,7 +79,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "默认 50 V、20 mm 板距",
+      "label": "默认 $50\\ \\text{V}$、$20\\ \\text{mm}$ 板距",
       "params": {
         "voltage_v": 50,
         "gap_mm": 20,
@@ -93,7 +93,7 @@
     },
     {
       "id": "higher",
-      "label": "更高电压 60 V",
+      "label": "更高电压 $60\\ \\text{V}$",
       "params": {
         "voltage_v": 60
       },
@@ -101,7 +101,7 @@
     },
     {
       "id": "impact",
-      "label": "强电场 300 V",
+      "label": "强电场 $300\\ \\text{V}$",
       "params": {
         "voltage_v": 300
       },
@@ -109,7 +109,7 @@
     },
     {
       "id": "heavy",
-      "label": "较大液滴 12 μm",
+      "label": "较大液滴 $12\\ \\mu\\text{m}$",
       "params": {
         "radius_um": 12
       },
@@ -117,7 +117,7 @@
     },
     {
       "id": "high-charge",
-      "label": "更高电荷 20 fC",
+      "label": "更高电荷 $20\\ \\text{fC}$",
       "params": {
         "charge_fc": 20
       },
@@ -125,7 +125,7 @@
     },
     {
       "id": "slow",
-      "label": "更慢入口 1 m/s",
+      "label": "更慢入口 $1\\ \\text{m/s}$",
       "params": {
         "voltage_v": 10,
         "speed_m_s": 1,
@@ -177,9 +177,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "半径 $r$、电荷 $q$ 的液滴以水平速度 $v_0$ 进入间距 $d$、长度 $L$ 的平行板偏转场。板间电场 $E=U/d$ 取竖直向上，液滴受向上电场力与向下重力，内部做类平抛运动；出射后无场区做匀速直线运动到屏幕。若液滴在到达出口前撞上极板则轨迹终止。",
+    "summary": "半径$r$、电荷$q$的液滴以水平速度$v_0$进入间距$d$、长度$L$的平行板偏转场。板间电场$E=U/d$取竖直向上，液滴受向上电场力与向下重力，内部做类平抛运动；出射后无场区做匀速直线运动到屏幕。若液滴在到达出口前撞上极板则轨迹终止。",
     "predict": "保持几何不变，把电压从 10 V 增到 60 V，液滴偏转方向可能怎样改变？求使电场力恰好平衡重力的电压，并解释为什么它可能是几十伏。把液滴半径增至 12 μm 时加速度怎样变？",
-    "pitfall": "这里把液滴看成一个带电点粒子，半径只用于求质量 $m=4\\pi\\rho r^3/3$，不模拟内部电荷分布、表面张力或蒸发。匀强场忽略边缘效应且忽略空气阻力与浮力；电压过低时重力使液滴撞下板，电压过高时撞上板。平衡电压 $U_{\\rm eq}=mgd/q$ 不是零；液滴电荷取 fC 量级，不能把宏观带电体参数直接套用。",
+    "pitfall": "模型把液滴视为带电点粒子，半径只用于求质量$m=4\\pi\\rho r^3/3$，不模拟内部电荷分布、表面张力或蒸发。匀强场忽略边缘效应且忽略空气阻力与浮力；电压过低时重力使液滴撞下板，电压过高时撞上板。平衡电压$U_{\\rm eq}=mgd/q$不是零；液滴电荷取 fC 量级，不能把宏观带电体参数直接套用。",
     "formulas": [
       {
         "id": "f_field",
@@ -208,7 +208,7 @@
         "id": "f_mass",
         "no": 2,
         "latex": "m=\\frac{4}{3}\\pi\\rho r^3",
-        "condition": "液滴近似为密度 $\\rho=1000$ kg/m³ 的球形水滴；半径变化只通过质量影响动力学",
+        "condition": "液滴近似为密度$\\rho=1000$ kg/m³ 的球形水滴；半径变化只通过质量影响动力学",
         "symbols": [
           {
             "symbol": "m",
@@ -226,7 +226,7 @@
         "id": "f_force",
         "no": 3,
         "latex": "F_y=qE-mg,\\qquad a_y=\\frac{qE-mg}{m}",
-        "condition": "坚直向上为正；水平方向无电场力，$v_x=v_0$ 恒定",
+        "condition": "坚直向上为正；水平方向无电场力，$v_x=v_0$恒定",
         "symbols": [
           {
             "symbol": "q",
@@ -243,8 +243,8 @@
       {
         "id": "f_exit",
         "no": 4,
-        "latex": "y_{\\rm exit}=\\frac{(qU/d-mg)L^2}{2mv_0^2},\\qquad y_{\\rm screen}=y_{\\rm exit}+\\frac{(qU/d-mg)L}{mv_0}\\frac{D}{v_0}",
-        "condition": "液滴不撞板的出射偏转与屏幕偏转；若预计 $|y(t)|>d/2$ 且发生在 $x<L$ 内，则按撞板事件终止",
+        "latex": "\\begin{aligned}\n&y_{\\rm exit}=\\frac{(qU/d-mg)L^2}{2mv_0^2},\\\\\\\\\n&y_{\\rm screen}=y_{\\rm exit}+\\frac{(qU/d-mg)L}{mv_0}\\frac{D}{v_0}\n\\end{aligned}",
+        "condition": "液滴不撞板的出射偏转与屏幕偏转；若预计$|y(t)|>d/2$且发生在$x<L$内，则按撞板事件终止",
         "symbols": [
           {
             "symbol": "L",
@@ -286,14 +286,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

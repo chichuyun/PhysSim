@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "guitar-string-fd",
   "model_id": "guitar-string-fd",
-  "title": "吉他弦拨弦振动的有限差分模拟：数值色散、能量与音高偏差",
+  "title": "吉他弦拨弦振动的有限差分模拟",
   "chapter_id": 2,
   "chapter": "简谐振动与机械波",
   "track": "main",
@@ -102,7 +102,7 @@
         "n_cells": 32,
         "courant": 0.95
       },
-      "description": "与 $r=0.55$ 比较 B 类误差"
+      "description": "与$r=0.55$比较 B 类误差"
     },
     {
       "id": "lower-tension",
@@ -110,7 +110,7 @@
       "params": {
         "tension": 50
       },
-      "description": "波速、频率降低，但离散色散仍由 $N,r$ 控制"
+      "description": "波速、频率降低，但离散色散仍由$N,r$控制"
     }
   ],
   "views": [
@@ -155,15 +155,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "把吉他弦理想化为两端固定的均匀弦，以 $L/5$ 处的三角拨弦、零初速释放。显式有限差分给出慢动作波形；网格数 $N$ 与 Courant 数 $r$ 控制数值色散，使高次谐波和基频偏低。内核从模拟中点信号做窗谱测频，与离散色散公式对照，并检查离散能量。",
-    "predict": "只把网格数 $N$ 加倍，基频偏差与高次谐波偏差哪个下降更快？保持 $N$ 不变，把 $r$ 从 0.5 增到 0.95，连续弦极限是否改变？为何网格很粗时听到的音会比理论目标略低？",
-    "pitfall": "连续弦的 $f_0=c/(2L)$ 与网格无关；有限差分中相速度随波数变化，造成数值色散。$r\\le1$ 只是稳定性条件，并不是精度保证；$r=1$ 时波动格式在网格点上无色散，但三角拨弦的尖点仍需要足够 $N$ 才能准确采样。能量守恒不能证明频谱准确，二者必须同时检查。",
+    "summary": "把吉他弦理想化为两端固定的均匀弦，以$L/5$处的三角拨弦、零初速释放。显式有限差分给出慢动作波形；网格数$N$与 Courant 数$r$控制数值色散，使高次谐波和基频偏低。",
+    "predict": "只把网格数$N$加倍，基频偏差与高次谐波偏差哪个下降更快？保持$N$不变，把$r$从 0.5 增到 0.95，连续弦极限是否改变？为何网格很粗时听到的音会比理论目标略低？",
+    "pitfall": "连续弦的$f_0=c/(2L)$与网格无关；有限差分中相速度随波数变化，造成数值色散。$r\\le1$只是稳定性条件，并不是精度保证；$r=1$时波动格式在网格点上无色散，但三角拨弦的尖点仍需要足够$N$才能准确采样。能量守恒不能证明频谱准确，二者需同时检验。",
     "formulas": [
       {
         "id": "f_pde",
         "no": 1,
         "latex": "\\mu\\frac{\\partial^2u}{\\partial t^2}=T\\frac{\\partial^2u}{\\partial x^2},\\qquad c=\\sqrt{\\frac{T}{\\mu}}",
-        "condition": "理想柔性弦、小振幅横波、无阻尼；固定端 $u(0,t)=u(L,t)=0$",
+        "condition": "理想柔性弦、小振幅横波、无阻尼；固定端$u(0,t)=u(L,t)=0$",
         "symbols": [
           {
             "symbol": "T",
@@ -203,7 +203,7 @@
       {
         "id": "f_initial",
         "no": 3,
-        "latex": "u_i^0=A\\begin{cases}i/p,&i\\le p\\\\ (N-i)/(N-p),&i>p\\end{cases},\\qquad p=\\mathrm{round}(L_pN/L)",
+        "latex": "\\begin{aligned}\n&u_i^0=A\\begin{cases}i/p,&i\\le p\\\\ (N-i)/(N-p),&i>p\\end{cases},\\\\\\\\\n&\\qquad p=\\text{round}(L_pN/L)\n\\end{aligned}",
         "condition": "三角拨弦初值，$u_0^0=u_N^0=0$，初始速度为零",
         "symbols": [
           {
@@ -221,8 +221,8 @@
       {
         "id": "f_dispersion",
         "no": 4,
-        "latex": "\\frac{f_1^{\\mathrm{num}}}{f_0}=\\frac{\\arcsin(r\\sin\\frac{\\pi}{2N})}{r\\sin\\frac{\\pi}{2N}},\\qquad r=\\frac{c\\Delta t}{\\Delta x}",
-        "condition": "蛙跳格式的离散色散关系；这里取基频 $n=1$，一般第 $n$ 阶把 $\\pi/2N$ 换为 $n\\pi/2N$",
+        "latex": "\\frac{f_1^{\\text{num}}}{f_0}=\\frac{\\arcsin(r\\sin\\frac{\\pi}{2N})}{r\\sin\\frac{\\pi}{2N}},\\qquad r=\\frac{c\\Delta t}{\\Delta x}",
+        "condition": "蛙跳格式的离散色散关系；这里取基频$n=1$，一般第$n$阶把$\\pi/2N$换为$n\\pi/2N$",
         "symbols": [
           {
             "symbol": "N",
@@ -235,7 +235,7 @@
             "unit": "1"
           },
           {
-            "symbol": "f_1^{\\mathrm{num}}",
+            "symbol": "f_1^{\\text{num}}",
             "meaning": "数值基频",
             "unit": "Hz"
           }
@@ -245,13 +245,13 @@
     "result_figures": [
       {
         "id": "rf_frames",
-        "caption": "默认粗网格 $N=16,r=0.55$ 的拨弦波形快照：初始三角位形与演化",
+        "caption": "默认粗网格$N=16,r=0.55$的拨弦波形快照：初始三角位形与演化",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，蛙跳有限差分，$L=0.65\\ \\mathrm{m}$，$T=81.8\\ \\mathrm{N}$，$\\mu=4\\ \\mathrm{g/m}$"
+        "source": "软件复算：phys-core 0.1.0，蛙跳有限差分，$L=0.65\\ \\text{m}$，$T=81.8\\ \\text{N}$，$\\mu=4\\ \\text{g/m}$"
       },
       {
         "id": "rf_pitch_scan",
-        "caption": "基频音高偏差随网格数 $N$ 的变化：$r=0.5,0.7,0.9$ 的离散色散理论",
+        "caption": "基频音高偏差随网格数$N$的变化：$r=0.5,0.7,0.9$的离散色散理论",
         "kind": "sweep_or_validation",
         "source": "软件复算与解析公式扫描：phys-core 0.1.0，$N=8\\ldots128$"
       },
@@ -259,31 +259,25 @@
         "id": "rf_energy",
         "caption": "默认粗网格的离散总能量与初始能量之比：长时间守恒",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，蛙跳格式辛结构，能量相对漂移小于 $10^{-12}$"
+        "source": "软件复算：phys-core 0.1.0，蛙跳格式辛结构，能量相对漂移小于$10^{-12}$"
       },
       {
         "id": "rf_spectrum",
         "kind": "software_recompute",
         "caption": "拨弦弦振动的频谱：基频与高次泛音的能量分布",
-        "source": "软件复算扩展：data/m21/guitar_spectrum.csv；与同题学生论文代码的音高、数值色散和能量结果对照"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "软件复算扩展：data/m21/guitar_spectrum.csv；与音高、数值色散和能量参考结果对照"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

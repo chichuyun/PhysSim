@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { texToPlain } from "../lib/viz/inlineMath";
   import { drawMath, mathTextWidth } from "../lib/viz/mathText";
+  import { uiPixelRatio } from "../lib/viz/theme";
 
   let {
     tex,
@@ -19,30 +20,70 @@
   } = $props();
 
   let canvas: HTMLCanvasElement | undefined = $state();
-  let fontsReady = $state(false);
+  let fontTick = $state(0);
+
+  // Canvas text does not reflow when a web font finishes loading.  Listen for
+  // every `loadingdone` (lazy unicode-range slices can arrive well after the
+  // first document.fonts.ready) and explicitly request the faces used by the
+  // formula renderer before measuring the canvas width.
+  const FONT_SPECS = [
+    '400 16px "KaTeX_Main"',
+    'italic 400 16px "KaTeX_Math"',
+    'italic 700 16px "KaTeX_Math"',
+    '400 16px "KaTeX_Typewrite"',
+    '400 16px "PhysSim Song"',
+    '600 16px "PhysSim Song"',
+    '400 16px "PhysSim Bookman"',
+    '700 16px "PhysSim Bookman"',
+    'italic 400 16px "PhysSim Bookman"',
+    'italic 700 16px "PhysSim Bookman"',
+    '400 16px "PhysSim Mono"',
+  ];
 
   onMount(() => {
     let alive = true;
-    void document.fonts?.ready.then(() => {
-      if (alive) fontsReady = true;
-    });
+    const bump = () => { if (alive) fontTick += 1; };
+    const fonts = document.fonts;
+    const requestFaces = () => {
+      if (!fonts) { bump(); return; }
+      const sample = tex || "公式 r(t) 0123456789";
+      Promise.all(FONT_SPECS.map((spec) => fonts.load(spec, sample).catch(() => [])))
+        .then(() => fonts.ready)
+        .then(bump)
+        .catch(bump);
+    };
+    const onDone = () => bump();
+    fonts?.addEventListener?.("loadingdone", onDone);
+    window.addEventListener("resize", bump);
+    requestFaces();
+    // Safety retry for slices that are only requested after the first DOM paint.
+    const retry = window.setTimeout(requestFaces, 180);
     return () => {
       alive = false;
+      window.clearTimeout(retry);
+      fonts?.removeEventListener?.("loadingdone", onDone);
+      window.removeEventListener("resize", bump);
     };
   });
 
   $effect(() => {
     // Deliberate dependencies: every prop plus fontsReady repaints the canvas.
     void refresh;
-    void fontsReady;
+    void fontTick;
     const c = canvas;
     if (!c) return;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = uiPixelRatio(2);
     let width = mathTextWidth(ctx, tex, size);
     if (!Number.isFinite(width) || width < 0.5) width = 0.5;
-    const w = Math.ceil(width);
+    // measureText returns the advance width, but italic glyphs (notably T and
+    // superscripted variables) paint past their advance box.  A canvas clips
+    // that overhang, which used to cut the right half of the final T in b/T.
+    // Reserve a little ink room on both sides while keeping the same baseline.
+    const padLeft = Math.ceil(size * 0.06);
+    const padRight = Math.ceil(size * 0.24);
+    const w = Math.ceil(width) + padLeft + padRight;
     const h = Math.ceil(size * 1.72);
     const baseline = Math.round(size * 1.24);
     c.width = Math.max(1, Math.ceil(w * dpr));
@@ -57,7 +98,7 @@
     if (fill.startsWith("var(")) {
       fill = getComputedStyle(c).getPropertyValue(fill.slice(4, -1)).trim() || "#000";
     }
-    drawMath(ctx, tex, 0, baseline, { size, color: fill, weight, baseline: "alphabetic", align: "left" });
+    drawMath(ctx, tex, padLeft, baseline, { size, color: fill, weight, baseline: "alphabetic", align: "left" });
   });
 </script>
 

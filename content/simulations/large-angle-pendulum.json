@@ -2,7 +2,7 @@
   "schema_version": "0.1",
   "id": "large-angle-pendulum",
   "model_id": "large-angle-pendulum",
-  "title": "大角度单摆非线性振动的RK4数值模拟：周期修正与能量守恒验证",
+  "title": "大角度单摆非线性振动的RK4数值模拟",
   "chapter_id": 2,
   "chapter": "简谐振动与机械波",
   "track": "main",
@@ -55,7 +55,7 @@
       "params": {
         "theta0_deg": 10
       },
-      "description": "周期接近 $T_0$"
+      "description": "周期接近$T_0$"
     },
     {
       "id": "medium",
@@ -75,12 +75,12 @@
     },
     {
       "id": "short",
-      "label": "短摆 $l=0.4\\ \\mathrm{m}$",
+      "label": "短摆 $l=0.4\\ \\text{m}$",
       "params": {
         "length": 0.4,
         "theta0_deg": 120
       },
-      "description": "频率约放大 $\\sqrt{2.5}$ 倍"
+      "description": "频率约放大$\\sqrt{2.5}$倍"
     }
   ],
   "views": [
@@ -114,9 +114,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "从静止释放有限振幅单摆，用四阶 Runge–Kutta 积分 $\\ddot\\theta+(g/l)\\sin\\theta=0$。内核通过过零插值估计实际周期，并与小角周期、第一类完全椭圆积分精确周期和级数展开对照；同时监测归一化机械能是否守恒。",
-    "predict": "摆角从 $10^\\circ$ 增到 $120^\\circ$，周期比从多少变到多少？$170^\\circ$ 时还能用 $1+\\theta_0^2/16$ 近似吗？RK4 的误差会让能量单调漂移吗？",
-    "pitfall": "大角度时 $\\sin\\theta\\ne\\theta$，周期不再与振幅无关；小角近似和低阶级数在大振幅下失效，但能量守恒仍成立。数值周期是从有限时长轨迹估计的，RK4 的离散能量误差会随时间累积，需比较相对漂移而非要求逐位不变。",
+    "summary": "从静止释放有限振幅单摆，用四阶 Runge-Kutta 积分$\\ddot\\theta+(g/l)\\sin\\theta=0$。实际周期由过零时刻估计，并与小角周期、第一类完全椭圆积分精确周期和级数展开对照；同时检验归一化机械能的守恒性。",
+    "predict": "摆角从$10^\\circ$增到$120^\\circ$，周期比从多少变到多少？$170^\\circ$时还能用$1+\\theta_0^2/16$近似吗？RK4 的误差会让能量单调漂移吗？",
+    "pitfall": "大角度时$\\sin\\theta\\ne\\theta$，周期不再与振幅无关；小角近似和低阶级数在大振幅下失效，但能量守恒仍成立。数值周期是从有限时长轨迹估计的，RK4 的离散能量误差会随时间累积，需比较相对漂移而非要求逐位不变。",
     "formulas": [
       {
         "id": "f_eom",
@@ -145,7 +145,7 @@
         "id": "f_small",
         "no": 2,
         "latex": "T_0=2\\pi\\sqrt{\\frac{l}{g}}",
-        "condition": "仅小角度线性化 $\\sin\\theta\\approx\\theta$ 时的周期",
+        "condition": "仅小角度线性化$\\sin\\theta\\approx\\theta$时的周期",
         "symbols": [
           {
             "symbol": "T_0",
@@ -158,7 +158,7 @@
         "id": "f_elliptic",
         "no": 3,
         "latex": "T=4\\sqrt{\\frac{l}{g}}\\,K\\!\\left(\\sin\\frac{\\theta_0}{2}\\right)",
-        "condition": "零初速有限振幅的精确周期；$K(k)$ 为第一类完全椭圆积分",
+        "condition": "零初速有限振幅的精确周期；$K(k)$为第一类完全椭圆积分",
         "symbols": [
           {
             "symbol": "\\theta_0",
@@ -176,7 +176,7 @@
         "id": "f_series",
         "no": 4,
         "latex": "T\\simeq T_0\\left(1+\\frac{\\theta_0^2}{16}+\\frac{11\\theta_0^4}{3072}\\right)",
-        "condition": "小至中等摆角的两项幂级数近似；$\\theta_0$ 以弧度代入，大角度时不适用",
+        "condition": "小至中等摆角的两项幂级数近似；$\\theta_0$以弧度代入，大角度时不适用",
         "symbols": [
           {
             "symbol": "\\theta_0",
@@ -189,9 +189,9 @@
     "result_figures": [
       {
         "id": "rf_waveforms",
-        "caption": "不同初始摆角的角位移—时间曲线：振幅越大周期越长",
+        "caption": "不同初始摆角的角位移-时间曲线：振幅越大周期越长",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，RK4，$\\theta_0=10^\\circ,60^\\circ,120^\\circ,170^\\circ$，$l=1\\ \\mathrm{m}$"
+        "source": "软件复算：phys-core 0.1.0，RK4，$\\theta_0=10^\\circ,60^\\circ,120^\\circ,170^\\circ$，$l=1\\ \\text{m}$"
       },
       {
         "id": "rf_period_scan",
@@ -201,21 +201,21 @@
       },
       {
         "id": "rf_energy",
-        "caption": "默认 $120^\\circ$ 单摆的归一化机械能误差随时间的变化",
+        "caption": "默认$120^\\circ$单摆的归一化机械能误差随时间的变化",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，RK4；能量相对漂移量级 $10^{-13}$"
+        "source": "软件复算：phys-core 0.1.0，RK4；能量相对漂移量级$10^{-13}$"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

@@ -1,8 +1,70 @@
 import { runModel } from "../../models";
 import type { VariableForceResult } from "../../models/types";
-import { drawMath } from "../mathText";
-import { sciLabel } from "../sci";
-import { arrow, axisLabels, dot, grid, indexAt, sampleAt, type ViewAdapter } from "../stage";
+import { drawStageMath } from "../mathText";
+import { arrow, axisLabels, bounds, dot, grid, indexAt, sampleAt, type ChartSpec, type ViewAdapter } from "../stage";
+import type { VizTheme } from "../theme";
+
+/**
+ * The two linked time histories keep each complete series as a thick
+ * translucent background curve; a thin solid line of the same colour is drawn
+ * on top up to the current time. Axis limits come from the complete run
+ * (both series in each chart) so the axes stay still.
+ */
+export function variableForceCharts(res: VariableForceResult, frac: number, T: VizTheme): [ChartSpec, ChartSpec] {
+  const n = res.t.length;
+  const idx = indexAt(n, frac);
+  const upto = Math.min(n, Math.max(2, idx + 1));
+  const xs = res.t.slice(0, upto);
+  const now = res.t[idx] ?? 0;
+  const xMax = res.t[n - 1] ?? 0;
+  const [pLo, pHi] = bounds([...res.power, ...res.force], 0.08);
+  const [eLo, eHi] = bounds([...res.work, ...res.ke], 0.08);
+  return [
+    {
+      title: "瞬时功率 $P = Fv$ - 时间",
+      hint: "曲线随当前时刻延伸",
+      series: [
+        { x: res.t, y: res.power, color: T.external, width: 4, alpha: 0.2 },
+        { x: res.t, y: res.force, color: T.muted, width: 2.8, dash: true, alpha: 0.2 },
+        { x: xs, y: res.power.slice(0, upto), color: T.external, width: 1.8 },
+        { x: xs, y: res.force.slice(0, upto), color: T.muted, width: 1.2, dash: true, label: "$F(t)$" },
+      ],
+      opts: {
+        xLabel: "t\\,/\\,\\text{s}",
+        yLabel: "P\\,/\\,\\text{W}",
+        zeroLine: true,
+        legend: true,
+        xMin: 0,
+        xMax,
+        yMin: pLo,
+        yMax: pHi,
+        markerX: now,
+        pad: { l: 78 },
+      },
+    },
+    {
+      title: "累计功 $W$ 与动能 $E_k$",
+      hint: "曲线随当前时刻延伸",
+      series: [
+        { x: res.t, y: res.work, color: T.speed, width: 4, alpha: 0.2 },
+        { x: res.t, y: res.ke, color: T.success, width: 3.4, dash: true, alpha: 0.2 },
+        { x: xs, y: res.work.slice(0, upto), color: T.speed, width: 1.8, label: "$W$" },
+        { x: xs, y: res.ke.slice(0, upto), color: T.success, width: 1.6, dash: true, label: "$E_k$" },
+      ],
+      opts: {
+        xLabel: "t\\,/\\,\\text{s}",
+        yLabel: "\\text{能量}\\,/\\,\\text{J}",
+        legend: true,
+        xMin: 0,
+        xMax,
+        yMin: eLo,
+        yMax: eHi,
+        markerX: now,
+        pad: { l: 78 },
+      },
+    },
+  ];
+}
 
 export const variableForceAdapter: ViewAdapter<VariableForceResult> = {
   duration: 3.2,
@@ -19,7 +81,7 @@ export const variableForceAdapter: ViewAdapter<VariableForceResult> = {
     const padR = 60;
     const x0 = 0;
     const x1 = Math.max(res.x_max, 0.1) * 1.08;
-    const yTrack = H * 0.52;
+    const yTrack = H * 0.67;
     const sx = (xx: number) => padL + ((xx - x0) / (x1 - x0)) * (W - padL - padR);
     // track
     ctx.save();
@@ -40,8 +102,8 @@ export const variableForceAdapter: ViewAdapter<VariableForceResult> = {
     ctx.stroke();
     ctx.restore();
     // origin label and scale
-    drawMath(ctx, "x = 0", padL, yTrack + 44, { size: 14.5, color: T.muted, align: "center" });
-    drawMath(ctx, `x = ${x1.toFixed(1)}\\,\\mathrm{m}`, W - padR, yTrack + 44, { size: 14.5, color: T.muted, align: "center" });
+    drawStageMath(ctx, "x = 0", padL, yTrack + 44, { size: 14.5, color: T.muted, align: "center" });
+    drawStageMath(ctx, `x = ${x1.toFixed(1)}\\,\\text{m}`, W - padR, yTrack + 44, { size: 14.5, color: T.muted, align: "center" });
     // particle
     const px = sx(x);
     dot(ctx, px, yTrack, 13, T.speed, T.paper);
@@ -50,50 +112,32 @@ export const variableForceAdapter: ViewAdapter<VariableForceResult> = {
     const scale = 18 / Math.max(1e-9, Math.max(Math.abs(p), Math.abs(f), 1));
     const len = Math.max(-140, Math.min(140, f * scale));
     if (Math.abs(len) > 4) {
-      arrow(ctx, px + Math.sign(len) * 14, yTrack - 36, px + Math.sign(len) * 14 + len, yTrack - 36, T.external, 2.6);
+      const fx0 = px + Math.sign(len) * 14;
+      const fx1 = fx0 + len;
+      arrow(ctx, fx0, yTrack - 36, fx1, yTrack - 36, T.external, 4.4);
+      const onRight = len >= 0;
+      drawStageMath(ctx, "\\vec F", fx1 + (onRight ? 8 : -8), yTrack - 56, {
+        size: 18,
+        color: T.external,
+        align: onRight ? "left" : "right",
+        baseline: "middle",
+      });
     }
     // velocity arrow
     const vlen = Math.max(-110, Math.min(110, v * 18));
     if (Math.abs(vlen) > 4) {
-      arrow(ctx, px, yTrack + 0, px + vlen, yTrack + 0, T.energy ?? T.success, 2.4);
+      arrow(ctx, px, yTrack, px + vlen, yTrack, T.energy ?? T.success, 3.6);
+      const vEnd = px + vlen;
+      const onRight = vlen >= 0;
+      drawStageMath(ctx, "\\vec v", vEnd + (onRight ? 8 : -8), yTrack - 22, {
+        size: 18,
+        color: T.energy ?? T.success,
+        align: onRight ? "left" : "right",
+        baseline: "middle",
+      });
     }
-    // power meter
-    const bw = Math.min(360, W - 120);
-    const bx = (W - bw) / 2;
-    const by = H - 44;
-    ctx.fillStyle = "rgba(148,163,184,0.25)";
-    ctx.fillRect(bx, by, bw, 10);
-    const pmax = Math.max(1e-9, res.p_max, -res.p_min);
-    const fracP = Math.max(-1, Math.min(1, p / pmax));
-    ctx.fillStyle = fracP >= 0 ? T.success : T.error;
-    const mid = bx + bw / 2;
-    ctx.fillRect(Math.min(mid, mid + fracP * bw * 0.5), by, Math.abs(fracP * bw * 0.5), 10);
-    drawMath(
-      ctx,
-      `P = F\\,v = ${p.toFixed(2)}\\,\\mathrm{W}\\quad (F = ${f.toFixed(2)}\\,\\mathrm{N},\\ v = ${v.toFixed(2)}\\,\\mathrm{m/s})`,
-      W / 2,
-      by - 8,
-      { size: 14.5, color: T.muted, align: "center" },
-    );
   },
-  charts: (res, _state, T) => [
-    {
-      title: "瞬时功率 $P = Fv$ — 时间",
-      series: [
-        { x: res.t, y: res.power, color: T.external, width: 1.8 },
-        { x: res.t, y: res.force, color: T.muted, width: 1.2, dash: true, label: "F(t)" },
-      ],
-      opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "P\\,/\\,\\mathrm{W}", zeroLine: true, legend: true },
-    },
-    {
-      title: "累计功 $W$ 与动能 $E_k$",
-      series: [
-        { x: res.t, y: res.work, color: T.speed, width: 1.8, label: "W" },
-        { x: res.t, y: res.ke, color: T.success, width: 1.6, dash: true, label: "E_k" },
-      ],
-      opts: { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "\\text{能量}\\,/\\,\\mathrm{J}", legend: true },
-    },
-  ],
+  charts: (res, state, T) => variableForceCharts(res, state.frac, T),
   readouts: (res, state) => {
     const i = indexAt(res.t.length, state.frac);
     return [
@@ -102,8 +146,7 @@ export const variableForceAdapter: ViewAdapter<VariableForceResult> = {
       { label: "$F$", value: res.force[i].toFixed(2), unit: "N" },
       { label: "$P$", value: res.power[i].toFixed(2), unit: "W" },
       { label: "$W$", value: res.work[i].toFixed(3), unit: "J", accent: true },
-      { label: "$|W-\\Delta E_k|$", value: sciLabel(res.work_residual), unit: "J" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(res.t[res.t.length - 1] * frac).toFixed(2)}\\ \\mathrm{s}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t[res.t.length - 1] * frac).toFixed(2)}\\ \\text{s}$`,
 };

@@ -1,8 +1,9 @@
 import { runModel } from "../../models";
 import type { GuitarResult } from "../../models/types";
 import { sciLabel, sciTex } from "../sci";
-import { drawMath } from "../mathText";
+import { drawStageMath } from "../mathText";
 import { axisLabels, bounds, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewAdapter } from "../stage";
+import { revealSeries } from "../chart";
 
 function ticks(lo: number, hi: number, n: number): string[] {
   return Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
@@ -32,15 +33,15 @@ export const guitarAdapter: ViewAdapter<GuitarResult> = {
     if (state.mode === "pitch") {
       const [ymin, ymax] = bounds(res.disp_cents, 0.1);
       grid(ctx, box, T, 4, 4, ticks(8, 256, 4), ticks(ymin, ymax, 4));
-      axisLabels(ctx, W, H, T, "N", "\\Delta f\\,/\\,\\mathrm{cents}");
+      axisLabels(ctx, W, H, T, "N", "\\Delta f\\,/\\,\\text{cents}");
       const px = (v: number) => box.l + ((v - 8) / 248) * box.w;
       const py = (v: number) => box.t + (1 - (v - ymin) / (ymax - ymin)) * box.h;
       if (ymin < 0 && ymax > 0) polyline(ctx, [[box.l, py(0)], [box.l + box.w, py(0)]], T.muted, 1.0, { dash: [4, 3] });
       polyline(ctx, res.disp_n.map((v, i) => [px(v), py(res.disp_cents[i])]), T.speed, 2.1);
       polyline(ctx, [[px(res.n_cells), box.t], [px(res.n_cells), box.t + box.h]], T.external, 1.2, { dash: [4, 3] });
       dot(ctx, px(res.n_cells), py(res.pitch_theory_cents), 5.8, T.external, T.paper);
-      drawMath(ctx, `N=${res.n_cells},\\quad r=${res.courant.toFixed(2)}`, 16, 22, { size: 14, color: T.body });
-      drawMath(ctx, `\\Delta f_{\\mathrm{th}}=${res.pitch_theory_cents.toFixed(2)}\\,\\mathrm{cents}`, W - 18, 22, { size: 14, color: T.external, align: "right" });
+      drawStageMath(ctx, `N=${res.n_cells},\\quad r=${res.courant.toFixed(2)}`, 16, 22, { size: 14, color: T.body });
+      drawStageMath(ctx, `\\Delta f_{\\text{th}}=${res.pitch_theory_cents.toFixed(2)}\\,\\text{cents}`, 16, 46, { size: 14, color: T.external });
       return;
     }
     if (state.mode === "energy") {
@@ -51,19 +52,19 @@ export const guitarAdapter: ViewAdapter<GuitarResult> = {
       const ymax = dmax;
       const tmax = Math.max(1e-9, res.energy_t[res.energy_t.length - 1] ?? res.t_end);
       grid(ctx, box, T, 4, 4, ticks(0, tmax * 1000, 4), ticks(ymin, ymax, 4));
-      axisLabels(ctx, W, H, T, "t\\,/\\,\\mathrm{ms}", "(E/E_0-1)\\times10^{12}");
+      axisLabels(ctx, W, H, T, "t\\,/\\,\\text{ms}", "(E/E_0-1)\\times10^{12}");
       const px = (t: number) => box.l + (t / tmax) * box.w;
       const py = (v: number) => box.t + (1 - (v - ymin) / (ymax - ymin)) * box.h;
       polyline(ctx, res.energy_t.map((t, i) => [px(t), py(dev[i])]), T.speed, 1.7);
       const tc = state.frac * tmax;
       polyline(ctx, [[px(tc), box.t], [px(tc), box.t + box.h]], T.external, 1.1, { dash: [4, 3] });
-      drawMath(ctx, `\\text{离散能量相对漂移 }${sciTex(res.energy_rel_max,2)}`, 16, 22, { size: 14, color: T.body });
+      drawStageMath(ctx, `\\text{离散能量相对漂移 }${sciTex(res.energy_rel_max,2)}`, 16, 22, { size: 14, color: T.body });
       return;
     }
     // String mode: animate the computed grid profile in slow motion.
     const cy = H * 0.53;
     const x0 = W * 0.08;
-    const x1 = W * 0.92;
+    const x1 = W * 0.76;
     const scaleY = Math.min(H * 0.60, 260) / (2 * 0.0053);
     const cur = profileAt(res, idx);
     const init = res.initial_profile;
@@ -86,8 +87,7 @@ export const guitarAdapter: ViewAdapter<GuitarResult> = {
     for (let i = 0; i < n; i += Math.max(1, Math.round(res.n_cells / 16))) dot(ctx, px(i), py(cur[i]), 1.8, T.speed);
     dot(ctx, x0, cy, 4.5, T.ink);
     dot(ctx, x1, cy, 4.5, T.ink);
-    drawMath(ctx, `N=${res.n_cells},\\quad r=${res.courant.toFixed(2)}`, 16, 22, { size: 14, color: T.body });
-    drawMath(ctx, `t=${(res.frame_times[idx] * 1000).toFixed(2)}\\,\\mathrm{ms}`, W - 18, 22, { size: 14, color: T.body, align: "right" });
+    drawStageMath(ctx, `N=${res.n_cells},\\quad r=${res.courant.toFixed(2)}`, 16, 22, { size: 14, color: T.body });
   },
   charts(res, state, T) {
     const nf = res.frame_times.length;
@@ -99,12 +99,12 @@ export const guitarAdapter: ViewAdapter<GuitarResult> = {
         {
           title: "中点信号基频窗谱",
           series: [{ x: res.spectrum_freq, y: res.spectrum_mag, color: T.speed, width: 1.7 }],
-          opts: { xLabel: "f\\,/\\,\\mathrm{Hz}", yLabel: "\\text{归一化幅度}", legend: false, markerX: res.f_est },
+          opts: { xLabel: "f\\,/\\,\\text{Hz}", yLabel: "\\text{归一化幅度}", legend: false, markerX: res.f_est, pad: { l: 78 } },
         },
         {
           title: "音高偏差随网格数 $N$ 的变化",
           series: [{ x: res.disp_n, y: res.disp_cents, color: T.speed, width: 1.8 }],
-          opts: { xLabel: "N", yLabel: "\\Delta f\\,/\\,\\mathrm{cents}", legend: false, zeroLine: true, markerX: res.n_cells },
+          opts: { xLabel: "N", yLabel: "\\Delta f\\,/\\,\\text{cents}", legend: false, zeroLine: true, markerX: res.n_cells, pad: { l: 78 } },
         },
       ];
     }
@@ -112,31 +112,58 @@ export const guitarAdapter: ViewAdapter<GuitarResult> = {
     const current = profileAt(res, idx);
     const dev = res.energy.map((e) => (e / e0 - 1) * 1e12);
     const dmax = Math.max(1e-9, ...dev.map((v) => Math.abs(v))) * 1.15;
+    const tmax = Math.max(1e-9, res.energy_t[res.energy_t.length - 1] ?? res.t_end);
+    const etMax = Math.ceil((tmax * 1000) / 50) * 50;
     return [
       {
         title: "弦形快照 $u(x,t)$",
         series: [
-          { x: xgrid, y: current, color: T.speed, width: 1.7, label: "\\text{当前}" },
-          { x: xgrid, y: res.initial_profile, color: T.muted, width: 1.2, dash: true, label: "t=0" },
+          { x: xgrid, y: current, color: T.speed, width: 1.7, label: "$\\text{当前}$" },
+          { x: xgrid, y: res.initial_profile, color: T.muted, width: 1.2, dash: true, label: "$t=0$" },
         ],
-        opts: { xLabel: "x/L", yLabel: "u\\,/\\,\\mathrm{m}", legend: true, yMin: -0.0057, yMax: 0.0057 },
+        opts: {
+          xLabel: "x/L",
+          yLabel: "u\\,/\\,\\text{m}",
+          legend: true,
+          xMin: 0,
+          xMax: 1,
+          xStep: 0.2,
+          yMin: -0.0057,
+          yMax: 0.0057,
+          pad: { l: 78 },
+        },
       },
-      {
-        title: "离散总能量偏差 $(E/E_0-1)\\times10^{12}$",
-        series: [{ x: res.energy_t.map((t) => t * 1000), y: dev, color: T.speed, width: 1.45 }],
-        opts: { xLabel: "t\\,/\\,\\mathrm{ms}", yLabel: "(E/E_0-1)\\times10^{12}", legend: false, yMin: -dmax, yMax: dmax },
-      },
+      (() => {
+        const upto = Math.max(2, Math.floor(state.frac * (dev.length - 1)) + 1);
+        const full = [{ x: res.energy_t.map((t) => t * 1000), y: dev, color: T.speed, width: 1.45 }];
+        return {
+          title: "离散总能量偏差 $(E/E_0-1)\\times10^{12}$",
+          series: revealSeries(full, upto),
+          opts: {
+            xLabel: "t\\,/\\,\\text{ms}",
+            yLabel: "(E/E_0 - 1)\\times10^{12}",
+            legend: false,
+            markerX: state.frac * tmax * 1000,
+            xMin: 0,
+            xMax: etMax,
+            xStep: 50,
+            yMin: -dmax,
+            yMax: dmax,
+            pad: { l: 112 },
+          },
+        };
+      })(),
     ];
   },
   readouts(res) {
     return [
       { label: "连续弦目标 $f_0$", value: res.f_target.toFixed(3), unit: "Hz" },
-      { label: "离散理论 $f_1^{\\mathrm{num}}$", value: res.f_fund_num.toFixed(4), unit: "Hz" },
+      { label: "离散理论 $f_1^{\\text{num}}$", value: res.f_fund_num.toFixed(4), unit: "Hz" },
       { label: "模拟谱峰 $\\hat f$", value: res.f_est.toFixed(4), unit: "Hz" },
       { label: "音高偏差", value: `${res.pitch_error_cents.toFixed(3)} cents`, unit: "", accent: true },
       { label: "离散能量漂移", value: sciLabel(res.energy_rel_max), unit: "" },
       { label: "网格 / Courant", value: `${res.n_cells} / ${res.courant.toFixed(2)}`, unit: "" },
     ];
   },
-  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac * 1000).toFixed(2)}\\ \\mathrm{ms}$`,
+  cursorLabel: (res, frac) => `$t = ${(res.t_end * frac * 1000).toFixed(2)}\\ \\text{ms}$`,
 };

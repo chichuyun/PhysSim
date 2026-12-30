@@ -3,8 +3,8 @@
   "id": "bohr-hydrogen",
   "model_id": "bohr-hydrogen",
   "title": "玻尔氢原子模型与光谱跃迁",
-  "chapter_id": 7,
-  "chapter": "近代物理",
+  "chapter_id": 8,
+  "chapter": "量子理论",
   "track": "parallel",
   "level": "standard",
   "knowledge_points": [
@@ -18,7 +18,7 @@
       "unit": "1",
       "min": 1,
       "max": 8,
-      "default": 2,
+      "default": 6,
       "step": 1
     },
     {
@@ -27,7 +27,25 @@
       "unit": "1",
       "min": 2,
       "max": 20,
-      "default": 8,
+      "default": 14,
+      "step": 1
+    },
+    {
+      "key": "transition_n",
+      "label": "跃迁初态主量子数 $n_i$",
+      "unit": "",
+      "min": 2,
+      "max": 20,
+      "default": 10,
+      "step": 1
+    },
+    {
+      "key": "tilt_deg",
+      "label": "观察俯仰角",
+      "unit": "°",
+      "min": 0,
+      "max": 80,
+      "default": 16,
       "step": 1
     }
   ],
@@ -37,7 +55,9 @@
       "label": "巴尔末系 n=2，到8",
       "params": {
         "n_low": 2,
-        "n_max": 8
+        "n_max": 8,
+        "transition_n": 4,
+        "tilt_deg": 28
       }
     },
     {
@@ -61,7 +81,8 @@
       "label": "巴尔末到12",
       "params": {
         "n_low": 2,
-        "n_max": 12
+        "n_max": 12,
+        "transition_n": 5
       }
     },
     {
@@ -112,14 +133,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "由玻尔假设得定态能量 En=-R_H hc/n²、频率跃迁 hν=En-Em=R_H hc(1/n_f²-1/n_i²)。本实现采用氢原子Rydberg常数R_H=10967758.34m^-1，取约化质量修正；列出能级n=1..n_max以及n_low固定、n_i=n_low+1..n_max的谱线波长、光子能量、频率和线系极限。",
-    "predict": "巴尔末Hα线约656 nm对应哪两个能级跃迁？n_i→∞时同一线系波长极限怎样由Rydberg公式给出？如果改用R∞而不按氢核约化质量修正，波长会偏多少？",
+    "summary": "由玻尔假设得定态能量 En=-R_H hc/n²、频率跃迁 hν=En-Em=R_H hc(1/n_f²-1/n_i²)。取氢原子约化质量修正，Rydberg 常数$R_H=1.0967758\\times10^{7}\\ \\text{m}^{-1}$；给出各能级及固定低能级跃迁的谱线波长、光子能量、频率和线系极限。三维模型中可调跃迁初态 n_i 与观察俯仰角，突出显示对应轨道与发射光子波长。",
+    "predict": "巴尔末Hα线约656 nm对应哪两个能级跃迁？n_i->∞时同一线系波长极限怎样由Rydberg公式给出？如果改用R∞而不按氢核约化质量修正，波长会偏多少？",
     "pitfall": "玻尔模型只适用于单电子类氢离子且忽略精细结构、超精细、兰姆位移、轨道椭圆与相对论Dirac修正；波长是真空值，未换算空气中折射率。R_H采用氢约化质量，与R∞略有差异；由于玻尔模型能级按1/n²，谱线为理想无限窄δ线，实际有自然展宽、多普勒与压力展宽。",
     "formulas": [
       {
         "id": "f_energy",
         "no": 1,
-        "latex": "E_n=-\\frac{R_Hhc}{n^2},\\qquad E_1\\simeq-13.598287\\,\\mathrm{eV}",
+        "latex": "E_n=-\\frac{R_Hhc}{n^2},\\qquad E_1\\simeq-13.598287\\,\\text{eV}",
         "condition": "玻尔氢原子定态能级；R_H为氢Rydberg常数(约化质量修正)",
         "symbols": [
           {
@@ -179,7 +200,7 @@
         "id": "f_limit",
         "no": 4,
         "latex": "\\lambda_\\infty=\\frac{n_f^2}{R_H}",
-        "condition": "线系极限(n_i→∞)；默认巴尔末系n_f=2对应约364.7nm",
+        "condition": "线系极限(n_i->∞)；默认巴尔末系n_f=2对应约364.7nm",
         "symbols": [
           {
             "symbol": "\\lambda_\\infty",
@@ -205,14 +226,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

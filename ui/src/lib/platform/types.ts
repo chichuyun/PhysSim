@@ -128,4 +128,8 @@ export interface PlatformAdapter {
   /** Benchmark hooks, implemented only by the desktop shell (no-op in browsers). */
   benchReady?(firstFrameMs: number): void;
   benchStats?(frames: number, elapsedMs: number): void;
+  /** Physical window size in device pixels; unaffected by WebView zoom. */
+  getWindowPhysicalSize?(): Promise<{ width: number; height: number }>;
+  /** Native WebView2 zoom factor, so text and canvas stay vector-sharp. */
+  setUiZoom?(scale: number): Promise<void>;
 }

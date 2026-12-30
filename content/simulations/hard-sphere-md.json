@@ -23,7 +23,7 @@
     },
     {
       "key": "packing_fraction",
-      "label": "面积填充率 $\\phi$",
+      "label": "体积分数 $\\phi$",
       "unit": "1",
       "min": 0.01,
       "max": 0.2,
@@ -35,8 +35,8 @@
       "label": "粒子数 $N$",
       "unit": "个",
       "min": 9,
-      "max": 64,
-      "default": 36,
+      "max": 2000,
+      "default": 500,
       "step": 1
     },
     {
@@ -47,18 +47,45 @@
       "max": 5000,
       "default": 1200,
       "step": 100
+    },
+    {
+      "key": "diameter_nm",
+      "label": "分子有效直径 $d$",
+      "unit": "nm",
+      "min": 0.1,
+      "max": 2.0,
+      "default": 0.37,
+      "step": 0.01
+    },
+    {
+      "key": "pressure_kpa",
+      "label": "压强 $p$",
+      "unit": "kPa",
+      "min": 1,
+      "max": 500,
+      "default": 101.325,
+      "step": 1
+    },
+    {
+      "key": "molar_mass_g",
+      "label": "摩尔质量 $M$",
+      "unit": "g/mol",
+      "min": 1,
+      "max": 200,
+      "default": 28.97,
+      "step": 0.5
     }
   ],
   "presets": [
     {
       "id": "dilute",
-      "label": "稀薄二维气体",
+      "label": "稀薄三维气体",
       "params": {
         "packing_fraction": 0.04,
-        "particles": 36,
+        "particles": 200,
         "collisions": 1200
       },
-      "description": "压强接近理想值"
+      "description": "压强接近理想值；默认 200 个硬球"
     },
     {
       "id": "moderate",
@@ -129,14 +156,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "在二维硬壁方盒中放入 $N$ 个等质量硬圆盘，以事件驱动方式推进：每次找最早的壁面或两体弹性碰撞，更新位置与速度，利用壁面冲量求压强，并统计全部采样时刻的速率分布。圆盘直径由面积填充率决定，初始速度整体缩放至设定温度。",
-    "predict": "把面积填充率从 0.04 增到 0.20，归一化压强 $p/p_{\\mathrm{ideal}}$ 增大还是减小？速率分布的峰值、平均速率与理论值不一致时，应优先怀疑初始化温度还是硬球关联？",
-    "pitfall": "本模型是二维硬圆盘而非三维硬球；$pL^2/(Nk_BT)=1$ 仅在稀薄极限成立，有限密度下碰撞维里贡献使比值大于 1。事件驱动碰撞总动能守恒至舍入误差，但壁面动量交换改变总动量，不能用总动量守恒检验。",
+    "summary": "在三维硬壁方盒中用事件驱动方式放入$N$个等质量硬球：每次找最早的壁面或两体弹性碰撞，更新位置与速度，统计速率分布、平均速率与压强弛豫；同时按理想气体数密度与硬球截面给出单分子碰撞频率、平均自由程及碰撞时间，并在右侧信息卡实时显示。",
+    "predict": "把体积分数从 0.04 增到 0.20，归一化压强$p/p_{\\text{ideal}}$增大还是减小？压强加倍时碰撞频率和平均自由程各怎样变？直径加倍时$\\lambda$变为原来的几倍？",
+    "pitfall": "三维硬球碰撞总动能守恒至舍入误差，但壁面动量交换改变总动量，不能用总动量守恒检验；有限密度下碰撞维里贡献使压强比$p/p_{\\text{ideal}}$大于 1。平均自由程公式中的$\\bar g$是两分子平均相对速率$\\sqrt2\\bar v$，不是$\\bar v$；有效直径$d$是模型参数，不能由$p,V,T$唯一确定。",
     "formulas": [
       {
         "id": "f_ideal",
         "no": 1,
-        "latex": "p_{\\mathrm{ideal}}L^2=Nk_BT,\\qquad T=\\frac{2}{2Nk_B}\\sum_i\\frac12m v_i^2",
+        "latex": "p_{\\text{ideal}}L^2=Nk_BT,\\qquad T=\\frac{2}{2Nk_B}\\sum_i\\frac12m v_i^2",
         "condition": "二维理想气体状态方程；本内核先按设定 T 缩放初速",
         "symbols": [
           {
@@ -177,17 +204,94 @@
       {
         "id": "f_wall",
         "no": 3,
-        "latex": "p_{\\mathrm{wall}}=\\frac{\\sum J_{\\mathrm{wall}}}{4L\\Delta t}",
+        "latex": "p_{\\text{wall}}=\\frac{\\sum J_{\\text{wall}}}{4L\\Delta t}",
         "condition": "由全部壁面法向冲量累计求得二维压强；与理想值比较",
         "symbols": [
           {
-            "symbol": "J_{\\mathrm{wall}}",
+            "symbol": "J_{\\text{wall}}",
             "meaning": "壁面冲量",
-            "unit": "N·s"
+            "unit": "N s"
           },
           {
             "symbol": "\\Delta t",
             "meaning": "累计时间",
+            "unit": "s"
+          }
+        ]
+      },
+      {
+        "id": "f_lambda",
+        "no": 4,
+        "latex": "\\lambda=\\frac{1}{\\sqrt2\\,\\pi d^2n}=\\frac{k_BT}{\\sqrt2\\,\\pi d^2p}",
+        "condition": "稀薄平衡硬球气体平均自由程；$n=p/(k_BT)$",
+        "symbols": [
+          {
+            "symbol": "\\lambda",
+            "meaning": "平均自由程",
+            "unit": "m"
+          },
+          {
+            "symbol": "d",
+            "meaning": "分子有效直径",
+            "unit": "m"
+          },
+          {
+            "symbol": "p",
+            "meaning": "压强",
+            "unit": "Pa"
+          },
+          {
+            "symbol": "T",
+            "meaning": "温度",
+            "unit": "K"
+          }
+        ]
+      },
+      {
+        "id": "f_z",
+        "no": 5,
+        "latex": "Z=\\sqrt2\\,\\pi d^2\\bar v\\,n=\\frac{\\bar v}{\\lambda}",
+        "condition": "单个分子的平均碰撞频率",
+        "symbols": [
+          {
+            "symbol": "Z",
+            "meaning": "碰撞频率",
+            "unit": "1/s"
+          },
+          {
+            "symbol": "\\bar v",
+            "meaning": "平均速率",
+            "unit": "m/s"
+          }
+        ]
+      },
+      {
+        "id": "f_vbar",
+        "no": 6,
+        "latex": "\\bar g=\\sqrt2\\bar v,\\qquad \\bar v=\\sqrt{\\frac{8RT}{\\pi M}}",
+        "condition": "同种分子平衡麦克斯韦分布；$\\bar g$为平均相对速率",
+        "symbols": [
+          {
+            "symbol": "\\bar g",
+            "meaning": "平均相对速率",
+            "unit": "m/s"
+          },
+          {
+            "symbol": "M",
+            "meaning": "摩尔质量",
+            "unit": "kg/mol"
+          }
+        ]
+      },
+      {
+        "id": "f_time",
+        "no": 7,
+        "latex": "\\tau=\\frac{1}{Z}=\\frac{\\lambda}{\\bar v}",
+        "condition": "两次碰撞之间的平均时间",
+        "symbols": [
+          {
+            "symbol": "\\tau",
+            "meaning": "平均碰撞时间",
             "unit": "s"
           }
         ]
@@ -196,9 +300,9 @@
     "result_figures": [
       {
         "id": "rf_snapshot",
-        "caption": "默认稀薄体系末帧的二维硬圆盘快照(归一化坐标)",
+        "caption": "默认稀薄体系末帧的三维硬球快照(归一化坐标)",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，事件驱动，N=36，φ=0.04，1200 次碰撞"
+        "source": "软件复算：phys-core 0.1.0 + Three.js WebGL，事件驱动弛豫，N=200，φ=0.04，1200 次碰撞"
       },
       {
         "id": "rf_speed",
@@ -210,25 +314,25 @@
         "id": "rf_pressure_scan",
         "caption": "压强比随面积填充率从 0.02 到 0.20 的变化",
         "kind": "sweep_or_validation",
-        "source": "软件复算与参数扫描：phys-core 0.1.0，N=36；φ=0.04 时约 1.13"
+        "source": "软件复算与参数扫描：phys-core 0.1.0，N=200；φ=0.04 时约 1.13"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
         "Svelte 5.45",
-        "Canvas 2D"
+        "Three.js WebGL"
       ]
     }
   },

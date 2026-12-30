@@ -3,8 +3,25 @@
   import type { SimulationManifest } from "../lib/content/manifest";
   import { texToPlain } from "../lib/viz/inlineMath";
   import MixedTex from "./MixedTex.svelte";
+  import ParamPanel from "./ParamPanel.svelte";
+  import SpeedControl from "./SpeedControl.svelte";
+  import type { PlaybackState } from "../lib/playback";
 
-  let { manifest, activeParams = [] }: { manifest: SimulationManifest; activeParams?: string[] } = $props();
+  let {
+    manifest,
+    activeParams = [],
+    params = {},
+    oninput = () => {},
+    onpreset = () => {},
+    playback = undefined,
+  }: {
+    manifest: SimulationManifest;
+    activeParams?: string[];
+    params?: Record<string, number>;
+    oninput?: (key: string, value: number) => void;
+    onpreset?: (values: Record<string, number>) => void;
+    playback?: PlaybackState;
+  } = $props();
 
   const engineNames: Record<string, string> = {
     "ode-event": "ODE + 事件",
@@ -13,14 +30,127 @@
     "particle-mc": "粒子 / 蒙特卡洛",
     "matrix-linear": "矩阵与线性系统",
   };
-  const kindNames: Record<string, string> = {
-    paper_redraw: "论文重绘",
-    software_recompute: "软件复算",
-    overlay_residual: "叠图残差",
-    sweep_or_validation: "参数扫描 / 验证",
+  const TOP_MODE_IDS = new Set(["newton-inertial-frame", "central-force-orbit", "carnot-refrigerator", "hard-sphere-md", "dipole-field-lines", "barrier-tunneling", "multi-slit-interference", "grating-diffraction", "debroglie-electron", "carrying-loop-solenoid", "capacitor-field-fd"]);
+  // For these pages the illumination toggle stays above the presets;
+  // all parameter-scan buttons are shown below the playback controls.
+  const TOP_SPECIAL_MODES: Record<string, string[]> = {
+    "multi-slit-interference": ["mono", "white"],
+    "grating-diffraction": ["mono", "white"],
   };
+  const DIFF_TYPE_MODES: { id: string; label: string }[] = [
+    { id: "fraunhofer", label: "夫琅和费衍射" },
+    { id: "fresnel", label: "菲涅尔衍射" },
+  ];
+  const DIFF_KIND_MODES: { id: string; label: string }[] = [
+    { id: "slit", label: "单缝" },
+    { id: "circle", label: "圆孔" },
+    { id: "polygon", label: "多边形孔" },
+  ];
+  const SCAN_AXIS_DEFAULT: Record<string, string> = {
+    "diffraction-aperture": "size",
+    "multi-slit-interference": "separation",
+    "grating-diffraction": "period",
+  };
+  let usesTopModes = $derived(TOP_MODE_IDS.has(manifest.id));
+  let topModes = $derived(
+    playback
+      ? (playback.modes ?? []).filter((m) => {
+          const only = TOP_SPECIAL_MODES[manifest.id];
+          return !only || only.includes(m.id);
+        })
+      : [],
+  );
+  let topModeActive = $derived(
+    manifest.id === "multi-slit-interference" || manifest.id === "grating-diffraction"
+      ? (playback?.mode === "white" ? "white" : "mono")
+      : (playback?.mode ?? ""),
+  );
+  let belowModes = $derived.by(() => {
+    if (!playback) return [];
+    if (usesTopModes && !TOP_SPECIAL_MODES[manifest.id]) return [];
+    const special = TOP_SPECIAL_MODES[manifest.id] ?? [];
+    let list = (playback.modes ?? []).filter((m) => !special.includes(m.id));
+    if ((manifest.id === "multi-slit-interference" || manifest.id === "grating-diffraction") && playback.mode === "white") {
+      list = list.filter((m) => m.id !== "wavelength");
+    }
+    return list;
+  });
+  let paramModes = $derived(
+    manifest.id === "diffraction-aperture" ? DIFF_TYPE_MODES : usesTopModes && playback ? topModes : [],
+  );
+  let paramModeActive = $derived(
+    manifest.id === "diffraction-aperture" ? (playback?.diffType ?? "fraunhofer") : topModeActive,
+  );
+  let paramMode2Active = $derived(manifest.id === "diffraction-aperture" ? (playback?.diffKind ?? "slit") : "");
+  let visibleKeys = $derived.by(() => {
+    if (manifest.id === "debroglie-electron") {
+      const cell = playback?.mode ?? "sc";
+      return cell === "hcp"
+        ? ["accelerating_voltage_v", "cell_a_nm", "cell_c_nm", "order_max"]
+        : ["accelerating_voltage_v", "cell_a_nm", "order_max"];
+    }
+    if (manifest.id === "wedge-interference") return ["wavelength_nm", "wedge_angle_arcsec", "medium_n"];
+    if (manifest.id !== "diffraction-aperture") return undefined;
+    if ((playback?.diffType ?? "fraunhofer") === "fresnel") {
+      return ["wavelength_nm", "aperture_radius_mm", "distance_m", "scan_points"];
+    }
+    const kind = playback?.diffKind ?? "slit";
+    if (kind === "circle") return ["wavelength_nm", "aperture_radius_um", "angle_span_deg", "samples"];
+    if (kind === "polygon") return ["wavelength_nm", "polygon_sides", "polygon_edge_um", "angle_span_deg", "samples"];
+    return ["wavelength_nm", "slit_width_um", "angle_span_deg", "samples"];
+  });
 
-  let preview = $state<{ src: string; caption: string; source: string } | null>(null);
+  function resetPlaybackClock() {
+    if (!playback) return;
+    playback.currentTime = 0;
+    playback.playing = true;
+  }
+
+  function pickTopMode(id: string) {
+    if (!playback) return;
+    if (manifest.id === "multi-slit-interference") {
+      playback.mode = id === "white" ? "white" : (playback.scanAxis ?? SCAN_AXIS_DEFAULT[manifest.id]);
+    } else if (manifest.id === "grating-diffraction") {
+      playback.mode = id === "white" ? "white" : (playback.scanAxis ?? SCAN_AXIS_DEFAULT[manifest.id]);
+    } else {
+      playback.mode = id;
+    }
+    resetPlaybackClock();
+  }
+
+  function pickParamMode(id: string) {
+    if (!playback) return;
+    playback.diffType = id === "fresnel" ? "fresnel" : "fraunhofer";
+    resetPlaybackClock();
+  }
+
+  function pickParamMode2(id: string) {
+    if (!playback) return;
+    playback.diffKind = id === "circle" || id === "polygon" ? id : "slit";
+    resetPlaybackClock();
+  }
+
+  function pickBelowMode(m: { id: string }) {
+    if (!playback) return;
+    if (manifest.id === "diffraction-aperture") {
+      playback.scanAxis = m.id.replace(/^scan:/, "");
+    } else if (manifest.id === "multi-slit-interference" || manifest.id === "grating-diffraction") {
+      playback.scanAxis = m.id;
+      if (playback.mode !== "white") playback.mode = m.id;
+    } else {
+      playback.mode = m.id;
+    }
+    resetPlaybackClock();
+  }
+
+  function belowActive(m: { id: string }): boolean {
+    if (manifest.id === "diffraction-aperture") return `scan:${playback?.scanAxis ?? "size"}` === m.id;
+    if (manifest.id === "multi-slit-interference" || manifest.id === "grating-diffraction") {
+      return (playback?.scanAxis ?? SCAN_AXIS_DEFAULT[manifest.id]) === m.id;
+    }
+    return playback?.mode === m.id;
+  }
+  let preview = $state<{ src: string; caption: string } | null>(null);
   let failed = $state<Record<string, boolean>>({});
 
   const formulas = $derived(
@@ -62,43 +192,118 @@
 <aside class="card" aria-label="实例信息卡">
   <header class="card-head">
     <div class="chapter-line">
-      <span class="badge chapter">第 {manifest.chapter_id} 章 · {manifest.chapter}</span>
+      <span class="badge chapter">第 {manifest.chapter_id} 章 | {manifest.chapter}</span>
       <span class="badge">{manifest.level === "flagship" ? "旗舰" : "标准"}</span>
       <span class="badge">{manifest.track === "main" ? "主线" : "并行机动"}</span>
       <span class="badge">{engineNames[manifest.engine] ?? manifest.engine}</span>
     </div>
-    <h2>{manifest.title}</h2>
+    <h2><MixedTex text={manifest.title} /></h2>
     <div class="chips">
       {#each manifest.knowledge_points as kp (kp)}
-        <span class="chip">{kp}</span>
+        <span class="chip"><MixedTex text={kp} /></span>
       {/each}
     </div>
   </header>
 
   <section class="block">
     <h3><span>01</span>导读与知识点</h3>
-    <p class="lead"><MixedTex text={manifest.info.summary} /></p>
+    <p class="lead"><MixedTex text={manifest.info.summary} tight /></p>
     <div class="callout predict">
       <b>先预测</b>
-      <p><MixedTex text={manifest.info.predict} /></p>
+      <p><MixedTex text={manifest.info.predict} tight /></p>
     </div>
     <div class="callout pitfall">
       <b>易错点</b>
-      <p><MixedTex text={manifest.info.pitfall} /></p>
+      <p><MixedTex text={manifest.info.pitfall} tight /></p>
     </div>
   </section>
 
   <section class="block">
-    <h3><span>02</span>关键公式</h3>
+    <h3><span>02</span>参数设置</h3>
+    <ParamPanel
+      {manifest}
+      values={params}
+      {oninput}
+      {onpreset}
+      embedded
+      modes={playback ? paramModes : []}
+      mode={playback ? paramModeActive : ""}
+      onmode={(id) => (manifest.id === "diffraction-aperture" ? pickParamMode(id) : pickTopMode(id))}
+      modes2={playback && manifest.id === "diffraction-aperture" ? DIFF_KIND_MODES : []}
+      mode2={playback ? paramMode2Active : ""}
+      onmode2={pickParamMode2}
+      {visibleKeys}
+    />
+    {#if playback}
+      <div class="playback-controls" aria-label="时间播放控制">
+        <div class="playback-row">
+          <button
+            class="primary"
+            type="button"
+            onclick={() => {
+              if (!playback.playing && playback.duration > 0 && playback.currentTime >= playback.duration - 1e-9) {
+                playback.currentTime = 0;
+              }
+              playback.playing = !playback.playing;
+            }}
+          >
+            {playback.playing ? "暂停" : "播放"}
+          </button>
+          <button type="button" onclick={() => { playback.currentTime = 0; playback.playing = true; }}>重置</button>
+          <SpeedControl value={playback.rate} onchange={(r) => (playback.rate = r)} />
+        </div>
+        {#if belowModes.length > 0}
+          <div class="mode-row below-playback" role="group" aria-label="参数扫描方式">
+            {#each belowModes as m (m.id)}
+              <button
+                class:active={belowActive(m)}
+                type="button"
+                onclick={() => pickBelowMode(m)}
+              >
+                <MixedTex text={m.label} refresh={belowActive(m)} />
+              </button>
+            {/each}
+          </div>
+        {/if}
+        {#if manifest.id !== "bohr-hydrogen"}
+        <label class="playback-time">
+          <span>{playback.timeLabel ?? "时间"}</span>
+          <input
+            type="range"
+            min="0"
+            max="1"
+            step="0.001"
+            value={playback.duration > 0 ? playback.currentTime / playback.duration : 0}
+            oninput={(e) => {
+              if (playback.duration <= 0) return;
+              playback.playing = false;
+              playback.currentTime = Number(e.currentTarget.value) * playback.duration;
+            }}
+          />
+          <output>
+            {#if playback.timeText}
+              <MixedTex text={playback.timeText} />
+            {:else}
+              {playback.currentTime.toFixed(2)} s
+            {/if}
+          </output>
+        </label>
+        {/if}
+      </div>
+    {/if}
+  </section>
+
+  <section class="block">
+    <h3><span>03</span>关键公式</h3>
     {#each formulas as f, i (f.id)}
       <div class="formula" class:is-active={formulaActive(f.bound)}>
-        <div class="formula-head"><b>({f.no})</b><span><MixedTex text={f.condition} /></span></div>
+        <div class="formula-head"><b>({f.no})</b><span><MixedTex text={f.condition} tight /></span></div>
         <div class="formula-body" bind:this={formulaBoxes[i]}>{@html f.html}</div>
         <details>
           <summary>符号说明</summary>
           <ul class="symbols">
             {#each f.symbols as s (s.symbol)}
-              <li><code>{s.symbol}</code><span>{s.meaning}</span><em>{s.unit ?? ""}</em></li>
+              <li><code><MixedTex text={s.symbol} /></code><span><MixedTex text={s.meaning} tight /></span><em><MixedTex text={s.unit ?? ""} /></em></li>
             {/each}
           </ul>
         </details>
@@ -107,7 +312,7 @@
   </section>
 
   <section class="block">
-    <h3><span>03</span>结果图</h3>
+    <h3><span>04</span>结果图</h3>
     <div class="fig-grid">
       {#each manifest.info.result_figures as rf (rf.id)}
         <figure class="fig-card">
@@ -118,7 +323,7 @@
               class="thumb"
               type="button"
               aria-label="放大 {texToPlain(rf.caption)}"
-              onclick={() => (preview = { src: figSrc(rf.id), caption: rf.caption, source: rf.source })}
+              onclick={() => (preview = { src: figSrc(rf.id), caption: rf.caption })}
             >
               <img
                 src={figSrc(rf.id)}
@@ -129,9 +334,7 @@
             </button>
           {/if}
           <figcaption>
-            <span class="kind">{kindNames[rf.kind] ?? rf.kind}</span>
-            <b><MixedTex text={rf.caption} /></b>
-            <em><MixedTex text={rf.source} /></em>
+            <b><MixedTex text={rf.caption} tight /></b>
           </figcaption>
         </figure>
       {/each}
@@ -139,19 +342,18 @@
   </section>
 
   <section class="block">
-    <h3><span>04</span>实现工具</h3>
+    <h3><span>05</span>工具使用说明</h3>
     <div class="tools">
       <div>
-        <span class="label">本实例实现工具</span>
+        <span class="label">本页面使用的工具</span>
         <div class="tool-chips">
           {#each manifest.info.tools.implementation as t (t)}<span class="chip mono">{t}</span>{/each}
         </div>
       </div>
     </div>
-    <p class="meta">
-      manifest v{manifest.schema_version} · model {manifest.model_id}
-    </p>
-    <div class="card-actions">
+  </section>
+
+  <div class="card-actions">
       <button
         class="export-pdf"
         type="button"
@@ -160,9 +362,8 @@
       >
         导出信息卡 PDF
       </button>
-      <span class="export-hint">A4 单页 · 含公式与结果图</span>
-    </div>
-  </section>
+      <span class="export-hint">A4 单页 | 含公式与结果图</span>
+  </div>
 </aside>
 
 {#if preview}
@@ -171,8 +372,7 @@
     <figure class="modal-body">
       <img src={preview.src} alt={texToPlain(preview.caption)} />
       <figcaption>
-        <b><MixedTex text={preview.caption} /></b>
-        <span><MixedTex text={preview.source} /></span>
+        <b><MixedTex text={preview.caption} tight /></b>
         <button class="close" type="button" onclick={() => (preview = null)}>关闭</button>
       </figcaption>
     </figure>
@@ -307,6 +507,105 @@
     line-height: 1.55;
   }
 
+  .playback-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--color-border-soft);
+  }
+
+  .mode-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mode-row.below-playback {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--color-border-soft);
+  }
+
+  .mode-row button {
+    border: var(--stroke-width) solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-body);
+    border-radius: var(--radius-sm);
+    padding: 3px 10px;
+    font-size: var(--font-size-meta);
+    cursor: pointer;
+  }
+
+  .mode-row button.active {
+    color: var(--color-deep);
+    border-color: var(--color-speed);
+    background: var(--color-surface-soft);
+  }
+
+  .playback-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .playback-row button {
+    border: var(--stroke-width) solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-body);
+    border-radius: var(--radius-sm);
+    padding: 3px 10px;
+    font-size: var(--font-size-meta);
+    cursor: pointer;
+  }
+
+  .playback-row button.primary {
+    background: var(--color-deep);
+    border-color: var(--color-deep);
+    color: var(--color-surface);
+  }
+
+  .playback-row :global(.speed-row) {
+    font-size: var(--font-size-meta);
+    color: var(--color-body);
+  }
+
+  .playback-row :global(select) {
+    min-height: 26px;
+    font-size: var(--font-size-meta);
+  }
+
+  .playback-status {
+    margin-left: auto;
+    font-family: var(--font-latin);
+    font-size: var(--font-size-meta);
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .playback-time {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 146px;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--font-size-caption);
+    color: var(--color-body);
+  }
+
+  .playback-time input[type="range"] {
+    width: 100%;
+    accent-color: var(--color-deep);
+  }
+
+  .playback-time output {
+    text-align: right;
+    font-family: var(--font-latin);
+    font-size: var(--font-size-meta);
+    color: var(--color-ink);
+  }
+
   .formula {
     border: var(--stroke-width) solid var(--color-border);
     border-radius: var(--radius-sm);
@@ -348,7 +647,7 @@
   .formula-body {
     margin: 4px 0;
     font-size: 17px;
-    overflow-x: auto;
+    overflow: visible;
   }
 
   .formula-body :global(.katex) {
@@ -393,6 +692,33 @@
   .symbols em {
     font-style: normal;
     font-family: var(--font-latin);
+  }
+
+  .mfp-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+
+  .mfp-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 5px 7px;
+    border: var(--stroke-width) solid var(--color-border-soft);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-soft, transparent);
+  }
+
+  .mfp-grid span {
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  .mfp-grid b {
+    color: var(--color-body);
+    font-size: 13px;
+    font-weight: 600;
   }
 
   .fig-grid {

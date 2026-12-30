@@ -47,15 +47,6 @@
       "max": 180,
       "default": 90,
       "step": 1
-    },
-    {
-      "key": "input_amplitude",
-      "label": "入射线偏振振幅",
-      "unit": "1",
-      "min": 0.2,
-      "max": 2,
-      "default": 1,
-      "step": 0.1
     }
   ],
   "presets": [
@@ -66,8 +57,7 @@
         "input_angle_deg": 0,
         "waveplate_retardance_deg": 90,
         "fast_axis_deg": 45,
-        "analyzer_angle_deg": 90,
-        "input_amplitude": 1
+        "analyzer_angle_deg": 90
       }
     },
     {
@@ -146,14 +136,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "用二维复Jones矢量描述偏振。入射线偏振经快轴旋转、波片相位延迟 exp(-iδ) 和反向旋转，再投影到检偏器透光轴得到透射强度。同时由复分量计算 Stokes 参量 S0–S3、偏振椭圆取向角与椭率角，展示马吕斯定律、线偏振→圆/椭圆偏振变换和波片作用。",
+    "summary": "用二维复Jones矢量描述偏振。入射线偏振经快轴旋转、波片相位延迟 exp(-iδ) 和反向旋转，再投影到检偏器透光轴得到透射强度。由复分量可计算 Stokes 参量 S0-S3、偏振椭圆取向角与椭率角，体现马吕斯定律、线偏振->圆/椭圆偏振变换和波片作用。",
     "predict": "波片延迟为90°、快轴45°、入射角0°时输出是什么偏振？改成180°半波片后，出射线偏振方向怎样镜像？波片为零延迟时检偏器强度为何服从马吕斯定律？",
     "pitfall": "Jones 矩阵只描述完全相干、完全偏振的单色平面波，不含退偏、空间相干性或 Mueller/Stokes 非偏振光；波片为无吸收理想相位延迟器，不考虑色散与多次反射。快轴旋转约定会影响圆偏振 Stokes S3 的符号但总强度与物理椭圆率不变；Stokes 参量是归一化强度约定。",
     "formulas": [
       {
         "id": "f_input",
         "no": 1,
-        "latex": "\\mathbf E_{\\rm in}=A\\begin{pmatrix}\\cos\\theta\\\\\\sin\\theta\\end{pmatrix}",
+        "latex": "\\vec E_{\\rm in}=A\\begin{pmatrix}\\cos\\theta\\\\\\sin\\theta\\end{pmatrix}",
         "condition": "入射线偏振琼斯矢量；A为振幅",
         "symbols": [
           {
@@ -189,7 +179,7 @@
       {
         "id": "f_analyzer",
         "no": 3,
-        "latex": "I_{\\rm out}=|\\hat e(\\beta)^\\dagger\\mathbf J\\,\\mathbf E_{\\rm in}|^2",
+        "latex": "I_{\\rm out}=|\\hat e(\\beta)^\\dagger\\mathbf J\\,\\vec E_{\\rm in}|^2",
         "condition": "检偏器透光轴角度β上的投影像；马吕斯定律是δ=0的特例",
         "symbols": [
           {
@@ -207,7 +197,7 @@
       {
         "id": "f_stokes",
         "no": 4,
-        "latex": "S_0=|E_x|^2+|E_y|^2,\\ S_1=|E_x|^2-|E_y|^2,\\ S_2=2\\Re(E_x^*E_y),\\ S_3=2\\Im(E_yE_x^*)",
+        "latex": "\\begin{aligned}\n&S_0=|E_x|^2+|E_y|^2,\\quad S_1=|E_x|^2-|E_y|^2,\\\\\\\\\n&S_2=2\\Re(E_x^*E_y),\\quad S_3=2\\Im(E_yE_x^*)\n\\end{aligned}",
         "condition": "Stokes 参量；S3=±S0 对应圆偏振，S3=0 对应线偏振",
         "symbols": [
           {
@@ -234,14 +224,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

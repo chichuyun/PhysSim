@@ -3,8 +3,8 @@
   "id": "photoelectric-effect",
   "model_id": "photoelectric-effect",
   "title": "光电效应与光子",
-  "chapter_id": 0,
-  "chapter": "绪论",
+  "chapter_id": 8,
+  "chapter": "量子理论",
   "track": "parallel",
   "level": "standard",
   "knowledge_points": [
@@ -52,7 +52,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "λ=400 nm，W=2.3 eV",
+      "label": "$\\lambda=400$ nm，$W=2.3$ eV",
       "params": {
         "wavelength_nm": 400,
         "work_function_ev": 2.3,
@@ -62,28 +62,28 @@
     },
     {
       "id": "reverse",
-      "label": "反向遏止电压-0.8 V",
+      "label": "反向遏止电压 -0.8 V",
       "params": {
         "voltage_v": -0.8
       }
     },
     {
       "id": "red",
-      "label": "红光700 nm低于红限",
+      "label": "红光 700 nm 低于红限",
       "params": {
         "wavelength_nm": 700
       }
     },
     {
       "id": "lower-work",
-      "label": "逸出功1.5 eV",
+      "label": "逸出功 1.5 eV",
       "params": {
         "work_function_ev": 1.5
       }
     },
     {
       "id": "uv",
-      "label": "紫外250 nm",
+      "label": "紫外 250 nm",
       "params": {
         "wavelength_nm": 250
       }
@@ -133,14 +133,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "由光子能量Eγ=hc/λ和爱因斯坦方程 Kmax=Eγ-W 判定是否发射光电子，计算最大初动能与遏止电压Uc=Kmax/e、红限截止波长λc=hc/W。I–V特性采用教学理想化饱和模型：U≤-Uc时电流0，U>-Uc时饱和电流按光强线性增大并以小尺度平滑上升；输出I–V扫描和不同波长下的Kmax与饱和电流。",
+    "summary": "由光子能量 Eγ=hc/λ 和爱因斯坦方程 Kmax=Eγ-W 判定是否发射光电子，计算最大初动能与遏止电压 Uc=Kmax/e、红限截止波长 λc=hc/W。I-V 特性采用理想化饱和模型：U≤-Uc 时电流 0，U>-Uc 时饱和电流按光强线性增大并以小尺度平滑上升。当 hν<W 时，光子被吸收、无光电子逸出；当 hν≥W 且 U>-Uc 时，光电子在电场中加速并到达阳极；当 U≤-Uc 时，反向电压抑制光电子，未达阳极。",
     "predict": "增大光强为什么只提高饱和光电流而不改变遏止电压？波长从400 nm增至700 nm时Kmax和电流怎样变？若更换逸出功更小的材料红限向哪边移动？",
-    "pitfall": "本模块为光电效应唯象教学模型，I–V曲线不是从第一性原理或实测数据拟合；饱和电流设定为5*光强 nA，上升宽度0.15 V只是示意。忽略暗电流、漏电、空间电荷、表面势垒、材料能带结构、光强对多光子发射和电子收集效率的影响；爱因斯坦方程、红限与遏止电压是解析关系严格，I–V形状为建模近似。",
+    "pitfall": "模型为光电效应唯象模型，I-V曲线不是从第一性原理或实测数据拟合；饱和电流设定为5*光强 nA，上升宽度0.15 V只是示意。忽略暗电流、漏电、空间电荷、表面势垒、材料能带结构、光强对多光子发射和电子收集效率的影响；爱因斯坦方程、红限与遏止电压是解析关系严格，I-V形状为建模近似。",
     "formulas": [
       {
         "id": "f_photon",
         "no": 1,
-        "latex": "E_\\gamma=h\\nu=\\frac{hc}{\\lambda},\\qquad hc=1239.841984\\,\\mathrm{eV\\,nm}",
+        "latex": "E_\\gamma=h\\nu=\\frac{hc}{\\lambda},\\qquad hc=1239.841984\\,\\text{eV\\,nm}",
         "condition": "光子能量；波长单位nm时hc取eV nm",
         "symbols": [
           {
@@ -199,8 +199,8 @@
       {
         "id": "f_current",
         "no": 4,
-        "latex": "I_s\\propto I_{\\rm light},\\quad I(U)=I_s\\left[1-e^{-(U+U_c)/0.15\\,\\mathrm{V}}\\right]\\ (U>-U_c),\\quad I=0\\ (U\\le-U_c)",
-        "condition": "理想化I–V模型；饱和电流按光强线性标度，0.15V为教学平滑尺度",
+        "latex": "\\begin{aligned}\n&I_s\\propto I_{\\rm light},\\\\\\\\\n&I(U)=I_s\\left[1-e^{-(U+U_c)/0.15\\,\\text{V}}\\right],\\\\\\\\\n&U>-U_c:\\ I>0;\\quad U\\le-U_c:\\ I=0\n\\end{aligned}",
+        "condition": "理想化I-V模型；饱和电流按光强线性标度，0.15V为教学平滑尺度",
         "symbols": [
           {
             "symbol": "I_s",
@@ -218,7 +218,7 @@
     "result_figures": [
       {
         "id": "rf_iv",
-        "caption": "光电效应饱和光电流与遏止电压：理想化I–V曲线",
+        "caption": "光电效应饱和光电流与遏止电压：理想化I-V曲线",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，默认参数，详见 data/p1_verification.json"
       },
@@ -231,14 +231,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

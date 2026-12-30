@@ -2,14 +2,17 @@
   import { onDestroy, onMount } from "svelte";
   import { runModel } from "../lib/models";
   import type { SolitonResult } from "../lib/models/types";
-  import { drawLineChart } from "../lib/viz/chart";
+  import { drawLineChart, revealSeries } from "../lib/viz/chart";
   import { drawMath } from "../lib/viz/mathText";
   import { drawHeatmap, getTheme, type VizTheme } from "../lib/viz/theme";
-  import SpeedControl from "../components/SpeedControl.svelte";
   import MixedTex from "../components/MixedTex.svelte";
+  import ReadoutLegend from "../components/ReadoutLegend.svelte";
+  import type { PlaybackState } from "../lib/playback";
+  import type { ReadoutSpec } from "../lib/viz/stage";
   import { sciLabel } from "../lib/viz/sci";
+  import { uiPixelRatio } from "../lib/viz/theme";
 
-  let { params }: { params: Record<string, number> } = $props();
+  let { params, playback }: { params: Record<string, number>; playback: PlaybackState } = $props();
 
   let wrap: HTMLDivElement;
   let canvas: HTMLCanvasElement;
@@ -18,11 +21,7 @@
   let T: VizTheme;
 
   let result = $state<SolitonResult | null>(null);
-  let zFrac = $state(0);
-  let playing = $state(true);
-  let rate = $state(0.5);
   let errorMsg = $state<string | null>(null);
-  let status = $state("正在计算…");
 
   let timer: number | undefined;
   let raf = 0;
@@ -31,6 +30,16 @@
   let revision = 0;
   const PLAY_SECONDS = 4.5;
   let lastKey = "";
+
+  let zFrac = $derived(
+    playback.duration > 0 ? Math.min(1, Math.max(0, playback.currentTime / playback.duration)) : 0,
+  );
+
+  $effect(() => {
+    if (result) {
+      playback.timeText = `$${(zFrac * params.z_ld).toFixed(2)}\\,L_D$`;
+    }
+  });
 
   async function run() {
     const rev = ++revision;
@@ -45,14 +54,18 @@
       });
       if (rev !== revision) return;
       result = r;
-      zFrac = 0;
-      playing = true;
+      playback.modes = [];
+      playback.duration = PLAY_SECONDS;
+      playback.currentTime = 0;
+      playback.playing = true;
+      playback.timeLabel = "传输位置";
+      playback.timeText = `$0.00\\,L_D$`;
       errorMsg = null;
-      status = `求解 ${(performance.now() - t0).toFixed(0)} ms · FFT 1024 点 · ${r.map_z_ld.length} 个 z 采样`;
+      playback.status = `求解 ${(performance.now() - t0).toFixed(0)} ms | FFT 1024 点 | ${r.map_z_ld.length} 个 z 采样`;
     } catch (err) {
       if (rev !== revision) return;
       errorMsg = err instanceof Error ? err.message : String(err);
-      status = result ? "计算失败，保留上一次有效结果" : "计算失败";
+      playback.status = result ? "计算失败，保留上一次有效结果" : "计算失败";
     }
   }
 
@@ -72,7 +85,7 @@
     lastKey = key;
     if (timer !== undefined) window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      playing = false;
+      playback.playing = false;
       void run();
     }, 80);
   });
@@ -80,11 +93,19 @@
   let rows = $derived(result ? result.map_z_ld.length : 0);
   let cols = $derived(result ? result.map_t_ps.length : 0);
   let rowIndex = $derived(result ? Math.min(rows - 1, Math.max(0, Math.round(zFrac * (rows - 1)))) : 0);
+  let solitonReadouts = $derived<ReadoutSpec[]>([
+    { label: "色散长度 $L_D$", value: result ? result.l_d_km.toFixed(4) : "-", unit: "km" },
+    { label: "传输距离", value: result ? (zFrac * result.z_end_km).toFixed(4) : "-", unit: "km" },
+    { label: "当前峰值功率", value: result ? result.peak_power[rowIndex].toFixed(1) : "-", unit: "W", accent: true },
+    { label: "基孤子峰值 $P_s$", value: result ? result.p_soliton_w.toFixed(2) : "-", unit: "W" },
+    { label: "能量相对误差", value: result ? sciLabel(result.energy_rel_err) : "-" },
+    { label: "演化图", value: result ? `${rows}x${cols}` : "-", unit: "$z\\times T$" },
+  ]);
 
   function draw() {
     if (!result || !T) return;
     // Zoom the time window around the pulse instead of showing ±8 ps of almost
-    // empty background. 2.5× the initial width keeps the breathing soliton and
+    // empty background. 2.5x the initial width keeps the breathing soliton and
     // its side lobes in view while filling the wide stage.
     const half = 2.5 * Math.max(0.3, Number(params.t0_ps ?? 1));
     let c0 = 0;
@@ -100,13 +121,13 @@
     }
     drawHeatmap(canvas, values, rows, vc, { cmap: "inferno", invertY: true });
     const ctx = canvas.getContext("2d")!;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = uiPixelRatio(2);
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // axis labels over the map
-    drawMath(ctx, "z\\,/\\,L_D\\ \\uparrow", 8, 16, { size: 14.5, color: "rgba(255,255,255,0.92)" });
-    drawMath(ctx, "T\\,/\\,\\mathrm{ps}\\ \\rightarrow", w - 8, h - 7, { size: 14.5, color: "rgba(255,255,255,0.92)", align: "right" });
+    drawMath(ctx, "z\\,/\\,L_D\\ \\uparrow", 8, 16, { size: 18, color: "rgba(255,255,255,0.92)" });
+    drawMath(ctx, "T\\,/\\,\\text{ps}\\ \\rightarrow", w - 8, h - 7, { size: 18, color: "rgba(255,255,255,0.92)", align: "right" });
     // cursor line at current z
     const y = (1 - zFrac) * h;
     ctx.strokeStyle = "#ffffff";
@@ -127,27 +148,30 @@
     if (!result || !T) return;
     const start = rowIndex * cols;
     const current = result.map_power.slice(start, start + cols);
+    const progress = Math.max(0, Math.min(1, zFrac));
+    const profileCount = Math.max(2, Math.round(progress * (result.profile_t_ps.length - 1)) + 1);
     drawLineChart(
       chartProfiles,
-      [
+      revealSeries([
         { x: result.profile_t_ps, y: result.profile_init, color: T.muted, dash: true, width: 1.6, label: "z = 0" },
         { x: result.profile_t_ps, y: current, color: T.speed, width: 2.0, label: "\\text{当前 }z" },
-      ],
+      ], profileCount),
       {
-        xLabel: "T\\,/\\,\\mathrm{ps}",
-        yLabel: "|A|^2\\,/\\,\\mathrm{W}",
+        xLabel: "T\\,/\\,\\text{ps}",
+        yLabel: "|A|^2\\,/\\,\\text{W}",
         xMin: -6,
         xMax: 6,
         yMin: 0,
         legend: true,
       },
     );
+    const peakCount = Math.max(2, Math.round(progress * (result.peak_z_ld.length - 1)) + 1);
     drawLineChart(
       chartPeak,
-      [{ x: result.peak_z_ld, y: result.peak_power, color: T.external, width: 1.8, label: "\\text{峰值功率}" }],
+      revealSeries([{ x: result.peak_z_ld, y: result.peak_power, color: T.external, width: 1.8, label: "\\text{峰值功率}" }], peakCount),
       {
         xLabel: "z\\,/\\,L_D",
-        yLabel: "P_{\\max}\\,/\\,\\mathrm{W}",
+        yLabel: "P_{\\max}\\,/\\,\\text{W}",
         xMin: 0,
         xMax: params.z_ld,
         markerX: zFrac * params.z_ld,
@@ -160,12 +184,13 @@
     if (lastTs === null) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
-    if (playing && result) {
-      zFrac = Math.min(1, zFrac + (dt / PLAY_SECONDS) * rate);
-      if (zFrac >= 1) playing = false;
+    if (playback.playing && result && playback.duration > 0) {
+      const next = Math.min(playback.duration, playback.currentTime + dt * playback.rate);
+      playback.currentTime = next;
+      if (next >= playback.duration) playback.playing = false;
     }
     draw();
-    if (ts - lastChart > 40) {
+    if (ts - lastChart > 40 || !playback.playing) {
       drawCharts();
       lastChart = ts;
     }
@@ -190,58 +215,86 @@
   });
 </script>
 
-<div class="view-root">
+<div class="view-root soliton-layout">
   <div class="viz-primary">
     <div class="canvas-wrap tall" bind:this={wrap}>
       <canvas bind:this={canvas} aria-label="孤子强度演化图"></canvas>
+      <div class="soliton-stats">
+        <ReadoutLegend readouts={solitonReadouts} />
+      </div>
       {#if errorMsg}<div class="view-error" role="alert">{errorMsg}</div>{/if}
-    </div>
-    <div class="readout-row">
-      <div class="readout"><span><MixedTex text="色散长度 $L_D$" /></span><b>{result ? result.l_d_km.toFixed(4) : "—"}</b><em>km</em></div>
-      <div class="readout"><span>传输距离</span><b>{result ? (zFrac * result.z_end_km).toFixed(4) : "—"}</b><em>km</em></div>
-      <div class="readout accent"><span>当前峰值功率</span><b>{result ? result.peak_power[rowIndex].toFixed(1) : "—"}</b><em>W</em></div>
-      <div class="readout"><span><MixedTex text="基孤子峰值 $P_s$" /></span><b>{result ? result.p_soliton_w.toFixed(2) : "—"}</b><em>W</em></div>
-      <div class="readout"><span>能量相对误差</span><b><MixedTex text={result ? sciLabel(result.energy_rel_err) : "—"} /></b><em></em></div>
-      <div class="readout"><span>演化图</span><b>{result ? `${rows}×${cols}` : "—"}</b><em><MixedTex text="$z \times T$" /></em></div>
-    </div>
-    <div class="view-actions">
-      <button class="primary" type="button" onclick={() => { if (zFrac >= 1) zFrac = 0; playing = !playing; }}>
-        {playing ? "暂停" : "播放"}
-      </button>
-      <button type="button" onclick={() => { zFrac = 0; playing = true; }}>重置</button>
-      <SpeedControl value={rate} onchange={(r) => (rate = r)} />
-      <label class="slider-row" style="flex:1 1 220px">
-        <span>传输位置</span>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.002"
-          value={zFrac}
-          oninput={(e) => { playing = false; zFrac = Number(e.currentTarget.value); }}
-        />
-        <output>{result ? (zFrac * params.z_ld).toFixed(2) : "0"} <MixedTex text="$L_D$" /></output>
-      </label>
-      <span class="status">{status}</span>
     </div>
   </div>
 
   <div class="chart-row">
     <div class="chart-card">
-      <div class="chart-title"><b>脉冲波形 — 延迟</b><span><MixedTex text="虚线为初态,实线为当前 $z$ 处" /></span></div>
+      <div class="chart-title"><b>脉冲波形 - 延迟</b><span><MixedTex text="虚线为初态,实线为当前 $z$ 处" /></span></div>
       <div class="chart-canvas"><canvas bind:this={chartProfiles}></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="chart-title"><b>峰值功率 — 距离</b><span>游标与演化图位置联动</span></div>
+      <div class="chart-title"><b>峰值功率 - 距离</b><span>游标与演化图位置联动</span></div>
       <div class="chart-canvas"><canvas bind:this={chartPeak}></canvas></div>
     </div>
   </div>
 </div>
 
 <style>
-  .status {
-    font-family: var(--font-latin);
-    font-size: var(--font-size-meta);
-    color: var(--color-muted);
+  .soliton-layout .viz-primary {
+    flex: 0 0 54%;
+    min-height: 230px;
+  }
+  .soliton-layout .canvas-wrap {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .soliton-layout .chart-row {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .soliton-layout .chart-card,
+  .soliton-layout .chart-canvas {
+    min-height: 0;
+  }
+  .soliton-layout .chart-canvas {
+    flex: 1 1 auto;
+    height: auto;
+  }
+  .soliton-stats {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .soliton-stats :global(.readout-legend) {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    min-width: 250px;
+    width: max-content;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 0, 0, 0.8);
+  }
+  .soliton-stats :global(.legend-grid) {
+    row-gap: 2px;
+  }
+  .soliton-stats :global(.readout-label) {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .soliton-stats :global(.readout-value b) {
+    color: #ffffff;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .soliton-stats :global(.readout-value em) {
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 14px;
+  }
+  .soliton-stats :global(.readout-item.accent b) {
+    color: #ffd27a;
   }
 </style>

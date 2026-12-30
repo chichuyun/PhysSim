@@ -1,14 +1,14 @@
 /* AUTO-GENERATED from manifest.v0.1.schema.json by json-schema-to-typescript. Do not edit by hand. */
 
 export type ChapterName =
-  | "绪论"
   | "力学基础"
   | "简谐振动与机械波"
   | "热力学与气体动理论"
   | "静电场"
   | "磁场与电磁感应"
   | "波动光学"
-  | "近代物理";
+  | "相对论"
+  | "量子理论";
 export type Engine = "ode-event" | "grid-field" | "spectral" | "particle-mc" | "matrix-linear";
 export type ResultFigureKind = "paper_redraw" | "software_recompute" | "overlay_residual" | "sweep_or_validation";
 export type Level = "flagship" | "standard";

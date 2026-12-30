@@ -88,7 +88,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "默认 3 m/s 进入 0.5 T 磁场",
+      "label": "默认 $3\\ \\text{m/s}$ 进入 $0.5\\ \\text{T}$ 磁场",
       "params": {
         "field_t": 0.5,
         "side_mm": 100,
@@ -102,35 +102,35 @@
     },
     {
       "id": "strong",
-      "label": "更强磁场 1.0 T",
+      "label": "更强磁场 $1.0\\ \\text{T}$",
       "params": {
         "field_t": 1
       }
     },
     {
       "id": "low-r",
-      "label": "更低电阻 0.003 Ω",
+      "label": "更低电阻 $0.003\\ \\Omega$",
       "params": {
         "resistance_ohm": 0.003
       }
     },
     {
       "id": "inductance",
-      "label": "更大自感 0.001 H",
+      "label": "更大自感 $0.001\\ \\text{H}$",
       "params": {
         "inductance_h": 0.001
       }
     },
     {
       "id": "slow",
-      "label": "初速 2 m/s",
+      "label": "初速 $2\\ \\text{m/s}$",
       "params": {
         "speed_m_s": 2
       }
     },
     {
       "id": "long-field",
-      "label": "更长磁场区 500 mm",
+      "label": "更长磁场区 $500\\ \\text{mm}$",
       "params": {
         "field_length_mm": 500
       }
@@ -182,12 +182,12 @@
   "info": {
     "summary": "边长 l、质量 m、电阻 R、自感 L 的方形导体框从无场区沿 x 方向进入宽 d 的匀强磁场区。框与磁场重叠长度决定外磁通 Φ=Bl\\,overlap(x)。由法拉第定律得动生电动势 ε=-dΦ/dt，列 RL 方程 L di/dt=ε-Ri；安培力 F=i\\,dΦ/dx 反作用于速度，积分三阶段运动并核对初动能=末动能+磁场能+焦耳热。",
     "predict": "为什么导体框完全在均匀磁场内时电流会按 L/R 衰减而没有持续驱动力？增大电阻或自感会怎样改变制动？进入和离开阶段感生电流方向为何相反，但安培力都阻碍运动？",
-    "pitfall": "本模型仅一个集总电流回路，假设磁场边界理想突变、线框刚性且忽略辐射与温升改变电阻。进入/离开时只有一竖边在磁场内，完全进入后磁通不变，但因自感电流不会立刻消失；若初速不足以穿出，会在离开段中途停下。方程在边界重叠处用光滑数值导数近似，极小尺度存在边界离散误差。",
+    "pitfall": "模型只含一个集总电流回路，假设磁场边界理想突变、线框刚性且忽略辐射与温升改变电阻。进入/离开时只有一竖边在磁场内，完全进入后磁通不变，但因自感电流不会立刻消失；若初速不足以穿出，会在离开段中途停下。方程在边界重叠处用光滑数值导数近似，极小尺度存在边界离散误差。",
     "formulas": [
       {
         "id": "f_emf",
         "no": 1,
-        "latex": "\\varepsilon=-\\frac{d\\Phi}{dt}=-Blv\\,s(x),\\qquad \\Phi=Bl\\,\\mathrm{overlap}(x)",
+        "latex": "\\varepsilon=-\\frac{d\\Phi}{dt}=-Blv\\,s(x),\\qquad \\Phi=Bl\\,\\text{overlap}(x)",
         "condition": "仅在框边跨过磁场边界时；s(x)=d overlap/dx=±1 进入/离开，完全在磁场内 s=0",
         "symbols": [
           {
@@ -260,7 +260,7 @@
     "result_figures": [
       {
         "id": "rf_position",
-        "caption": "导体框进入、完全在磁场内与离开三阶段的位置—时间曲线",
+        "caption": "导体框进入、完全在磁场内与离开三阶段的位置-时间曲线",
         "kind": "software_recompute",
         "source": "软件复算：phys-core 0.1.0，RK4 3000 步，自感 0.1 mH"
       },
@@ -280,25 +280,19 @@
         "id": "rf_energy",
         "kind": "software_recompute",
         "caption": "导体框制动过程的动能衰减与自感磁场能储存",
-        "source": "软件复算扩展：data/m32/frame_energy.csv；综合同题学生论文的楞次定律、RL 电流与能量守恒结果"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "软件复算扩展：data/m32/frame_energy.csv；综合楞次定律、RL 电流与能量守恒结果"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

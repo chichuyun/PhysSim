@@ -74,17 +74,39 @@
   const licenseFiles = $derived(
     [...new Set(src.upstreams.flatMap((u) => u.license_files.map((p) => p.split("/").pop() ?? "")))].filter(Boolean),
   );
+
+  let license = $state<{ name: string; text: string; loading: boolean; error: string } | null>(null);
+
+  async function openLicense(name: string) {
+    license = { name, text: "", loading: true, error: "" };
+    try {
+      const url = new URL(`./licenses/${encodeURIComponent(name)}`, document.baseURI).toString();
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      if (license?.name === name) license = { name, text, loading: false, error: "" };
+    } catch (err) {
+      if (license?.name === name) {
+        license = { name, text: "", loading: false, error: `无法读取许可文件：${err instanceof Error ? err.message : String(err)}` };
+      }
+    }
+  }
 </script>
 
 <div class="page">
-  <button class="back" type="button" onclick={onBack}>← 返回全部章节</button>
+  <button class="back" type="button" onclick={onBack}>返回全部章节</button>
 
   <section class="hero">
-    <div class="eyebrow">字体、许可与资产管线</div>
+    <div class="eyebrow">字体、许可与开源致谢</div>
     <h2>随包内嵌字体与许可</h2>
     <p class="lead">
       本发行版使用的开源字体全部列在下表，并以 WOFF2 子集随包内嵌，运行期不访问网络；数学公式使用 KaTeX 字体。
       每张切片由 <code>unicode-range</code> 声明覆盖范围，浏览器只加载当前页面用到的切片。
+    </p>
+    <p class="contact-line">
+      项目主页：<a href="https://github.com/chichuyun/PhysSim">github.com/chichuyun/PhysSim</a><br />
+      作者与版权持有人：<a href="https://github.com/chichuyun">chichuyun</a> ·
+      问题反馈邮箱：<a href="mailto:442307054@qq.com">442307054@qq.com</a>
     </p>
   </section>
 
@@ -92,7 +114,7 @@
     <h3>软件许可协议</h3>
     <p>
       PhysSim 以 <b>GNU General Public License v3.0 or later</b> (<code>GPL-3.0-or-later</code>) 发布，
-      Copyright (C) 2026 西安航空学院。
+      Copyright (C) 2026 <a href="https://github.com/chichuyun">chichuyun</a>。
     </p>
     <p>
       GPL 是 <b>copyleft</b> 许可证：你可以自由使用、研究、修改和再分发本软件；再分发修改版或二进制时，
@@ -100,7 +122,7 @@
       第三方字体、KaTeX、Svelte、Tauri 等仍遵循其各自随包许可。
     </p>
     <ul class="licenses">
-      <li><a href="./licenses/GPL-3.0-or-later.txt" target="_blank" rel="noopener">GPL-3.0-or-later.txt</a></li>
+      <li><button class="license-link" type="button" onclick={() => openLicense("GPL-3.0-or-later.txt")}>GPL-3.0-or-later.txt</button></li>
     </ul>
   </section>
 
@@ -116,7 +138,7 @@
     <table>
       <thead>
         <tr>
-          <th>内部族名</th>
+          <th>字体族名</th>
           <th>上游与版本</th>
           <th>许可</th>
           <th>字重 / 样式</th>
@@ -147,8 +169,7 @@
     </table>
     <p class="note">
       字表覆盖 GB2312 全部 {gen.charset.gb2312_hanzi} 个汉字与符号(共 {gen.charset.gb2312_total} 个双字节字符)、
-      GB2312 以外的 {gen.charset.dynamic_chars} 个界面/清单动态字符，以及首屏 {gen.charset.first_screen_chars} 个字符；
-      构建脚本 <code>scripts/build_fonts.py</code> 负责扫描、子集化、改名、分片与体积门禁。
+      GB2312 以外的 {gen.charset.dynamic_chars} 个界面动态字符，以及首屏 {gen.charset.first_screen_chars} 个字符。字体已按字符覆盖范围分片，浏览器只加载当前页面用到的切片。
     </p>
   </section>
 
@@ -156,15 +177,34 @@
     <h3>许可文本(离线可读)</h3>
     <ul class="licenses">
       {#each licenseFiles as f (f)}
-        <li><a href={`./licenses/${f}`} target="_blank" rel="noopener">{f}</a></li>
+        <li><button class="license-link" type="button" onclick={() => openLicense(f)}>{f}</button></li>
       {/each}
     </ul>
     <p class="note">
       派生字体已按 OFL 1.1 / GUST Font License 1.0 的要求改名，保留原版权与许可元数据。
-      装饰素材登记见仓库 <code>assets/CREDITS.json</code>，当前未引入 AI 生成装饰图。
+      当前未引入 AI 生成装饰图。
     </p>
   </section>
 </div>
+
+{#if license}
+  <div class="license-modal" role="dialog" aria-modal="true" aria-label={`许可文本：${license.name}`}>
+    <button class="license-backdrop" type="button" aria-label="关闭许可文本" onclick={() => (license = null)}></button>
+    <div class="license-sheet">
+      <header>
+        <h3>{license.name}</h3>
+        <button class="license-close" type="button" onclick={() => (license = null)}>关闭</button>
+      </header>
+      {#if license.loading}
+        <p class="license-status">正在读取许可文本...</p>
+      {:else if license.error}
+        <p class="license-status license-error">{license.error}</p>
+      {:else}
+        <pre>{license.text}</pre>
+      {/if}
+    </div>
+  </div>
+{/if}
 
 <style>
   .page {
@@ -206,6 +246,22 @@
     font-family: var(--font-kai);
     font-size: 17px;
     line-height: 1.7;
+  }
+
+  .contact-line {
+    margin: 14px 0 0;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--color-body);
+  }
+
+  .contact-line a {
+    color: var(--color-speed);
+    text-decoration: none;
+  }
+
+  .contact-line a:hover {
+    text-decoration: underline;
   }
 
   .stats {
@@ -305,14 +361,97 @@
     border-radius: var(--radius-md);
   }
 
-  .licenses a {
+  .license-link {
+    padding: 0;
+    border: 0;
+    background: none;
     color: var(--color-speed);
     text-decoration: none;
     font-family: var(--font-latin);
     font-size: 14px;
+    cursor: pointer;
+    text-align: left;
   }
 
-  .licenses a:hover {
+  .license-link:hover {
     text-decoration: underline;
+  }
+
+  .license-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+  }
+
+  .license-backdrop {
+    position: absolute;
+    inset: 0;
+    border: 0;
+    background: rgba(10, 20, 30, 0.55);
+    cursor: zoom-out;
+  }
+
+  .license-sheet {
+    position: relative;
+    width: min(920px, 90vw);
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--color-surface);
+    border: var(--stroke-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px 20px 18px;
+    box-shadow: var(--shadow-overlay);
+  }
+
+  .license-sheet header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .license-sheet h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .license-close {
+    border: var(--stroke-width) solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-body);
+    border-radius: var(--radius-sm);
+    padding: 3px 12px;
+    cursor: pointer;
+  }
+
+  .license-sheet pre {
+    margin: 0;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--color-ink);
+    background: var(--color-surface-soft);
+    border: var(--stroke-width) solid var(--color-border-soft);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+
+  .license-status {
+    margin: 4px 0;
+    font-size: 14px;
+    color: var(--color-body);
+  }
+
+  .license-error {
+    color: #b42318;
   }
 </style>

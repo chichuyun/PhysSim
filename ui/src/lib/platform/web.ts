@@ -6,13 +6,13 @@ export function createWebAdapter(): PlatformAdapter {
     async simulateAirdrop() {
       throw new PlatformError(
         "wasm-not-ready",
-        "浏览器端物理内核(WASM)尚未接入(M1 后续任务)；请使用桌面端打开仿真。",
+        "当前环境不支持交互计算，请使用桌面端打开本实验。",
       );
     },
     async simulate() {
       throw new PlatformError(
         "wasm-not-ready",
-        "浏览器端物理内核(WASM)尚未接入(M1 后续任务)；请使用桌面端打开仿真。",
+        "当前环境不支持交互计算，请使用桌面端打开本实验。",
       );
     },
     async copyText(text: string): Promise<void> {

@@ -3,30 +3,29 @@
   import type { SimulationManifest } from "../lib/content/manifest";
   import { runModel } from "../lib/models";
   import type { AirdropResult, Frame } from "../lib/platform/types";
-  import { drawLineChart } from "../lib/viz/chart";
+  import { drawLineChart, niceIntegerAxis, revealSeries } from "../lib/viz/chart";
   import { drawMath } from "../lib/viz/mathText";
   import { arrow } from "../lib/viz/stage";
   import { getTheme, type VizTheme } from "../lib/viz/theme";
-  import SpeedControl from "../components/SpeedControl.svelte";
-  import MixedTex from "../components/MixedTex.svelte";
+  import type { PlaybackState } from "../lib/playback";
+  import { uiPixelRatio } from "../lib/viz/theme";
 
-  let { params }: { manifest: SimulationManifest; params: Record<string, number> } = $props();
+  let {
+    params,
+    playback,
+  }: { manifest: SimulationManifest; params: Record<string, number>; playback: PlaybackState } = $props();
 
   let stageWrap: HTMLDivElement;
   let canvas: HTMLCanvasElement;
   let chartY: HTMLCanvasElement;
   let chartV: HTMLCanvasElement;
+  let chartA: HTMLCanvasElement;
   let ctx: CanvasRenderingContext2D | null = null;
   let T: VizTheme;
   let lastParams = { h0: 800, vx0: 25, k: 0.004 };
 
   let result = $state<AirdropResult | null>(null);
-  let currentTime = $state(0);
-  let playing = $state(true);
-  let rate = $state(1);
-  let solveMs = $state<number | null>(null);
   let errorMsg = $state<string | null>(null);
-  let statusText = $state("正在计算…");
 
   let revision = 0;
   let timer: number | undefined;
@@ -53,11 +52,10 @@
     };
   }
 
-  let cur = $derived(result ? frameAt(result, currentTime) : null);
+  let cur = $derived(result ? frameAt(result, playback.currentTime) : null);
   let reductionPct = $derived(
     result && result.vacuum_range > 0 ? (1 - result.impact_x / result.vacuum_range) * 100 : null,
   );
-
   async function run() {
     const rev = ++revision;
     const p = { h0: params.h0, vx0: params.vx0, k: params.k };
@@ -66,16 +64,17 @@
     try {
       const res = await runModel("airdrop", { h0: p.h0, vx0: p.vx0, vy0: 0, k: p.k });
       if (rev !== revision) return;
-      solveMs = performance.now() - t0;
+      const solveMs = performance.now() - t0;
       result = res;
-      currentTime = 0;
-      playing = true;
+      playback.duration = res.impact_time;
+      playback.currentTime = 0;
+      playback.playing = true;
       errorMsg = null;
-      statusText = `求解 ${solveMs.toFixed(1)} ms · ${res.frames.length} 帧`;
+      playback.status = `求解 ${solveMs.toFixed(1)} ms | ${res.frames.length} 帧`;
     } catch (err) {
       if (rev !== revision) return;
       errorMsg = err instanceof Error ? err.message : String(err);
-      statusText = result ? "计算失败，保留上一次有效结果" : "计算失败";
+      playback.status = result ? "计算失败，保留上一次有效结果" : "计算失败";
     }
   }
 
@@ -89,14 +88,14 @@
     lastKey = key;
     if (timer !== undefined) window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      playing = false;
+      playback.playing = false;
       void run();
     }, 80);
   });
 
   function resizeCanvas() {
     if (!ctx || !canvas || !stageWrap) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = uiPixelRatio(2);
     const w = Math.max(320, stageWrap.clientWidth);
     const h = Math.max(220, stageWrap.clientHeight);
     canvas.width = Math.round(w * dpr);
@@ -115,48 +114,52 @@
     const c = ctx;
     c.fillStyle = T.paper;
     c.fillRect(0, 0, W, H);
-    const pad = { l: 62, r: 22, t: 22, b: 44 };
+    const pad = { l: 74, r: 20, t: 20, b: 52 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
     if (!result) {
       c.fillStyle = T.muted;
-      c.font = `13px ${T.fontSong}`;
-      c.fillText("暂无有效结果", pad.l, pad.t + 24);
+      c.font = `18px ${T.fontSong}`;
+      c.fillText("暂无有效结果", pad.l, pad.t + 28);
       return;
     }
     const res = result;
-    const maxX = Math.max(res.impact_x, res.vacuum_range, 1) * 1.06;
-    const maxY = Math.max(lastParams.h0, 1) * 1.08;
+    const xAxis = niceIntegerAxis(Math.max(res.impact_x, res.vacuum_range, 1), 5);
+    const yAxis = niceIntegerAxis(Math.max(lastParams.h0, 1), 4);
+    const maxX = xAxis.step * xAxis.count;
+    const maxY = yAxis.step * yAxis.count;
     const sx = (x: number) => pad.l + (x / maxX) * pw;
     const sy = (y: number) => pad.t + (1 - y / maxY) * ph;
 
     c.lineWidth = 1;
-    c.font = `11px ${T.fontLatin}, ${T.fontSong}`;
+    c.font = `18px ${T.fontLatin}, ${T.fontSong}`;
     c.fillStyle = T.muted;
     c.strokeStyle = T.grid;
-    for (let i = 0; i <= 5; i++) {
-      const xv = (maxX * i) / 5;
+    for (let i = 0; i <= xAxis.count; i++) {
+      const xv = xAxis.step * i;
       c.beginPath();
       c.moveTo(sx(xv), pad.t);
       c.lineTo(sx(xv), pad.t + ph);
       c.stroke();
       c.textAlign = "center";
-      c.fillText(i === 0 ? "0" : Math.round(xv).toLocaleString(), sx(xv), pad.t + ph + 18);
+      c.textBaseline = "middle";
+      c.fillText(i === 0 ? "0" : xv.toLocaleString(), sx(xv), pad.t + ph + 20);
     }
-    for (let i = 0; i <= 4; i++) {
-      const yv = (maxY * i) / 4;
+    for (let i = 0; i <= yAxis.count; i++) {
+      const yv = yAxis.step * i;
       c.beginPath();
       c.moveTo(pad.l, sy(yv));
       c.lineTo(pad.l + pw, sy(yv));
       c.stroke();
       c.textAlign = "right";
-      c.fillText(Math.round(yv).toLocaleString(), pad.l - 8, sy(yv) + 4);
+      c.textBaseline = "middle";
+      c.fillText(yv.toLocaleString(), pad.l - 9, sy(yv) + 1);
     }
-    drawMath(c, "\\text{水平位移 }x\\,/\\,\\mathrm{m}", pad.l + pw / 2, H - 4, { size: 15, color: T.body, align: "center", baseline: "bottom" });
+    drawMath(c, "\\text{水平位移 }x\\,/\\,\\text{m}", pad.l + pw / 2, H - 4, { size: 18, color: T.body, align: "center", baseline: "bottom" });
     c.save();
-    c.translate(18, pad.t + ph / 2);
+    c.translate(20, pad.t + ph / 2);
     c.rotate(-Math.PI / 2);
-    drawMath(c, "\\text{高度 }y\\,/\\,\\mathrm{m}", 0, 0, { size: 15, color: T.body, align: "center", baseline: "middle" });
+    drawMath(c, "\\text{高度 }y\\,/\\,\\text{m}", 0, 0, { size: 18, color: T.body, align: "center", baseline: "middle" });
     c.restore();
 
     c.save();
@@ -196,9 +199,9 @@
       c.restore();
     };
     drawPath(res.impact_time, T.speed, 2.2, 0.22);
-    drawPath(currentTime, T.speed, 2.6);
+    drawPath(playback.currentTime, T.speed, 2.6);
 
-    const point = frameAt(res, currentTime);
+    const point = frameAt(res, playback.currentTime);
     const px = sx(point.x);
     const py = sy(point.y);
     c.save();
@@ -225,25 +228,50 @@
     c.lineWidth = 1.4;
     c.strokeStyle = T.paper;
     c.stroke();
-    // Real-time free-body diagram: gravity mg downward, quadratic drag opposite v.
+
     const g = 9.80665, k = lastParams.k, sp = Math.max(1e-9, point.speed);
-    const dragRatio = (k * sp * sp) / g;                 // |F_d| / |mg| = k v^2 / g
-    const gLen = 54, dLen = Math.min(110, gLen * dragRatio);
-    const cDx = (-k * sp * point.vx / g) * gLen, cDy = (k * sp * point.vy / g) * gLen; // screen y is down
-    // Velocity direction (thin dashed) helps read why drag points opposite to it.
-    const vLen = 46 / Math.max(1, Math.hypot(point.vx, point.vy)) * Math.max(1, Math.hypot(point.vx, point.vy));
-    arrow(c, px, py, px + point.vx / sp * vLen, py - point.vy / sp * vLen, T.speed, 1.8);
-    drawMath(c, "v", px + point.vx / sp * vLen + 10, py - point.vy / sp * vLen - 4, { size: 15, color: T.speed });
-    arrow(c, px, py, px, py + gLen, T.error, 2.3);
-    drawMath(c, "mg", px + 9, py + gLen * .72, { size: 15, color: T.error });
-    if (dLen > 2) {
-      arrow(c, px, py, px + cDx, py + cDy, T.external, 2.6);
-      const dl = Math.hypot(cDx, cDy) || 1;
-      drawMath(c, "F_D", px + cDx + cDx / dl * 13, py + cDy + cDy / dl * 11, { size: 15, color: T.external });
+    const dragRatio = (k * sp * sp) / g;
+    // The x and y axes use different pixel scales here, so the screen-space
+    // tangent is (vx * pw / maxX, -vy * ph / maxY), not (vx, -vy).
+    const vDirX = point.vx * (pw / maxX);
+    const vDirY = -point.vy * (ph / maxY);
+    const vDirLen = Math.hypot(vDirX, vDirY);
+    const ux = vDirLen > 1e-9 ? vDirX / vDirLen : 1;
+    const uy = vDirLen > 1e-9 ? vDirY / vDirLen : 0;
+    let vLen = 84;
+    if (ux > 1e-6) vLen = Math.min(vLen, (W - pad.r - px) / ux);
+    if (uy > 1e-6) vLen = Math.min(vLen, (H - 8 - py) / uy);
+    vLen = Math.max(30, vLen);
+    const vTipX = px + ux * vLen, vTipY = py + uy * vLen;
+    arrow(c, px, py, vTipX, vTipY, T.speed, 3.6);
+    const vOnRight = vTipX > W - 70;
+    drawMath(c, "\\vec v", vTipX + (vOnRight ? -10 : 10), vTipY - 4, {
+      size: 18, color: T.speed, align: vOnRight ? "right" : "left",
+    });
+
+    // Force analysis moves with the material point.
+    const gLen = Math.min(72, Math.max(28, H - 8 - py));
+    arrow(c, px, py, px, py + gLen, T.error, 4.4);
+    const gOnLeft = px - 156 > pad.l;
+    drawMath(c, "\\vec{G}=m\\vec{g}", px + (gOnLeft ? -10 : 10), Math.min(H - 14, py + gLen + (gOnLeft ? -2 : 14)), {
+      size: 18, color: T.error, align: gOnLeft ? "right" : "left", baseline: "middle",
+    });
+    if (dragRatio > 1e-6) {
+      let dLen = 2 * Math.max(24, Math.min(48, 26 + 18 * Math.min(2, dragRatio)));
+      if (ux > 1e-6) dLen = Math.min(dLen, (px - 24) / ux);
+      if (uy > 1e-6) dLen = Math.min(dLen, (py - 8) / uy);
+      dLen = Math.max(30, dLen);
+      const dx = px - ux * dLen, dy = py - uy * dLen;
+      arrow(c, px, py, dx, dy, T.external, 4.4);
+      const dOnRight = dx >= px;
+      drawMath(c, "\\vec{F}_D", dx + (dOnRight ? 8 : -8), dy + (dy < py ? -8 : 8), {
+        size: 18, color: T.external, align: dOnRight ? "left" : "right", baseline: "middle",
+      });
+    } else {
+      drawMath(c, "\\vec{F}_D=0", px - 10, py - 14, {
+        size: 18, color: T.external, align: "right", baseline: "middle",
+      });
     }
-    // LaTeX force ledger at upper-left, clear of the HTML trajectory legend (which sits at upper-right).
-    drawMath(c, "\\text{受力分析: }\\ mg\\downarrow,\\quad F_D=-m k|v|v", pad.l + 12, pad.t + 14, { size: 13.5, color: T.body });
-    drawMath(c, `\\frac{|F_D|}{mg}=\\frac{k v^2}{g}=${dragRatio.toFixed(4)}`, pad.l + 12, pad.t + 40, { size: 13.5, color: T.external });
   }
 
   function drawCharts() {
@@ -252,15 +280,37 @@
     const ts = frames.map((f) => f.t);
     const ys = frames.map((f) => f.y);
     const vs = frames.map((f) => f.speed);
+    const g = 9.80665, k = lastParams.k;
+    const as = frames.map((f) => Math.hypot(-k * f.vx * f.speed, -g - k * f.vy * f.speed));
+    let reached = 0;
+    for (let i = 0; i < frames.length; i++) {
+      if (frames[i].t <= playback.currentTime + 1e-9) reached = i + 1;
+      else break;
+    }
+    const upto = Math.min(frames.length, Math.max(2, reached));
+    const common = {
+      xLabel: "t\\,/\\,\\text{s}",
+      xMin: 0,
+      xMax: result.impact_time,
+      markerX: playback.currentTime,
+      legend: false,
+      integerTicks: true,
+      pad: { l: 70, r: 12, t: 10, b: 54 },
+    };
     drawLineChart(
       chartY,
-      [{ x: ts, y: ys, color: T.speed, width: 1.8 }],
-      { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "y\\,/\\,\\mathrm{m}", xMin: 0, xMax: result.impact_time, yMin: 0, yMax: lastParams.h0 * 1.06, markerX: currentTime, legend: false },
+      revealSeries([{ x: ts, y: ys, color: T.speed, width: 1.8 }], upto),
+      { ...common, yLabel: "y\\,/\\,\\text{m}", yMin: 0, yMax: lastParams.h0 },
     );
     drawLineChart(
       chartV,
-      [{ x: ts, y: vs, color: T.external, width: 1.8 }],
-      { xLabel: "t\\,/\\,\\mathrm{s}", yLabel: "|v|\\,/\\,(\\mathrm{m\\,s^{-1}})", xMin: 0, xMax: result.impact_time, markerX: currentTime, legend: false },
+      revealSeries([{ x: ts, y: vs, color: T.external, width: 1.8 }], upto),
+      { ...common, yLabel: "|v|\\,/\\,(\\text{m\\,s^{-1}})", yMin: 0 },
+    );
+    drawLineChart(
+      chartA,
+      revealSeries([{ x: ts, y: as, color: T.error, width: 1.8 }], upto),
+      { ...common, yLabel: "|a|\\,/\\,(\\text{m\\,s^{-2}})", yMin: 0 },
     );
   }
 
@@ -268,9 +318,9 @@
     if (lastTs === null) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts;
-    if (playing && result) {
-      currentTime = Math.min(result.impact_time, currentTime + dt * rate);
-      if (currentTime >= result.impact_time) playing = false;
+    if (playback.playing && result) {
+      playback.currentTime = Math.min(result.impact_time, playback.currentTime + dt * playback.rate);
+      if (playback.currentTime >= result.impact_time) playback.playing = false;
     }
     draw();
     if (ts - lastChartTs > 40) {
@@ -304,65 +354,158 @@
   <div class="viz-primary">
     <div class="canvas-wrap" bind:this={stageWrap}>
       <canvas bind:this={canvas} aria-label="抛体轨迹动画"></canvas>
-      {#if errorMsg}<div class="view-error" role="alert">{errorMsg}</div>{/if}
-      <div class="legend-inline">
-        <span><i></i>有阻力轨迹</span>
-        <span><i class="dashed"></i>无阻力参考</span>
-        <span><i class="dot"></i>当前物资</span>
+      <div class="airdrop-legend" aria-label="轨迹图例">
+        <div class="legend-item"><i class="legend-line"></i><span>有阻力轨迹</span></div>
+        <div class="legend-item"><i class="legend-line dashed"></i><span>无阻力参考</span></div>
+        <div class="legend-item"><i class="legend-dot"></i><span>当前物资</span></div>
       </div>
-    </div>
-    <div class="readout-row">
-      <div class="readout"><span><MixedTex text="高度 $y$" /></span><b>{cur ? cur.y.toFixed(1) : "—"}</b><em>m</em></div>
-      <div class="readout"><span><MixedTex text="水平位移 $x$" /></span><b>{cur ? cur.x.toFixed(1) : "—"}</b><em>m</em></div>
-      <div class="readout"><span><MixedTex text="速率 $|v|$" /></span><b>{cur ? cur.speed.toFixed(1) : "—"}</b><em>m/s</em></div>
-      <div class="readout"><span>落地时间</span><b>{result ? result.impact_time.toFixed(2) : "—"}</b><em>s</em></div>
-      <div class="readout"><span>有阻力射程</span><b>{result ? result.impact_x.toFixed(1) : "—"}</b><em>m</em></div>
-      <div class="readout"><span>无阻力射程</span><b>{result ? result.vacuum_range.toFixed(1) : "—"}</b><em>m</em></div>
-      <div class="readout accent"><span>射程缩短</span><b>{reductionPct !== null ? reductionPct.toFixed(1) : "—"}</b><em>%</em></div>
-    </div>
-    <div class="view-actions">
-      <button class="primary" type="button" onclick={() => (playing = !playing)}>{playing ? "暂停" : "播放"}</button>
-      <button type="button" onclick={() => { currentTime = 0; playing = true; }}>重置</button>
-      <SpeedControl value={rate} onchange={(r) => (rate = r)} />
-      <label class="slider-row" style="flex:1 1 200px">
-        <span>时间</span>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.001"
-          value={result && result.impact_time > 0 ? currentTime / result.impact_time : 0}
-          oninput={(e) => {
-            if (!result) return;
-            playing = false;
-            currentTime = Number(e.currentTarget.value) * result.impact_time;
-          }}
-        />
-        <output>{currentTime.toFixed(2)} s</output>
-      </label>
-      <span class="status">{statusText}</span>
+      <div class="airdrop-stats" aria-label="落地统计">
+        <div><span class="stat-label">落地时间:</span><span class="stat-value"><b>{result ? result.impact_time.toFixed(2) : "-"}</b><em>s</em></span></div>
+        <div><span class="stat-label">有阻力射程:</span><span class="stat-value"><b>{result ? result.impact_x.toFixed(1) : "-"}</b><em>m</em></span></div>
+        <div><span class="stat-label">无阻力射程:</span><span class="stat-value"><b>{result ? result.vacuum_range.toFixed(1) : "-"}</b><em>m</em></span></div>
+        <div class="accent"><span class="stat-label">射程缩短:</span><span class="stat-value"><b>{reductionPct !== null ? reductionPct.toFixed(1) : "-"}</b><em>%</em></span></div>
+      </div>
+      {#if errorMsg}<div class="view-error" role="alert">{errorMsg}</div>{/if}
     </div>
   </div>
 
-  <div class="chart-row">
+  <div class="chart-row three">
     <div class="chart-card">
-      <div class="chart-title"><b>高度 — 时间</b><span>当前时刻游标与动画联动</span></div>
-      <div class="chart-canvas"><canvas bind:this={chartY}></canvas></div>
+      <div class="chart-title"><b>加速度 - 时间</b><span>合加速度随阻力变化</span></div>
+      <div class="chart-canvas"><canvas bind:this={chartA}></canvas></div>
     </div>
     <div class="chart-card">
-      <div class="chart-title"><b>速率 — 时间</b><span>阻力使速率趋于终端速度</span></div>
+      <div class="chart-title"><b>速率 - 时间</b><span>阻力使速率趋终端</span></div>
       <div class="chart-canvas"><canvas bind:this={chartV}></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title"><b>高度 - 时间</b><span>当前时刻联动</span></div>
+      <div class="chart-canvas"><canvas bind:this={chartY}></canvas></div>
     </div>
   </div>
 </div>
 
 <style>
-  .status {
-    font-family: var(--font-latin);
-    font-size: var(--font-size-meta);
-    color: var(--color-muted);
+  .viz-primary {
+    flex: 0 0 calc(80% - 217px);
+    min-height: 230px;
   }
   .canvas-wrap {
-    min-height: 300px;
+    height: auto;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+  .chart-row.three {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: 8px;
+  }
+  .chart-row.three .chart-card {
+    min-height: 0;
+  }
+  .chart-row.three .chart-title {
+    gap: 4px;
+  }
+  .chart-row.three .chart-title span {
+    font-size: 14px;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .chart-row.three .chart-canvas {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+  .airdrop-legend {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    background: transparent;
+    text-shadow: 0 0 3px var(--color-surface);
+    color: var(--color-body);
+    font-family: var(--font-song);
+    font-size: 18px;
+    line-height: 20pt;
+    pointer-events: none;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .legend-line {
+    display: inline-block;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 0;
+    border-top: 3px solid var(--color-speed);
+  }
+  .legend-line.dashed {
+    border-top-style: dashed;
+    border-color: var(--color-muted);
+  }
+  .legend-dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    margin: 0 7px;
+    border-radius: 50%;
+    background: var(--color-external);
+  }
+  .airdrop-stats {
+    position: absolute;
+    left: 82px;
+    bottom: 60px;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: max-content max-content;
+    column-gap: 1ch;
+    row-gap: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-body);
+    font-family: var(--font-song);
+    font-size: 18px;
+    line-height: 20pt;
+    text-shadow: 0 0 3px var(--color-surface), 0 0 6px var(--color-surface);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .airdrop-stats > div {
+    display: contents;
+  }
+  .stat-label {
+    text-align: left;
+    white-space: nowrap;
+  }
+  .stat-value {
+    text-align: right;
+    justify-self: end;
+    white-space: nowrap;
+  }
+  .airdrop-stats b {
+    font-family: var(--font-latin);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+  .airdrop-stats em {
+    margin-left: 0.28em;
+    font-style: normal;
+    font-family: var(--font-latin);
+    font-size: 18px;
+    color: var(--color-body);
+  }
+  .airdrop-stats .accent .stat-value b {
+    color: var(--color-accent-text);
   }
 </style>

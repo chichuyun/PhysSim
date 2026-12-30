@@ -7,11 +7,27 @@
     values,
     oninput,
     onpreset,
+    embedded = false,
+    modes = [],
+    mode = "",
+    onmode = undefined,
+    modes2 = [],
+    mode2 = "",
+    onmode2 = undefined,
+    visibleKeys = undefined,
   }: {
     manifest: SimulationManifest;
     values: Record<string, number>;
     oninput: (key: string, value: number) => void;
     onpreset: (params: Record<string, number>) => void;
+    embedded?: boolean;
+    modes?: { id: string; label: string }[];
+    mode?: string;
+    onmode?: (id: string) => void;
+    modes2?: { id: string; label: string }[];
+    mode2?: string;
+    onmode2?: (id: string) => void;
+    visibleKeys?: string[];
   } = $props();
 
   function decimals(step: number | null | undefined): number {
@@ -26,9 +42,40 @@
   }
 
   let presetTip = $state<string | null>(null);
+  let shownParams = $derived(
+    visibleKeys
+      ? manifest.params.filter((p) => visibleKeys.includes(p.key))
+      : manifest.params,
+  );
 </script>
 
-<section class="params" aria-label="参数控制" onmouseleave={() => (presetTip = null)}>
+<section class="params" class:embedded aria-label="参数控制" onmouseleave={() => (presetTip = null)}>
+  {#if modes.length > 0}
+    <div class="preset-row mode-row" role="group" aria-label="视图切换">
+      {#each modes as m (m.id)}
+        <button
+          type="button"
+          class:active={mode === m.id}
+          onclick={() => onmode?.(m.id)}
+        >
+          <MixedTex text={m.label} refresh={mode === m.id} />
+        </button>
+      {/each}
+    </div>
+  {/if}
+  {#if modes2.length > 0}
+    <div class="preset-row mode-row" role="group" aria-label="构型切换">
+      {#each modes2 as m (m.id)}
+        <button
+          type="button"
+          class:active={mode2 === m.id}
+          onclick={() => onmode2?.(m.id)}
+        >
+          <MixedTex text={m.label} refresh={mode2 === m.id} />
+        </button>
+      {/each}
+    </div>
+  {/if}
   <div class="preset-row">
     <span class="label">预设</span>
     {#each manifest.presets as preset (preset.id)}
@@ -48,8 +95,8 @@
     {/if}
   </div>
   <div class="sliders">
-    {#each manifest.params as p (p.key)}
-      <label class="slider">
+    {#each shownParams as p (p.key)}
+      <label class="slider" class:no-wrap={manifest.id === "mercury-precession"}>
         <span class="slider-label"><MixedTex text={p.label} /><em><MixedTex text={p.unit ?? ""} /></em></span>
         <input
           type="range"
@@ -70,17 +117,24 @@
     background: var(--color-surface);
     border: var(--stroke-width) solid var(--color-border-soft);
     border-radius: var(--radius-md);
-    padding: var(--space-2) var(--space-3);
+    padding: 8px var(--space-2);
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: 6px;
+  }
+
+  .params.embedded {
+    border: 0;
+    border-radius: 0;
+    padding: 2px 0 0;
+    background: transparent;
   }
 
   .preset-row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
     position: relative;
   }
 
@@ -110,9 +164,12 @@
     border: var(--stroke-width) solid var(--color-border);
     background: var(--color-surface);
     border-radius: var(--radius-sm);
-    padding: 4px 10px;
-    font-size: var(--font-size-caption);
+    padding: 3px 9px;
+    font-size: var(--font-size-meta);
     font-weight: 500;
+    line-height: 1.4;
+    display: inline-flex;
+    align-items: center;
     cursor: pointer;
     color: var(--color-body);
   }
@@ -122,34 +179,43 @@
     border-color: var(--color-speed);
   }
 
+  .mode-row button.active {
+    color: var(--color-deep);
+    border-color: var(--color-speed);
+    background: var(--color-surface-soft);
+  }
+
   .sliders {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-    gap: 6px var(--space-3);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
   }
 
   .slider {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 92px;
-    grid-template-areas:
-      "label out"
-      "input input";
+    grid-template-columns: minmax(0, 1.25fr) minmax(90px, 1.15fr) 58px;
+    grid-template-areas: "label input out";
     align-items: center;
-    gap: 2px 6px;
+    gap: 6px;
+    min-width: 0;
   }
 
   .slider-label {
     grid-area: label;
-    font-size: var(--font-size-caption);
+    font-size: 13px;
     color: var(--color-body);
     display: flex;
-    gap: 2px 4px;
+    gap: 1px 3px;
     align-items: baseline;
-    flex-wrap: wrap;
-    white-space: normal;
-    overflow: visible;
-    line-height: 1.3;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: hidden;
+    line-height: 1.25;
     min-width: 0;
+  }
+  .slider.no-wrap .slider-label {
+    flex-wrap: nowrap;
+    white-space: nowrap;
   }
   .slider-label :global(.math) { white-space: normal; }
   .slider-label em { white-space: nowrap; }

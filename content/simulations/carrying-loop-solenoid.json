@@ -70,7 +70,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "默认圆环 R=30 mm，螺线管 100 mm/20 匝",
+      "label": "默认圆环 $R=30\\ \\text{mm}$，螺线管 $100\\ \\text{mm}$ / $20$ 匝",
       "params": {
         "current_a": 10,
         "loop_radius_mm": 30,
@@ -82,35 +82,35 @@
     },
     {
       "id": "short",
-      "label": "短螺线管 50 mm",
+      "label": "短螺线管 $50\\ \\text{mm}$",
       "params": {
         "solenoid_length_mm": 50
       }
     },
     {
       "id": "turns40",
-      "label": "加倍匝数 40",
+      "label": "加倍匝数 $40$",
       "params": {
         "turns": 40
       }
     },
     {
       "id": "big-loop",
-      "label": "更大圆环 50 mm",
+      "label": "更大圆环 $50\\ \\text{mm}$",
       "params": {
         "loop_radius_mm": 50
       }
     },
     {
       "id": "strong",
-      "label": "电流增大至 20 A",
+      "label": "电流增大至 $20\\ \\text{A}$",
       "params": {
         "current_a": 20
       }
     },
     {
       "id": "long",
-      "label": "长螺线管 200 mm",
+      "label": "长螺线管 $200\\ \\text{mm}$",
       "params": {
         "solenoid_length_mm": 200
       }
@@ -152,14 +152,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "用毕奥-萨伐尔定律对载流圆环作方位角积分，得到子午面上的磁场分布与轴线上解析公式；再叠加有限长螺线管的 N 个同轴圆环，与理想长螺线管 $B=\\mu_0NI/L$ 对照。",
-    "predict": "圆环中心磁场与半径、电流怎样标度？螺线管长度增大时中心场怎样接近理想值？轴线上远离圆环时为什么按 $1/z^3$ 衰减？",
+    "summary": "用毕奥-萨伐尔定律对载流圆环作方位角积分，得到子午面上的磁场分布与轴线上解析公式；再叠加有限长螺线管的 N 个同轴圆环，与理想长螺线管$B=\\mu_0NI/L$对照。",
+    "predict": "圆环中心磁场与半径、电流怎样标度？螺线管长度增大时中心场怎样接近理想值？轴线上远离圆环时为什么按$1/z^3$衰减？",
     "pitfall": "圆环轴线上磁场公式只适用于轴线，离轴子午面必须做数值积分。有限长螺线管轴线上中心场低于理想长螺线管；增加匝数同时保持长度固定会改变实际匝密度而非任意缩放。图示磁场模不含方向；中心场和理想值差约14.2%属于有限长度效应，不是数值错误。",
     "formulas": [
       {
         "id": "f_biot",
         "no": 1,
-        "latex": "d\\vec B=\\frac{\\mu_0 I}{4\\pi}\\frac{d\\vec l\\times(\\vec r-\\vec r')}{|\\vec r-\\vec r'|^3}",
+        "latex": "d\\vec B=\\frac{\\mu_0 I}{4\\pi}\\frac{d\\vec l\\times(\\vec r-\\vec r^\\prime)}{|\\vec r-\\vec r^\\prime|^3}",
         "condition": "真空中的稳恒电流元；沿圆环对 dl 积分",
         "symbols": [
           {
@@ -217,7 +217,7 @@
         "id": "rf_loop_map",
         "caption": "载流圆环子午面磁场模场分布热图",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，41×41 网格 Biot–Savart 积分"
+        "source": "软件复算：phys-core 0.1.0，41x41 网格 Biot-Savart 积分"
       },
       {
         "id": "rf_solenoid_axis",
@@ -228,14 +228,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

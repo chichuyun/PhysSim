@@ -91,7 +91,7 @@ export class StageSession<R = unknown> {
     const rev = this.bus.revision;
     const epoch = this.epoch;
     const t0 = this.now();
-    this.onUpdate({ store: this.store, ghost: this.ghost, status: { phase: "running", message: "正在计算…" }, cursor: this.bus.cursor });
+    this.onUpdate({ store: this.store, ghost: this.ghost, status: { phase: "running", message: "正在计算..." }, cursor: this.bus.cursor });
     try {
       const result = await this.adapter.run(params);
       if (rev !== this.bus.revision || epoch !== this.epoch) return; // stale: newer params pending or view disposed

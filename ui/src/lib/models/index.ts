@@ -77,9 +77,9 @@ export interface ModelParamsMap {
   variable_force: { mass: number; f0: number; k: number; v0: number; t_end: number };
   particle_system: { m1: number; m2: number; k: number; l0: number; v1_0: number; v2_0: number; f_ext: number; t_end: number };
   rocket: { m_dry: number; m_fuel: number; exhaust_speed: number; mass_flow: number };
-  kepler: { a_au: number; e: number; power: number; steps_per_orbit: number };
+  kepler: { a_au: number; e: number; power: number; steps_per_orbit: number; integrator?: number };
   mercury: { a_au: number; e: number; gr_on: number; gr_boost: number; orbits: number };
-  brownian: { temp_k: number; radius_um: number; eta_mpa_s: number; particles: number; time_s: number };
+  brownian: { temp_k: number; radius_um: number; eta_mpa_s: number; particles: number; time_s: number; seed: number };
   tunneling: { v0_ev: number; width_nm: number; energy_ev: number; sigma_nm: number };
   phase_shift: { defocus_waves: number; bump_waves: number; bump_width: number; noise: number };
   soliton: { order: number; t0_ps: number; beta2_ps2_km: number; gamma_per_w_km: number; z_ld: number };
@@ -97,7 +97,7 @@ export interface ModelParamsMap {
   eddy: { voltage_v: number; turns: number; resistance_ohm: number; inductance_h: number; gap_mm: number; sigma_ms_m: number; thickness_mm: number; frequency_hz: number };
   multi: { wavelength_nm:number;separation_um:number;slit_width_um:number;slits:number;angle_span_deg:number;samples:number };
   jones: { input_angle_deg:number;waveplate_retardance_deg:number;fast_axis_deg:number;analyzer_angle_deg:number;input_amplitude:number };
-  diffraction: { wavelength_nm:number;slit_width_um:number;aperture_radius_um:number;angle_span_deg:number;samples:number };
+  diffraction: { wavelength_nm:number;slit_width_um:number;aperture_radius_um:number;polygon_sides:number;polygon_edge_um:number;angle_span_deg:number;samples:number };
   fresnel: { wavelength_nm:number;aperture_radius_mm:number;distance_m:number;scan_points:number };
   white: { film_thickness_nm:number;refractive_index:number;incidence_deg:number;grating_spacing_um:number;orders:number;samples:number };
   thinfilm: { wavelength_nm:number;n_substrate:number;n_high:number;n_low:number;high_thickness_nm:number;low_thickness_nm:number;pairs:number;incidence_deg:number };
@@ -121,7 +121,7 @@ export interface ModelParamsMap {
   dipole: { charge_nc: number; separation_mm: number; n_lines: number; line_steps: number; gauss_samples: number };
   droplet: { voltage_v: number; gap_mm: number; plate_length_mm: number; drift_mm: number; speed_m_s: number; radius_um: number; charge_fc: number };
   image: { charge_nc: number; height_mm: number; domain_mm: number; n_lines: number; line_steps: number; surface_points: number };
-  mixed: { voltage_v: number; eps_lower: number; eps_upper: number; interface_fraction: number; walkers: number; max_steps: number };
+  mixed: { voltage_v: number; eps_lower: number; eps_upper: number; interface_fraction: number; walkers: number; max_steps: number; seed: number };
   thermal: { t_hot_k: number; h_hot: number; k_ins: number; ins_mm: number; h_cold: number; t_end: number };
   gas_diffusion: { temp_k: number; pressure_kpa: number; diameter_nm: number; particles: number; steps: number };
   hard_sphere: { temperature_k: number; packing_fraction: number; particles: number; collisions: number };

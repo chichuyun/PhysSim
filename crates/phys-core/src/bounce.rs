@@ -46,6 +46,7 @@ pub struct BounceResult {
     pub energy0: f64,
     pub energy_end: f64,
     pub dt: f64,
+    pub k: f64,
 }
 
 fn validate(p: &BounceParams) -> Result<(), String> {
@@ -250,6 +251,7 @@ pub fn simulate_bounce(p: BounceParams) -> Result<BounceResult, String> {
         energy0: e0,
         energy_end: energy(&end),
         dt: dt * sample_every as f64,
+        k: p.k,
     })
 }
 

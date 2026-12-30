@@ -72,7 +72,7 @@
       "params": {
         "zeta": 0.0
       },
-      "description": "机械能守恒，周期为 $T_0$"
+      "description": "机械能守恒，周期为$T_0$"
     },
     {
       "id": "critical",
@@ -138,9 +138,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "质量为 1 kg 的振子在无外力下自由衰减。调节固有角频率 $\\omega_0$ 与阻尼比 $\\zeta$，在位移、速度相平面中比较欠阻尼、临界阻尼和过阻尼；同时检查机械能与累计耗散能之和是否守恒。",
-    "predict": "保持 $\\omega_0=2\\pi\\ \\mathrm{rad/s}$ 不变，把 $\\zeta$ 从 0 增大到 1，相邻峰值间隔怎样变化？$\\zeta=0.15$ 时一个阻尼周期后机械能还剩多少？",
-    "pitfall": "有阻尼时相轨迹不再闭合，但 $\\zeta>0$ 时机械能始终不增；临界阻尼 $\\zeta=1$ 既不是无阻尼也不是过阻尼，只有 $0<\\zeta<1$ 才有振荡周期。阻尼周期 $T_d$ 比无阻尼周期 $T_0$ 长。",
+    "summary": "质量为 1 kg 的振子在无外力下自由衰减。固有角频率$\\omega_0$与阻尼比$\\zeta$决定衰减行为；位移-速度相平面可比较欠阻尼、临界阻尼和过阻尼，机械能与累计耗散能之和守恒。",
+    "predict": "保持$\\omega_0=2\\pi\\ \\text{rad/s}$不变，把$\\zeta$从 0 增大到 1，相邻峰值间隔怎样变化？$\\zeta=0.15$时一个阻尼周期后机械能还剩多少？",
+    "pitfall": "有阻尼时相轨迹不再闭合，但$\\zeta>0$时机械能始终不增；临界阻尼$\\zeta=1$既不是无阻尼也不是过阻尼，只有$0<\\zeta<1$才有振荡周期。阻尼周期$T_d$比无阻尼周期$T_0$长。",
     "formulas": [
       {
         "id": "f_equation",
@@ -187,7 +187,7 @@
         "id": "f_period",
         "no": 3,
         "latex": "T_d=\\frac{2\\pi}{\\omega_0\\sqrt{1-\\zeta^2}}\\quad(\\zeta<1)",
-        "condition": "欠阻尼情形；$\\zeta\\ge1$ 时不再定义振荡周期",
+        "condition": "欠阻尼情形；$\\zeta\\ge1$时不再定义振荡周期",
         "symbols": [
           {
             "symbol": "T_d",
@@ -204,7 +204,7 @@
       {
         "id": "f_energy",
         "no": 4,
-        "latex": "E=\\frac12\\dot x^2+\\frac12\\omega_0^2x^2,\\qquad P_{\\mathrm{diss}}=2\\zeta\\omega_0\\dot x^2",
+        "latex": "E=\\frac12\\dot x^2+\\frac12\\omega_0^2x^2,\\qquad P_{\\text{diss}}=2\\zeta\\omega_0\\dot x^2",
         "condition": "机械能仅含动能与弹性势能；耗散功率来自线性阻力",
         "symbols": [
           {
@@ -213,7 +213,7 @@
             "unit": "J"
           },
           {
-            "symbol": "P_{\\mathrm{diss}}",
+            "symbol": "P_{\\text{diss}}",
             "meaning": "瞬时耗散功率",
             "unit": "W"
           }
@@ -223,39 +223,33 @@
     "result_figures": [
       {
         "id": "rf_waveforms",
-        "caption": "四种阻尼情形的位移—时间曲线：无阻尼、欠阻尼、临界阻尼与过阻尼",
+        "caption": "四种阻尼情形的位移-时间曲线：无阻尼、欠阻尼、临界阻尼与过阻尼",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，RK4，$\\omega_0=2\\pi\\ \\mathrm{rad/s}$，$x_0=1\\ \\mathrm{m}$"
+        "source": "软件复算：phys-core 0.1.0，RK4，$\\omega_0=2\\pi\\ \\text{rad/s}$，$x_0=1\\ \\text{m}$"
       },
       {
         "id": "rf_phase",
-        "caption": "相平面 $(x,\\dot x)$：欠阻尼螺旋、临界与过阻尼的非闭合衰减",
+        "caption": "相平面$(x,\\dot x)$：欠阻尼螺旋、临界与过阻尼的非闭合衰减",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，RK4；不同 $\\zeta$ 的相轨迹"
+        "source": "软件复算：phys-core 0.1.0，RK4；不同$\\zeta$的相轨迹"
       },
       {
         "id": "rf_energy",
-        "caption": "无阻尼与欠阻尼的机械能及累计耗散比例($\\zeta=0$ 与 0.15)",
+        "caption": "无阻尼与欠阻尼的机械能及累计耗散比例($\\zeta=0$与 0.15)",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，RK4；能量闭合残差小于 $10^{-11}$"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "软件复算：phys-core 0.1.0，RK4；能量闭合残差小于$10^{-11}$"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

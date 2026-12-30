@@ -22,6 +22,15 @@
       "step": 1
     },
     {
+      "key": "medium_n",
+      "label": "间隙介质折射率 $n$",
+      "unit": "",
+      "min": 1.0,
+      "max": 2.0,
+      "default": 1.0,
+      "step": 0.01
+    },
+    {
       "key": "curvature_radius_mm",
       "label": "透镜曲率半径 $R$",
       "unit": "mm",
@@ -52,9 +61,9 @@
       "key": "samples",
       "label": "径向采样点数",
       "unit": "点",
-      "min": 200,
+      "min": 500,
       "max": 1500,
-      "default": 600,
+      "default": 1000,
       "step": 50
     }
   ],
@@ -67,7 +76,7 @@
         "curvature_radius_mm": 1000,
         "max_order": 15,
         "aperture_radius_mm": 10,
-        "samples": 600
+        "samples": 1000
       }
     },
     {
@@ -128,15 +137,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "空气薄膜厚度 e(r)≈r²/(2R)，反射等厚干涉强度 I=sin²(πr²/(λR))，中心为暗斑。数值输出暗环半径 r_m=√(mλR)、明环位置 r_(m+1/2)=√((m+1/2)λR)，并在孔径内扫描径向强度；由r_m²对m的线性拟合斜率反演曲率半径R_fit并与输入R比较。",
-    "predict": "曲率半径加倍时同一级暗环半径怎样变？波长从589 nm换到546 nm时环半径怎样变？为什么利用r_m²对m作图求斜率可以测曲率半径？",
-    "pitfall": "牛顿环公式假设理想球面透镜、空气折射率1、垂直入射、轻轻接触无灰尘且中心光程差为λ/2的暗斑；若中心压力变形或灰尘会偏移暗环级次。厚透镜近似e≈r²/2R只适用于小孔径r<<R；图中反射强度以理想sin²给出，实际光强还受振幅、相干长度和探测器响应影响。",
+    "summary": "透镜与平板之间充满折射率为 n 的介质薄膜时，膜厚 e(r)≈r²/(2R)，反射等厚干涉强度 I=sin²(π n r²/(λR))，中心为暗斑。暗环半径 r_m=√(mλR/n)、明环位置 r_(m+1/2)=√((m+1/2)λR/n)；由 r_m² 对 m 的线性拟合斜率可反演出曲率半径 R_fit，并可与输入 R 比较。",
+    "predict": "间隙介质折射率增大时同一级暗环半径怎样变？曲率半径加倍时同一级暗环半径怎样变？波长从 589 nm 换到 546 nm 时环半径怎样变？为什么利用 r_m² 对 m 作图求斜率可以测曲率半径？",
+    "pitfall": "牛顿环公式假设理想球面透镜、空气折射率1、垂直入射、轻轻接触无灰尘且中心光程差为λ/2的暗斑；若中心压力变形或灰尘会偏移暗环级次。厚透镜近似e≈r²/2R只适用于小孔径r<<R；模型反射强度以理想 sin² 给出，实际光强还受振幅、相干长度和探测器响应影响。",
     "formulas": [
       {
         "id": "f_r",
         "no": 1,
-        "latex": "e(r)\\simeq\\frac{r^2}{2R},\\qquad \\delta=2e+\\frac{\\lambda}{2}",
-        "condition": "空气膜厚度近似与反射附加半波损失；R为透镜曲率半径",
+        "latex": "e(r)\\simeq\\frac{r^2}{2R},\\qquad \\delta=2ne+\\frac{\\lambda}{2}",
+        "condition": "间隙介质膜厚度近似与反射附加半波损失；R 为透镜曲率半径，n 为间隙介质折射率",
         "symbols": [
           {
             "symbol": "r",
@@ -147,14 +156,19 @@
             "symbol": "R",
             "meaning": "曲率半径",
             "unit": "m"
+          },
+          {
+            "symbol": "n",
+            "meaning": "间隙介质折射率",
+            "unit": "1"
           }
         ]
       },
       {
         "id": "f_rings",
         "no": 2,
-        "latex": "r_{m,\\rm dark}=\\sqrt{m\\lambda R},\\qquad r_{m,\\rm bright}=\\sqrt{\\left(m+\\tfrac12\\right)\\lambda R}",
-        "condition": "垂直入射、空气膜 m=0,1,2,...；中心为暗斑",
+        "latex": "r_{m,\\rm dark}=\\sqrt{\\frac{m\\lambda R}{n}},\\qquad r_{m,\\rm bright}=\\sqrt{\\frac{(m+\\tfrac12)\\lambda R}{n}}",
+        "condition": "垂直入射、间隙介质折射率 n；m=0,1,2,...，中心为暗斑",
         "symbols": [
           {
             "symbol": "m",
@@ -171,8 +185,8 @@
       {
         "id": "f_fit",
         "no": 3,
-        "latex": "r_m^2=m\\lambda R,\\qquad R_{\\rm fit}=\\frac{\\mathrm{slope}(r_m^2\\ \\mathrm{vs}\\ m)}{\\lambda}",
-        "condition": "用暗环半径平方线性拟合反演曲率半径；m=0点不用于斜率",
+        "latex": "r_m^2=\\frac{m\\lambda R}{n},\\qquad R_{\\rm fit}=\\frac{n\\,\\text{slope}(r_m^2\\ \\text{vs}\\ m)}{\\lambda}",
+        "condition": "用暗环半径平方线性拟合反演曲率半径；m=0 点不用于斜率",
         "symbols": [
           {
             "symbol": "R_{\\rm fit}",
@@ -198,14 +212,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

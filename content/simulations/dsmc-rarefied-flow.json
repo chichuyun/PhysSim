@@ -14,7 +14,7 @@
   "params": [
     {
       "key": "kn",
-      "label": "克努森数 $\\mathrm{Kn}$",
+      "label": "克努森数 $\\text{Kn}$",
       "unit": "1",
       "min": 0.05,
       "max": 5,
@@ -137,15 +137,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "在二维方腔内用直接模拟蒙特卡洛方法演示稀薄气体绕圆柱障碍：粒子按自由飞行、上下镜面边界、左侧来流与右侧出流更新，在障碍表面按漫反射重新发射；随机配对碰撞保持动量与能量。改变 $\\mathrm{Kn}$、$M$ 与粒子数，观察碰撞次数、平均流向速度与温度变化。",
+    "summary": "在二维方腔内用直接模拟蒙特卡洛方法描述稀薄气体绕圆柱障碍：粒子按自由飞行、上下镜面边界、左侧来流与右侧出流更新，在障碍表面按漫反射重新发射；随机配对碰撞保持动量与能量。",
     "predict": "Kn 从 0.1 增到 2 时，同样时间内的碰撞次数怎样变？来流平均流向速度为何在更稠密气体中下降？二维显示中的粒子数不是真实分子总数，它只是统计样本。",
-    "pitfall": "本内核是二维教学级 DSMC，碰撞抽样采用全局 BGK 型随机配对而非 Bird 的网格 NTC，障碍为漫反射等温壁，不能用于工程气动热定量预测。Kn 越小越接近连续介质，Kn 越大越接近自由分子流；增加模拟粒子数降低统计噪声但不改变物理 Kn。",
+    "pitfall": "模型为二维 DSMC，碰撞抽样采用全局 BGK 型随机配对而非 Bird 的网格 NTC，障碍为漫反射等温壁，不能用于工程气动热定量预测。Kn 越小越接近连续介质，Kn 越大越接近自由分子流；增加模拟粒子数降低统计噪声但不改变物理 Kn。",
     "formulas": [
       {
         "id": "f_mach",
         "no": 1,
         "latex": "M=\\frac{u_\\infty}{\\sqrt{\\gamma k_BT_\\infty/m}},\\qquad c_s=\\sqrt{\\frac{\\gamma k_BT_\\infty}{m}}",
-        "condition": "二维单原子气体，取 $\\gamma=5/3$，$m=6.63\\times10^{-26}\\,\\mathrm{kg}$；$u_\\infty=M c_s$",
+        "condition": "二维单原子气体，取$\\gamma=5/3$，$m=6.63\\times10^{-26}\\,\\text{kg}$；$u_\\infty=M c_s$",
         "symbols": [
           {
             "symbol": "M",
@@ -190,7 +190,7 @@
       {
         "id": "f_collision",
         "no": 3,
-        "latex": "N_{\\mathrm{pair}}\\simeq\\frac12N\\nu\\Delta t",
+        "latex": "N_{\\text{pair}}\\simeq\\frac12N\\nu\\Delta t",
         "condition": "每时间步随机配对的平均碰撞对数，取整后不超过 N/2",
         "symbols": [
           {
@@ -229,25 +229,19 @@
         "id": "rf_kn_scan",
         "kind": "sweep_or_validation",
         "caption": "DSMC 稀薄度扫描：Kn 增大时采样碰撞数减少、温度相对误差上升",
-        "source": "软件复算扩展：data/m22/dsmc_kn_scan.csv；综合同题学生论文的分子数密度、温度与输运参数扫描"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "软件复算扩展：data/m22/dsmc_kn_scan.csv；综合分子数密度、温度与输运参数扫描结果"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

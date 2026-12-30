@@ -93,7 +93,7 @@
         "theta1_deg": 15,
         "theta2_deg": 15
       },
-      "description": "两摆始终同相，频率为 $\\omega_s$"
+      "description": "两摆始终同相，频率为$\\omega_s$"
     },
     {
       "id": "anti-phase",
@@ -102,7 +102,7 @@
         "theta1_deg": 15,
         "theta2_deg": -15
       },
-      "description": "两摆始终反相，频率为 $\\omega_a$"
+      "description": "两摆始终反相，频率为$\\omega_a$"
     },
     {
       "id": "strong",
@@ -184,15 +184,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "两个相同摆通过水平投影近似的轻弹簧耦合，构成双自由度系统，参数限制在正负 30 度内以控制与真实斜弹簧的偏差。非线性方程同时包含重力、水平投影弹簧恢复力与可调粘滞阻尼；右侧对比两摆局部能量与弹簧势能，调节刚度 $k$ 可看到拍频与交换周期随耦合增强而缩短。",
-    "predict": "仅释放摆 1，经过多长时间摆 2 的振幅首次达到最大？$k$ 从 1 N/m 增到 4 N/m，拍周期大约缩短几倍？同相或反相释放时还会发生能量交换吗？",
-    "pitfall": "两个摆的局部机械能之和不是常量，还要加上弹簧势能；实际能量在两个摆之间往返，阻尼时总和单调减少。简正模 $\\omega_s$、$\\omega_a$ 只在微振动线性极限下成立，大角度时频率随振幅漂移，能量交换不完全。",
+    "summary": "两个相同摆通过水平投影近似的轻弹簧耦合，构成双自由度系统，参数限制在正负 30 度内以控制与真实斜弹簧的偏差。非线性方程同时包含重力、水平投影弹簧恢复力与可调粘滞阻尼；两摆局部能量与弹簧势能共同变化，拍频与交换周期随耦合增强而缩短。",
+    "predict": "仅释放摆 1，经过多长时间摆 2 的振幅首次达到最大？$k$从 1 N/m 增到 4 N/m，拍周期大约缩短几倍？同相或反相释放时还会发生能量交换吗？",
+    "pitfall": "两个摆的局部机械能之和不是常量，还要加上弹簧势能；实际能量在两个摆之间往返，阻尼时总和单调减少。简正模$\\omega_s$、$\\omega_a$只在微振动线性极限下成立，大角度时频率随振幅漂移，能量交换不完全。",
     "formulas": [
       {
         "id": "f_equation",
         "no": 1,
-        "latex": "\\ddot\\theta_1+\\frac{g}{l}\\sin\\theta_1+\\frac{k}{m}(\\sin\\theta_1-\\sin\\theta_2)\\cos\\theta_1+2\\gamma\\dot\\theta_1=0",
-        "condition": "两个相同摆，弹簧在竖直平衡时无形变，耦合项按两摆球的水平投影长度近似；$\\theta_2$ 方程把耦合项反号",
+        "latex": "\\begin{aligned}\n&\\ddot\\theta_1+\\frac{g}{l}\\sin\\theta_1\\\\\\\\\n&\\qquad+\\frac{k}{m}(\\sin\\theta_1-\\sin\\theta_2)\\cos\\theta_1+2\\gamma\\dot\\theta_1=0\n\\end{aligned}",
+        "condition": "两个相同摆，弹簧在竖直平衡时无形变，耦合项按两摆球的水平投影长度近似；$\\theta_2$方程把耦合项反号",
         "symbols": [
           {
             "symbol": "\\theta_1",
@@ -224,7 +224,7 @@
       {
         "id": "f_energy",
         "no": 2,
-        "latex": "E=\\frac12ml^2(\\dot\\theta_1^2+\\dot\\theta_2^2)+mgl(2-\\cos\\theta_1-\\cos\\theta_2)+\\frac12kl^2(\\sin\\theta_1-\\sin\\theta_2)^2",
+        "latex": "\\begin{aligned}\n&E=\\frac12ml^2(\\dot\\theta_1^2+\\dot\\theta_2^2)\\\\\\\\\n&\\qquad+mgl(2-\\cos\\theta_1-\\cos\\theta_2)\\\\\\\\\n&\\qquad+\\frac12kl^2(\\sin\\theta_1-\\sin\\theta_2)^2\n\\end{aligned}",
         "condition": "无阻尼时严格守恒；有阻尼时机械能加累计耗散能守恒",
         "symbols": [
           {
@@ -242,8 +242,8 @@
       {
         "id": "f_modes",
         "no": 3,
-        "latex": "\\omega_s=\\sqrt{\\frac{g}{l}},\\qquad \\omega_a=\\sqrt{\\frac{g}{l}+\\frac{2k}{m}},\\qquad T_{\\mathrm{beat}}=\\frac{2\\pi}{\\omega_a-\\omega_s}",
-        "condition": "仅小角度线性化；$T_{\\mathrm{beat}}$ 是振幅包络完成一次完全交换的时间量级",
+        "latex": "\\begin{aligned}\n&\\omega_s=\\sqrt{\\frac{g}{l}},\\qquad \\omega_a=\\sqrt{\\frac{g}{l}+\\frac{2k}{m}},\\\\\\\\\n&\\qquad T_{\\text{beat}}=\\frac{2\\pi}{\\omega_a-\\omega_s}\n\\end{aligned}",
+        "condition": "仅小角度线性化；$T_{\\text{beat}}$是振幅包络完成一次完全交换的时间量级",
         "symbols": [
           {
             "symbol": "\\omega_s",
@@ -256,7 +256,7 @@
             "unit": "rad/s"
           },
           {
-            "symbol": "T_{\\mathrm{beat}}",
+            "symbol": "T_{\\text{beat}}",
             "meaning": "线性拍周期",
             "unit": "s"
           }
@@ -286,37 +286,31 @@
         "id": "rf_beats",
         "caption": "默认参数下两摆偏角的时间演化：摆 2 从静止达到最大继而回流",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，RK4，$t_{\\mathrm{end}}=12\\ \\mathrm{s}$，最大摆 2 能量比 0.991"
+        "source": "软件复算：phys-core 0.1.0，RK4，$t_{\\text{end}}=12\\ \\text{s}$，最大摆 2 能量比 0.991"
       },
       {
         "id": "rf_energy",
         "caption": "摆 1、摆 2 的局部机械能与弹簧势能占比：总机械能保持水平",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，RK4，$m=l=1$，$k=2\\ \\mathrm{N/m}$，$\\gamma=0$"
+        "source": "软件复算：phys-core 0.1.0，RK4，$m=l=1$，$k=2\\ \\text{N/m}$，$\\gamma=0$"
       },
       {
         "id": "rf_scan",
-        "caption": "弹簧刚度 $k$ 扫描：拍周期与最大能量交换比",
+        "caption": "弹簧刚度$k$扫描：拍周期与最大能量交换比",
         "kind": "sweep_or_validation",
-        "source": "软件复算与参数扫描：phys-core 0.1.0，$k\\in[0.5,8]\\ \\mathrm{N/m}$，$t_{\\mathrm{end}}=40\\ \\mathrm{s}$"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "软件复算与参数扫描：phys-core 0.1.0，$k\\in[0.5,8]\\ \\text{N/m}$，$t_{\\text{end}}=40\\ \\text{s}$"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

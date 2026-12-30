@@ -14,7 +14,7 @@
   "params": [
     {
       "key": "t_hot_k",
-      "label": "热气温度 $T_{\\mathrm{gas}}$",
+      "label": "热气温度 $T_{\\text{gas}}$",
       "unit": "K",
       "min": 600,
       "max": 1800,
@@ -23,7 +23,7 @@
     },
     {
       "key": "h_hot",
-      "label": "热面对流系数 $h_{\\mathrm{hot}}$",
+      "label": "热面对流系数 $h_{\\text{hot}}$",
       "unit": "W/(m²K)",
       "min": 20,
       "max": 800,
@@ -33,7 +33,7 @@
     {
       "key": "k_ins",
       "label": "隔热层导热系数 $k$",
-      "unit": "W/(m·K)",
+      "unit": "W/(m K)",
       "min": 0.01,
       "max": 0.15,
       "default": 0.02,
@@ -41,7 +41,7 @@
     },
     {
       "key": "ins_mm",
-      "label": "隔热层厚度 $L_{\\mathrm{ins}}$",
+      "label": "隔热层厚度 $L_{\\text{ins}}$",
       "unit": "mm",
       "min": 4,
       "max": 20,
@@ -50,7 +50,7 @@
     },
     {
       "key": "h_cold",
-      "label": "冷面对流系数 $h_{\\mathrm{cold}}$",
+      "label": "冷面对流系数 $h_{\\text{cold}}$",
       "unit": "W/(m²K)",
       "min": 2,
       "max": 50,
@@ -146,7 +146,7 @@
     "ghost": true
   },
   "info": {
-    "summary": "一维碳酚醛/气凝胶/铝合金三层结构，冷热面均为第三类对流边界，层间用串联热阻连续热流。空间有限体积、时间 Crank–Nicolson 隐式推进；观察热面、冷面温度与热流随隔热层厚度和导热系数的变化。",
+    "summary": "一维碳酚醛/气凝胶/铝合金三层结构，冷热面均为第三类对流边界，层间用串联热阻连续热流。空间有限体积、时间 Crank-Nicolson 隐式推进；热面、冷面温度与热流随隔热层厚度和导热系数而变化。",
     "predict": "隔热层从 10 mm 增至 20 mm，800 s 时冷面温度下降多少？冷面首次升到 373.15 K 的时间是否接近翻倍？",
     "pitfall": "温度场连续不等于热流密度连续：稳态时热流连续而温降正比于各层热阻；瞬态时各层热容决定延迟。网格只有 84 个控制体，不能把界面温度近似当作真实材料界面的毫米级精度。",
     "formulas": [
@@ -164,7 +164,7 @@
           {
             "symbol": "k_i",
             "meaning": "第 i 层导热系数",
-            "unit": "W/(m·K)"
+            "unit": "W/(m K)"
           },
           {
             "symbol": "\\rho_i",
@@ -174,28 +174,28 @@
           {
             "symbol": "c_i",
             "meaning": "比热容",
-            "unit": "J/(kg·K)"
+            "unit": "J/(kg K)"
           }
         ]
       },
       {
         "id": "f_flux",
         "no": 2,
-        "latex": "q''=-k\\frac{\\partial T}{\\partial x},\\qquad q''=h_{\\mathrm{hot}}(T_{\\mathrm{gas}}-T_{\\mathrm{front}})",
-        "condition": "热面 Robin 边界；冷面类似地取 $h_{\\mathrm{cold}}(T_{\\mathrm{back}}-300)$",
+        "latex": "q^{\\prime\\prime}=-k\\frac{\\partial T}{\\partial x},\\qquad q^{\\prime\\prime}=h_{\\text{hot}}(T_{\\text{gas}}-T_{\\text{front}})",
+        "condition": "热面 Robin 边界；冷面类似地取$h_{\\text{cold}}(T_{\\text{back}}-300)$",
         "symbols": [
           {
-            "symbol": "q''",
+            "symbol": "q^{\\prime\\prime}",
             "meaning": "热流密度",
             "unit": "W/m²"
           },
           {
-            "symbol": "h_{\\mathrm{hot}}",
+            "symbol": "h_{\\text{hot}}",
             "meaning": "热面对流系数",
             "unit": "W/(m²K)"
           },
           {
-            "symbol": "T_{\\mathrm{gas}}",
+            "symbol": "T_{\\text{gas}}",
             "meaning": "热气温度",
             "unit": "K"
           }
@@ -204,11 +204,11 @@
       {
         "id": "f_resistance",
         "no": 3,
-        "latex": "R''=\\frac{1}{h_{\\mathrm{hot}}}+\\sum_i\\frac{L_i}{k_i}+\\frac{1}{h_{\\mathrm{cold}}}",
+        "latex": "R^{\\prime\\prime}=\\frac{1}{h_{\\text{hot}}}+\\sum_i\\frac{L_i}{k_i}+\\frac{1}{h_{\\text{cold}}}",
         "condition": "稳态总热阻；三层分别为碳酚醛 5 mm、气凝胶、铝合金 3 mm",
         "symbols": [
           {
-            "symbol": "R''",
+            "symbol": "R^{\\prime\\prime}",
             "meaning": "单位面积总热阻",
             "unit": "m²K/W"
           },
@@ -218,7 +218,7 @@
             "unit": "m"
           },
           {
-            "symbol": "h_{\\mathrm{cold}}",
+            "symbol": "h_{\\text{cold}}",
             "meaning": "冷面对流系数",
             "unit": "W/(m²K)"
           }
@@ -230,7 +230,7 @@
         "id": "rf_profiles",
         "caption": "六个时刻的厚度方向温度剖面：温降主要集中在气凝胶隔热层",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，84 控制体隐式有限体积，Crank–Nicolson"
+        "source": "软件复算：phys-core 0.1.0，84 控制体隐式有限体积，Crank-Nicolson"
       },
       {
         "id": "rf_history",
@@ -247,14 +247,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

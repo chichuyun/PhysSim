@@ -74,8 +74,8 @@ impl BeatsParams {
         if !self.even_gain.is_finite() || !(0.0..=1.0).contains(&self.even_gain) {
             return Err(SimError::InvalidParam("even_gain must be in [0, 1]"));
         }
-        if !self.duration.is_finite() || !(0.5..=2.0).contains(&self.duration) {
-            return Err(SimError::InvalidParam("duration must be in [0.5, 2] s"));
+        if !self.duration.is_finite() || !(0.5..=10.0).contains(&self.duration) {
+            return Err(SimError::InvalidParam("duration must be in [0.5, 10] s"));
         }
         Ok(())
     }

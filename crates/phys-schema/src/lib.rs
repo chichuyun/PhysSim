@@ -19,8 +19,6 @@ pub enum SchemaVersion {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 pub enum ChapterName {
-    #[serde(rename = "绪论")]
-    Ch0,
     #[serde(rename = "力学基础")]
     Ch1,
     #[serde(rename = "简谐振动与机械波")]
@@ -33,8 +31,10 @@ pub enum ChapterName {
     Ch5,
     #[serde(rename = "波动光学")]
     Ch6,
-    #[serde(rename = "近代物理")]
+    #[serde(rename = "相对论")]
     Ch7,
+    #[serde(rename = "量子理论")]
+    Ch8,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
@@ -42,7 +42,7 @@ pub enum ChapterName {
 pub enum Track {
     /// 第 1-6 章，按 PPT 顺序开发。
     Main,
-    /// 第 0、7 章，不参与主干顺序。
+    /// 第 7、8 章，相对论与量子理论拓展。
     Parallel,
 }
 
@@ -81,7 +81,7 @@ pub struct ParamSpec {
     pub advanced: bool,
 }
 
-/// 预设：固定的一组参数值，供一键切换或课堂对比。
+/// 预设：固定的一组参数值，供一键切换或对比观察。
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct Preset {
@@ -224,7 +224,7 @@ pub struct Manifest {
     pub info: Info,
     pub verification: Verification,
     pub teaching: Teaching,
-    /// 教师审定标记；未审定草稿不得进入构建产物。
+    /// 内容审定标记；未审定草稿不得进入构建产物。
     pub reviewed: bool,
 }
 

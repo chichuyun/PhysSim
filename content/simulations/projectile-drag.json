@@ -51,13 +51,13 @@
     },
     {
       "id": "baseball-paper",
-      "label": "论文棒球基准",
+      "label": "参考棒球基准",
       "params": {
         "v0": 50,
         "angle_deg": 45,
         "k": 0.006359
       },
-      "description": "学生论文参数 $k=0.006359$:复算射程 122.497 m,与论文 122.497 m 一致"
+      "description": "参考参数$k=0.006359$:复算射程 122.497 m,与参考值 122.497 m 一致"
     },
     {
       "id": "default-drag",
@@ -109,15 +109,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "从地面以初速度 $v_0$、发射角 $\\theta$ 斜抛出质点:无阻力时为抛物线,射程由 $v_0$、$\\theta$ 决定;加入与速率平方成正比的空气阻力后轨迹前后不对称、射程显著缩短,最佳发射角小于 $45^\\circ$。",
-    "predict": "阻力参数从 0 增到 $0.02\\ \\mathrm{m^{-1}}$,射程与最大高度各下降多少?最佳发射角向哪个方向移动?",
-    "pitfall": "有阻力时射程不能再使用 $R=v_0^2\\sin(2\\theta)/g$;最佳发射角小于 $45^\\circ$(阻力越大越小);轨迹在上升段比下降段更平缓。",
+    "summary": "从地面以初速度$v_0$、发射角$\\theta$斜抛出质点:无阻力时为抛物线,射程由$v_0$、$\\theta$决定;加入与速率平方成正比的空气阻力后轨迹前后不对称、射程显著缩短,最佳发射角小于$45^\\circ$。",
+    "predict": "阻力参数从 0 增到$0.02\\ \\text{m}^{-1}$,射程与最大高度各下降多少?最佳发射角向哪个方向移动?",
+    "pitfall": "有阻力时射程不能再使用$R=v_0^2\\sin(2\\theta)/g$;最佳发射角小于$45^\\circ$(阻力越大越小);轨迹在上升段比下降段更平缓。",
     "formulas": [
       {
         "id": "f_dynamics",
         "no": 1,
         "latex": "m\\dot{\\vec v}=m\\vec g-\\beta|\\vec v|\\vec v,\\quad k=\\beta/m",
-        "condition": "质点、空气静止、阻力与速率平方成正比、$g$ 为常量",
+        "condition": "质点、空气静止、阻力与速率平方成正比、$g$为常量",
         "symbols": [
           {
             "symbol": "v",
@@ -140,7 +140,7 @@
         "id": "f_traj",
         "no": 2,
         "latex": "\\vec r(t)=\\vec r_0+\\vec v_0t+\\tfrac12\\vec gt",
-        "condition": "仅 $k=0$ 的无阻力极限",
+        "condition": "仅$k=0$的无阻力极限",
         "symbols": [
           {
             "symbol": "r0",
@@ -163,7 +163,7 @@
         "id": "f_range",
         "no": 3,
         "latex": "R=\\frac{v_0^2\\sin 2\\theta}{g}",
-        "condition": "仅 $k=0$、落点与抛出点等高",
+        "condition": "仅$k=0$、落点与抛出点等高",
         "symbols": [
           {
             "symbol": "R",
@@ -199,38 +199,33 @@
     "result_figures": [
       {
         "id": "rf_trajectories",
-        "caption": "不同阻力下的轨迹($v_0=50\\ \\mathrm{m/s},\\ \\theta=45^\\circ$,含论文基准 $k=0.006359$)",
+        "caption": "不同阻力下的轨迹($v_0=50\\ \\text{m/s},\\ \\theta=45^\\circ$,含$k=0.006359$)",
         "kind": "software_recompute",
-        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/240 s;论文基准复算射程 122.497 m,与论文报告 122.497 m 一致"
+        "source": "软件复算:phys-core 0.1.0,RK4 dt=1/240 s;参考基准复算射程 122.497 m,与参考值 122.497 m 一致"
       },
       {
         "id": "rf_range_angle",
-        "caption": "射程随发射角的变化:$k=0$、$0.006359$(论文基准)与 $0.02$",
+        "caption": "射程随发射角的变化:$k=0$、$0.006359$与$0.02$",
         "kind": "sweep_or_validation",
-        "source": "软件复算与参数扫描:phys-core 0.1.0,扫描 5°–85°"
+        "source": "软件复算与参数扫描:phys-core 0.1.0,扫描 5°-85°"
       },
       {
-        "id": "rf_paper_overlay",
-        "caption": "论文基准弹道重绘与软件复算叠图及高度残差($v_0=50\\ \\mathrm{m/s},\\ \\theta=45^\\circ,\\ k=0.006359$)",
+        "id": "rf_reference_overlay",
+        "caption": "弹道对比与高度残差($v_0=50\\ \\text{m/s},\\ \\theta=45^\\circ,\\ k=0.006359$)",
         "kind": "overlay_residual",
-        "source": "论文结果数据:base_trajectory.csv(西安航空学院学生);软件复算:phys-core 0.1.0;max|Δy|=0.049 mm,射程差 0.004 mm"
+        "source": "参考结果数据:base_trajectory.csv;软件复算:phys-core 0.1.0;max|Δy|=0.049 mm,射程差 0.004 mm"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
-      },
-      {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "参数与验证"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

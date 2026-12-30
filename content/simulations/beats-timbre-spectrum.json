@@ -62,9 +62,9 @@
       "label": "观测时长",
       "unit": "s",
       "min": 0.5,
-      "max": 2.0,
+      "max": 10.0,
       "default": 1.0,
-      "step": 0.25
+      "step": 0.5
     }
   ],
   "presets": [
@@ -76,7 +76,7 @@
         "beat_hz": 4,
         "harmonics": 1
       },
-      "description": "时域包络周期 $1/\\Delta f=0.25\\ \\mathrm{s}$"
+      "description": "时域包络周期$1/\\Delta f=0.25\\ \\text{s}$"
     },
     {
       "id": "flute",
@@ -158,15 +158,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "两个频率相差 $\\Delta f$ 的谐波梳叠加：基频附近形成拍振，谐波阶数与谱衰减指数决定乐器音色。内核按 8192 Hz 采样，合成时域波形，并用 Hann 窗 FFT 同时读出差拍、基频双峰、谱质心与 Parseval 能量误差。",
-    "predict": "谐波数为 1 时，包络相邻极小值相隔多少秒？把衰减指数 $p$ 从 0.8 调到 2.0，谱质心与听感明暗怎样变化？为何偶次谐波增益为 0 时，波形仍不等于纯正弦？",
-    "pitfall": "观测时长 $T$ 决定频率分辨率 $\\Delta f_{\\mathrm{res}}=1/T$，补零只能插值谱线，不能提高物理分辨本领；高于 Nyquist 频率的谐波会混叠。拍频是两音频率之差，不是平均频率；音色由各谐波相对幅度决定，不是由基频决定。",
+    "summary": "两个频率相差$\\Delta f$的谐波梳叠加：基频附近形成拍振，谐波阶数与谱衰减指数决定乐器音色。",
+    "predict": "谐波数为 1 时，包络相邻极小值相隔多少秒？把衰减指数$p$从 0.8 调到 2.0，谱质心与听感明暗怎样变化？为何偶次谐波增益为 0 时，波形仍不等于纯正弦？",
+    "pitfall": "观测时长$T$决定频率分辨率$\\Delta f_{\\text{res}}=1/T$，补零只能插值谱线，不能提高物理分辨本领；高于 Nyquist 频率的谐波会混叠。拍频是两音频率之差，不是平均频率；音色由各谐波相对幅度决定，不是由基频决定。",
     "formulas": [
       {
         "id": "f_pair",
         "no": 1,
-        "latex": "x(t)=\\frac{1}{\\sum_{k=1}^{K}a_k}\\sum_{k=1}^{K}a_k\\left[\\sin(2\\pi k f_1t)+\\sin(2\\pi k(f_1+\\Delta f)t)\\right]",
-        "condition": "两个同相起振的谐波梳，采样率 8192 Hz；第 $k$ 次谐波幅值为 $a_k$",
+        "latex": "\\begin{aligned}\n&x(t)=\\frac{1}{\\sum_{k=1}^{K}a_k}\\sum_{k=1}^{K}a_k\\\\\\\\\n&\\qquad\\times\\left[\\sin(2\\pi k f_1t)+\\sin(2\\pi k(f_1+\\Delta f)t)\\right]\n\\end{aligned}",
+        "condition": "两个同相起振的谐波梳，采样率 8192 Hz；第$k$次谐波幅值为$a_k$",
         "symbols": [
           {
             "symbol": "K",
@@ -194,7 +194,7 @@
         "id": "f_amp",
         "no": 2,
         "latex": "a_k=k^{-p}g_k,\\qquad g_k=\\begin{cases}1,&k\\ \\text{odd}\\\\g_e,&k\\ \\text{even}\\end{cases}",
-        "condition": "$k=1,\\ldots,K$；$p$ 控制谐波滚降，$g_e=0$ 时只保留奇次谐波",
+        "condition": "$k=1,\\ldots,K$；$p$控制谐波滚降，$g_e=0$时只保留奇次谐波",
         "symbols": [
           {
             "symbol": "p",
@@ -211,16 +211,16 @@
       {
         "id": "f_beat",
         "no": 3,
-        "latex": "\\nu_{\\mathrm{beat}}=|\\Delta f|,\\qquad T_{\\mathrm{beat}}=\\frac{1}{|\\Delta f|}",
+        "latex": "\\nu_{\\text{beat}}=|\\Delta f|,\\qquad T_{\\text{beat}}=\\frac{1}{|\\Delta f|}",
         "condition": "等幅双音、无多谐波时包络严格按此周期起伏；多谐波时各对谐波有各自的拍频",
         "symbols": [
           {
-            "symbol": "\\nu_{\\mathrm{beat}}",
+            "symbol": "\\nu_{\\text{beat}}",
             "meaning": "拍频",
             "unit": "Hz"
           },
           {
-            "symbol": "T_{\\mathrm{beat}}",
+            "symbol": "T_{\\text{beat}}",
             "meaning": "拍周期",
             "unit": "s"
           }
@@ -229,11 +229,11 @@
       {
         "id": "f_resolution",
         "no": 4,
-        "latex": "\\Delta f_{\\mathrm{res}}=\\frac{1}{T_{\\mathrm{obs}}}",
+        "latex": "\\Delta f_{\\text{res}}=\\frac{1}{T_{\\text{obs}}}",
         "condition": "矩形窗的主瓣分辨率量级；Hann 窗会加宽主瓣但压低旁瓣",
         "symbols": [
           {
-            "symbol": "T_{\\mathrm{obs}}",
+            "symbol": "T_{\\text{obs}}",
             "meaning": "观测时长",
             "unit": "s"
           }
@@ -243,9 +243,9 @@
     "result_figures": [
       {
         "id": "rf_waveform",
-        "caption": "纯双音 440 Hz 与 444 Hz 的时域波形及拍频包络($|\\cos(\\pi\\Delta ft)|$ 上界)",
+        "caption": "纯双音 440 Hz 与 444 Hz 的时域波形及拍频包络($|\\cos(\\pi\\Delta ft)|$上界)",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，$f_1=440\\ \\mathrm{Hz}$，$\\Delta f=4\\ \\mathrm{Hz}$，8192 Hz 采样"
+        "source": "软件复算：phys-core 0.1.0，$f_1=440\\ \\text{Hz}$，$\\Delta f=4\\ \\text{Hz}$，8192 Hz 采样"
       },
       {
         "id": "rf_spectrum",
@@ -255,21 +255,21 @@
       },
       {
         "id": "rf_timbre",
-        "caption": "谱质心随谱衰减指数 $p$ 的变化($K=8$，基频 440 Hz)",
+        "caption": "谱质心随谱衰减指数$p$的变化($K=8$，基频 440 Hz)",
         "kind": "sweep_or_validation",
         "source": "软件复算与参数扫描：phys-core 0.1.0，$p\\in[0.5,2.5]$"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

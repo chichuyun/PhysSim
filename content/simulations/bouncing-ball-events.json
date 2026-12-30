@@ -82,7 +82,7 @@
     },
     {
       "id": "table-tennis",
-      "label": "论文基准(低起点)",
+      "label": "参考基准(低起点)",
       "params": {
         "h0": 0.3,
         "vx0": 4.0,
@@ -137,9 +137,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "乒乓球从高度 $h_0$ 水平抛出,在重力与二次空气阻力作用下飞行,每次与桌面碰撞按恢复系数 $e$ 反弹。内核用二分法精确定位每次碰撞时刻,观察反弹高度与水平射程如何衰减。",
-    "predict": "恢复系数 0.85 与 0.70 时,第 3 次弹起高度之比是否等于 $(0.85/0.70)^6$?有阻力时偏差向哪边?",
-    "pitfall": "有阻力时反弹高度不严格按 $h_n=e^{2n}h_0$ 衰减;按固定步长检测 $y<0$ 再翻速度会引入能量误差,必须用事件定位。",
+    "summary": "乒乓球从高度$h_0$水平抛出,在重力与二次空气阻力作用下飞行,每次与桌面碰撞按恢复系数$e$反弹。",
+    "predict": "恢复系数 0.85 与 0.70 时,第 3 次弹起高度之比是否等于$(0.85/0.70)^6$?有阻力时偏差向哪边?",
+    "pitfall": "有阻力时反弹高度不严格按$h_n=e^{2n}h_0$衰减;按固定步长检测$y<0$再翻速度会引入能量误差,必须用事件定位。",
     "formulas": [
       {
         "id": "f_drag",
@@ -163,7 +163,7 @@
         "id": "f_height_n",
         "no": 2,
         "latex": "h_n=e^{2n}h_0",
-        "condition": "仅 $k=0$、桌面固定、每次碰撞只做正碰、无水平损失",
+        "condition": "仅$k=0$、桌面固定、每次碰撞只做正碰、无水平损失",
         "symbols": [
           {
             "symbol": "h_n",
@@ -186,7 +186,7 @@
         "id": "f_bounce_time",
         "no": 3,
         "latex": "\\Delta t_n=2e^n\\sqrt{2h_0/g}",
-        "condition": "仅 $k=0$ 的无阻力情形;第 $n$ 次落地到第 $n+1$ 次落地",
+        "condition": "仅$k=0$的无阻力情形;第$n$次落地到第$n+1$次落地",
         "symbols": [
           {
             "symbol": "Delta t_n",
@@ -228,43 +228,27 @@
       },
       {
         "id": "rf_bounce_heights",
-        "caption": "每次弹起最高点随碰撞序号 $n$ 的衰减($e=0.70/0.85/0.92$)",
+        "caption": "每次弹起最高点随碰撞序号$n$的衰减($e=0.70/0.85/0.92$)",
         "kind": "sweep_or_validation",
         "source": "软件复算与参数扫描:phys-core 0.1.0"
       },
       {
-        "id": "rf_paper_overlay",
-        "caption": "论文预撞网弹道重绘与软件复算叠图、残差与反弹顶点序列($h_0=0.3\\ \\mathrm{m},\\ e=0.75,\\ k=0.13398\\ \\mathrm{1/m}$)",
+        "id": "rf_reference_overlay",
+        "caption": "预撞网弹道、残差与反弹顶点序列($h_0=0.3\\ \\text{m},\\ e=0.75,\\ k=0.13398\\ \\text{1/m}$)",
         "kind": "overlay_residual",
-        "source": "论文结果数据:trajectory_base.csv(西安航空学院学生);软件复算:phys-core 0.1.0;撞网前 max|Δh|=0.123 mm;n≥2 顶点差 3%-10%,原文含球网与库仑摩擦"
-      },
-      {
-        "id": "rf_student_verify",
-        "kind": "sweep_or_validation",
-        "caption": "学生论文代码包 verify.json 数值复验摘要",
-        "source": "西安航空学院 · 匿名学生论文代码包 verify.json；数值原样摘录，用于和本软件独立复算对照"
+        "source": "参考结果数据:trajectory_base.csv;软件复算:phys-core 0.1.0;撞网前 max|Δh|=0.123 mm;n≥2 顶点差 3%-10%,参考数据含球网与库仑摩擦"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
-      },
-      {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "参数与验证"
-      },
-      {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "结果图核对"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

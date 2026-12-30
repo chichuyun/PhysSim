@@ -67,7 +67,7 @@ fn validate(p: &InertialParams) -> Result<(), String> {
 
 pub fn simulate_inertial(p: InertialParams) -> Result<InertialResult, String> {
     validate(&p)?;
-    let t_end: f64 = 8.0;
+    let t_end: f64 = 10.0;
     let dt = 1.0 / 1000.0;
     let every = 5usize; // 200 Hz
     let steps = (t_end / dt).round() as usize;
@@ -108,8 +108,10 @@ pub fn simulate_inertial(p: InertialParams) -> Result<InertialResult, String> {
     let theta_eq = -(p.a_cart / DEFAULT_G).atan();
 
     // ---- turntable ----
-    let tt_steps = 800usize;
-    let tt_dt = 4.0 / tt_steps as f64;
+    // Match the cart horizon (t_end = 10 s) so the timeline, animation and
+    // readouts all refer to the same instant in both modes.
+    let tt_steps = (t_end * 200.0).round() as usize;
+    let tt_dt = t_end / tt_steps as f64;
     let mut ax = Vec::with_capacity(tt_steps + 1);
     let mut ay = Vec::with_capacity(tt_steps + 1);
     let mut rx = Vec::with_capacity(tt_steps + 1);
@@ -180,7 +182,7 @@ mod tests {
         }
         // Initial velocity in the rotating frame: v' = v - omega x r
         // = (0, v0) - omega r0 (unit tangential at (r0,0) is +y) -> (0, v0 - omega r0).
-        let dt = 4.0 / 800.0;
+        let dt = r.t_end / (r.rot_x.len() - 1) as f64;
         let vx = (r.rot_x[1] - r.rot_x[0]) / dt;
         let vy = (r.rot_y[1] - r.rot_y[0]) / dt;
         assert!(vx.abs() < 1e-2, "vx'={vx}");

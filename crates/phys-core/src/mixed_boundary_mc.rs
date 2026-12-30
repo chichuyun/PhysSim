@@ -16,11 +16,12 @@ pub struct MixedBoundaryParams {
     pub interface_fraction: f64,
     pub walkers: f64,
     pub max_steps: f64,
+    pub seed: f64,
 }
 
 impl Default for MixedBoundaryParams {
     fn default() -> Self {
-        Self { voltage_v: 400.0, eps_lower: 2.3, eps_upper: 4.2, interface_fraction: 0.5, walkers: 2000.0, max_steps: 4000.0 }
+        Self { voltage_v: 400.0, eps_lower: 2.3, eps_upper: 4.2, interface_fraction: 0.5, walkers: 2000.0, max_steps: 4000.0, seed: 1.0 }
     }
 }
 
@@ -81,6 +82,9 @@ impl MixedBoundaryParams {
         }
         if !self.max_steps.is_finite() || !(500.0..=10000.0).contains(&self.max_steps) || (self.max_steps - self.max_steps.round()).abs() > 1e-9 {
             return Err(SimError::InvalidParam("max_steps must be an integer in [500, 10000]"));
+        }
+        if !self.seed.is_finite() || !(1.0..=9999.0).contains(&self.seed) || (self.seed - self.seed.round()).abs() > 1e-9 {
+            return Err(SimError::InvalidParam("seed must be an integer in [1, 9999]"));
         }
         Ok(())
     }
@@ -248,7 +252,7 @@ pub fn simulate_mixed_boundary(params: MixedBoundaryParams) -> Result<MixedBound
     let mut probe_an = Vec::new();
     let mut probe_fd = Vec::new();
     let mut probe_stderr = Vec::new();
-    let mut state = 0xa0761d6478bd642f_u64 ^ params.voltage_v.to_bits().rotate_left(7) ^ params.eps_lower.to_bits().rotate_left(19) ^ params.eps_upper.to_bits().rotate_left(37) ^ (walkers as u64).rotate_left(11) ^ (max_steps as u64).rotate_left(29);
+    let mut state = 0xa0761d6478bd642f_u64 ^ params.voltage_v.to_bits().rotate_left(7) ^ params.eps_lower.to_bits().rotate_left(19) ^ params.eps_upper.to_bits().rotate_left(37) ^ (walkers as u64).rotate_left(11) ^ (max_steps as u64).rotate_left(29) ^ (params.seed.round() as u64).rotate_left(43);
     let mut walk_x_mm = Vec::new();
     let mut walk_y_mm = Vec::new();
     let mut walk_offsets = Vec::new();

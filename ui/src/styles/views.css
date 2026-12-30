@@ -8,6 +8,12 @@
   min-height: 0;
 }
 
+/* Views whose parameter panel is taller than the viewport must not squeeze
+   the stage; the left column scrolls instead (Instance.svelte .left). */
+.view-root.layout-scroll {
+  flex: 1 0 auto;
+}
+
 .viz-primary {
   position: relative;
   background: var(--color-surface);
@@ -34,15 +40,178 @@
   height: 250px;
 }
 
+/* Wide trajectory plots: a shorter stage leaves more room for the linked
+   time histories below it. Only active when the viewport can hold the card. */
+@media (min-height: 800px) {
+  .view-root.layout-compact .viz-primary {
+    flex: 0 0 auto;
+  }
+
+  .view-root.layout-compact .canvas-wrap {
+    flex: 0 0 auto;
+    height: 230px;
+    min-height: 0;
+  }
+
+  .view-root.layout-compact .chart-row {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .view-root.layout-compact .chart-card {
+    min-height: 0;
+  }
+
+  .view-root.layout-compact .chart-canvas {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 120px;
+  }
+}
+
+/* Full-width animation with its readouts overlaid in the corner; the linked
+   charts below receive the freed height. */
+.view-root.layout-overlay .viz-primary {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2);
+  flex: 0 0 59%;
+  min-height: 230px;
+}
+
+.view-root.layout-overlay.half-stage .viz-primary {
+  flex-basis: 50%;
+}
+
+.view-root.layout-overlay .viz-primary > .canvas-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+.view-root.layout-overlay .chart-row {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: var(--space-2);
+}
+
+.view-root.layout-overlay .chart-card,
+.view-root.layout-overlay .chart-canvas {
+  min-height: 0;
+}
+
+.view-root.layout-overlay .chart-canvas {
+  flex: 1 1 auto;
+  height: auto;
+}
+
+.view-root.layout-overlay .stage-overlay {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  z-index: 2;
+  pointer-events: none;
+  width: max-content;
+  max-width: 340px;
+}
+
+.view-root.layout-overlay .stage-overlay.at-left {
+  left: 14px;
+  right: auto;
+}
+
+.view-root.layout-overlay .stage-overlay.stage-plot-left {
+  top: 30px;
+  left: 84px;
+}
+
+.view-root.layout-overlay .stage-overlay .readout-legend {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  width: max-content;
+  max-width: 100%;
+  text-shadow: 0 0 3px var(--color-surface), 0 0 6px var(--color-surface);
+}
+
+.view-root.layout-overlay .stage-overlay .readout-value b {
+  text-shadow: 0 0 3px var(--color-surface), 0 0 6px var(--color-surface);
+}
+
+.view-root.layout-overlay .stage-overlay.at-bottom {
+  top: auto;
+  bottom: 12px;
+}
+
+.view-root.layout-overlay .stage-overlay.at-bottom.at-left {
+  left: 14px;
+  right: auto;
+}
+
+.view-root.layout-overlay .stage-overlay.at-bottom:not(.at-left) {
+  left: auto;
+  right: 14px;
+}
+
+.view-root.layout-overlay .stage-overlay.at-field .readout-legend {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-surface) 84%, transparent);
+  text-shadow: none;
+}
+
+/* DSMC: parameter + readout legend sits inside the domain, just left of the colour bar. */
+.view-root.layout-overlay .stage-overlay.dsmc-legend {
+  top: 32px;
+  right: 100px;
+  max-width: 260px;
+}
+.view-root.layout-overlay .stage-overlay.dsmc-legend .readout-legend {
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 1px 7px rgba(15, 23, 42, 0.10);
+  text-shadow: none;
+  row-gap: 3px;
+}
+.view-root.layout-overlay .stage-overlay.dsmc-legend .legend-grid {
+  row-gap: 4px;
+}
+.view-root.layout-overlay .stage-overlay.dsmc-legend .readout-value b {
+  text-shadow: none;
+}
+
+.view-root.layout-overlay .stage-overlay.at-dark .readout-legend {
+  color: #ffffff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.92), 0 0 7px rgba(0, 0, 0, 0.85);
+}
+
+.view-root.layout-overlay .stage-overlay.at-dark .readout-label,
+.view-root.layout-overlay .stage-overlay.at-dark .swatch-item,
+.view-root.layout-overlay .stage-overlay.at-dark .readout-value em {
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.view-root.layout-overlay .stage-overlay.at-dark .readout-value b {
+  color: #ffffff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, 0.92), 0 0 7px rgba(0, 0, 0, 0.85);
+}
+
+.view-root.layout-overlay .stage-overlay.at-dark .readout-item.accent b {
+  color: #ffd27a;
+}
+
 /* Wide-window layout for square/vertical animations: the readouts and
    controls sit beside the stage, using the width that the drawing cannot. */
 .view-root.layout-side .viz-primary {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(250px, 0.85fr);
-  grid-template-rows: 1fr auto;
+  grid-template-rows: 1fr;
   grid-template-areas:
-    "canvas readout"
-    "actions actions";
+    "canvas readout";
   align-items: stretch;
   column-gap: var(--space-2);
   row-gap: var(--space-1);
@@ -60,6 +229,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: minmax(0, 1fr);
   align-content: stretch;
+}
+
+.view-root.layout-side .readout-legend {
+  grid-area: readout;
 }
 
 .view-root.layout-side .view-actions {
@@ -194,6 +367,20 @@
   gap: var(--space-2);
   flex: 0 0 auto;
 }
+.chart-row.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+.chart-row.four .chart-title {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  font-size: var(--font-size-meta);
+}
+.chart-row.one {
+  grid-template-columns: minmax(0, 1fr);
+}
 
 .chart-card {
   background: var(--color-surface);
@@ -220,8 +407,8 @@
 }
 
 .chart-canvas {
-  height: 160px;
-  min-height: 120px;
+  height: 186px;
+  min-height: 140px;
 }
 
 .chart-canvas > canvas {
@@ -290,4 +477,189 @@
   font-size: var(--font-size-meta);
   color: var(--color-muted);
   padding: 0 2px;
+}
+
+/* --- M15: per-page legend placement and full-stage square layouts --- */
+.view-root.layout-overlay.no-charts .viz-primary {
+  flex: 1 1 auto;
+}
+.view-root.layout-overlay.no-charts .chart-row {
+  display: none;
+}
+
+/* Legend inside the animation area: large-angle (right inset starts at 70%),
+   driven (phase inset starts at 58%), double pendulum (swatches top-left,
+   numbers bottom-right of the 64% animation pane). */
+.view-root.layout-overlay .stage-overlay.legend-inset-right.large-legend {
+  top: 12px;
+  right: calc(30% + 14px);
+  left: auto;
+  max-width: 300px;
+}
+.view-root.layout-overlay .stage-overlay.legend-inset-right.driven-legend {
+  top: 12px;
+  right: calc(42% + 14px);
+  left: auto;
+  max-width: 300px;
+}
+.view-root.layout-overlay .stage-overlay.double-swatch {
+  top: 10px;
+  left: 14px;
+  right: auto;
+  max-width: 320px;
+}
+.view-root.layout-overlay .stage-overlay.double-swatch .swatch-grid {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  column-gap: 0;
+  row-gap: 2px;
+}
+.view-root.layout-overlay .stage-overlay.double-swatch .swatch-item {
+  justify-content: flex-start;
+  white-space: nowrap;
+}
+.view-root.layout-overlay .stage-overlay.double-readouts {
+  top: auto;
+  bottom: 10px;
+  right: calc(36% + 14px);
+  left: auto;
+  max-width: 300px;
+}
+.view-root.layout-overlay .stage-overlay.liss-legend {
+  top: 28px;
+  left: auto;
+  right: calc(40% - 22px);
+  max-width: 360px;
+}
+.view-root.layout-overlay .stage-overlay.liss-legend .readout-legend {
+  width: 100%;
+}
+.view-root.layout-overlay .stage-overlay.liss-legend .legend-grid {
+  display: grid;
+  grid-template-columns: repeat(2, max-content max-content);
+  column-gap: 1.4ch;
+  row-gap: 0;
+  justify-content: start;
+}
+.view-root.layout-overlay .stage-overlay.liss-legend .readout-item {
+  display: contents;
+}
+.view-root.layout-overlay .stage-overlay.liss-legend .readout-label {
+  font-size: 14px;
+  line-height: 1.42;
+  text-align: left;
+}
+.view-root.layout-overlay .stage-overlay.liss-legend .readout-value b {
+  font-size: 14px;
+  line-height: 1.42;
+}
+.view-root.layout-overlay .stage-overlay.liss-legend .readout-value em {
+  font-size: 14px;
+}
+
+/* Equipartition: molecule info + numeric readouts in a compact translucent card. */
+.view-root.layout-overlay .stage-overlay.equip-legend {
+  top: 10px;
+  right: 12px;
+  max-width: 330px;
+}
+.view-root.layout-overlay .stage-overlay.equip-legend .readout-legend {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.84);
+  border: 0;
+  box-shadow: none;
+}
+.view-root.layout-overlay .stage-overlay.equip-legend .readout-label,
+.view-root.layout-overlay .stage-overlay.equip-legend .readout-value b,
+.view-root.layout-overlay .stage-overlay.equip-legend .readout-value em {
+  font-size: 14px;
+  line-height: 1.36;
+}
+.view-root.layout-overlay .stage-overlay.equip-legend .readout-value b {
+  text-shadow: none;
+}
+
+/* Diffraction aperture: experiment fills the whole left column and the single
+   live intensity chart is inset at the bottom-right of the stage. */
+.view-root.layout-inset-chart.layout-overlay .viz-primary {
+  flex: 1 1 auto;
+}
+.view-root.layout-overlay .stage-inset-chart {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 32%;
+  min-width: 320px;
+  height: 236px;
+  z-index: 6;
+  padding: 6px 8px 4px;
+  background: var(--color-surface);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  pointer-events: none;
+}
+/* Dipole: live flux chart inset matches the three linked charts below,
+   grows with the stage width and is 20% taller than the default inset. */
+.view-root.layout-overlay .stage-inset-chart.dipole-inset-chart {
+  width: 25.6%;
+  min-width: 272px;
+  height: clamp(226px, 21.6vh, 288px);
+  border: var(--stroke-width) solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+}
+/* Droplet: inset sized like the capacitor stage inset. */
+.view-root.layout-overlay .stage-inset-chart.droplet-inset-chart {
+  width: 32%;
+  min-width: 320px;
+  height: 236px;
+}
+
+/* Cyclotron: two linked charts stacked in one column, each capacitor-inset sized. */
+.view-root.layout-overlay .stage-inset-pair {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 32%;
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 6;
+  pointer-events: none;
+}
+.view-root.layout-overlay .stage-inset-pair .stage-inset-chart {
+  position: static;
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  height: 236px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+}
+/* Cyclotron: the x-y orbit chart is a rounded square, same width as the pair. */
+.view-root.layout-overlay .stage-inset-pair .stage-inset-chart.square-inset-chart {
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border: var(--stroke-width) solid var(--color-border-soft);
+  border-radius: var(--radius-md);
+}
+
+.view-root .stage-inset-chart .chart-title {
+  flex: 0 0 auto;
+  align-items: baseline;
+  font-size: var(--font-size-ui);
+}
+.view-root .stage-inset-chart .chart-title span {
+  font-size: var(--font-size-meta);
+  color: var(--color-muted);
+}
+.view-root .stage-inset-chart .chart-canvas {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+
+/* Relativistic accelerator: linked lower charts +20% height, stage correspondingly shorter. */
+.view-root.layout-overlay.tall-charts .viz-primary {
+  flex-basis: 51%;
 }

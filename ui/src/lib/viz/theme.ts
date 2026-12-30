@@ -19,6 +19,21 @@ export interface VizTheme {
 
 let cached: VizTheme | null = null;
 
+let uiScale = 1;
+/** Global UI scale relative to the 1920×1080 baseline (width-driven, 16:9-safe). */
+export function setUiScale(s: number) {
+  uiScale = Number.isFinite(s) && s > 0 ? s : 1;
+}
+export function getUiScale() {
+  return uiScale;
+}
+/** Backing-store ratio so canvases stay crisp under the CSS zoom. */
+export function uiPixelRatio(legacyCap = 2) {
+  const dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+  return Math.max(1, Math.min(3, legacyCap, dpr * uiScale));
+}
+
+
 /** Reads semantic colours and font stacks from the CSS tokens (single source). */
 export function getTheme(): VizTheme {
   if (cached) return cached;
@@ -48,7 +63,7 @@ export function getTheme(): VizTheme {
 export function fitCanvas(canvas: HTMLCanvasElement): { w: number; h: number; ctx: CanvasRenderingContext2D } | null {
   const parent = canvas.parentElement;
   if (!parent) return null;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const dpr = uiPixelRatio(2);
   const w = Math.max(120, parent.clientWidth);
   const h = Math.max(80, parent.clientHeight);
   const bw = Math.round(w * dpr);

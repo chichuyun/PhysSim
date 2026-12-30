@@ -3,9 +3,9 @@
   "id": "airdrop-drag",
   "model_id": "projectile-quadratic-drag",
   "title": "空投物资的有阻力弹道模拟",
-  "chapter_id": 0,
-  "chapter": "绪论",
-  "track": "parallel",
+  "chapter_id": 1,
+  "chapter": "力学基础",
+  "track": "main",
   "level": "standard",
   "knowledge_points": [
     "二维抛体运动与阻力模型"
@@ -99,9 +99,9 @@
     "ghost": true
   },
   "info": {
-    "summary": "从同一高度水平投下物资:无阻力时轨迹为抛物线;加入与速率平方成正比的阻力后,水平速度衰减、下落趋于终端速度,射程明显缩短。拖动高度、初速度或阻力滑杆,观察轨迹与高度/速率随时间的变化。",
-    "predict": "阻力参数 $k$ 增大一倍,射程是否也恰好减半?",
-    "pitfall": "终端速度只由 $g/k$ 决定,与初始水平速度无关;阻力不会改变重力加速度。",
+    "summary": "从同一高度水平投下物资:无阻力时轨迹为抛物线;加入与速率平方成正比的阻力后,水平速度衰减、下落趋于终端速度,射程明显缩短。",
+    "predict": "阻力参数$k$增大一倍,射程是否也恰好减半?",
+    "pitfall": "终端速度只由$g/k$决定,与初始水平速度无关;阻力不会改变重力加速度。",
     "formulas": [
       {
         "id": "f_dynamics",
@@ -148,7 +148,7 @@
         "id": "f_vacuum_range",
         "no": 3,
         "latex": "R=v_{x0}\\sqrt{2h_0/g}",
-        "condition": "仅 $k = 0$、$v_{y0} = 0$ 且落点比投放点低 $h_0$",
+        "condition": "仅$k = 0$、$v_{y0} = 0$且落点比投放点低$h_0$",
         "symbols": [
           {
             "symbol": "R",
@@ -189,7 +189,7 @@
     "result_figures": [
       {
         "id": "rf_trajectories",
-        "caption": "不同阻力参数下的轨迹对照($h_0=800\\ \\mathrm{m},\\ v_{x0}=25\\ \\mathrm{m/s}$)",
+        "caption": "不同阻力参数下的轨迹对照($h_0=800\\ \\text{m},\\ v_{x0}=25\\ \\text{m/s}$)",
         "kind": "software_recompute",
         "source": "软件复算:phys-core 0.1.0,RK4 dt=1/240 s"
       },
@@ -202,14 +202,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题,无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

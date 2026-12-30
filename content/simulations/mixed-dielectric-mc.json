@@ -65,6 +65,15 @@
       "max": 10000,
       "default": 4000,
       "step": 500
+    },
+    {
+      "key": "seed",
+      "label": "随机数种子 $\\text{seed}$",
+      "unit": "1",
+      "min": 1,
+      "max": 9999,
+      "default": 1,
+      "step": 1
     }
   ],
   "presets": [
@@ -77,7 +86,8 @@
         "eps_upper": 4.2,
         "interface_fraction": 0.5,
         "walkers": 2000,
-        "max_steps": 4000
+        "max_steps": 4000,
+        "seed": 1
       }
     },
     {
@@ -166,15 +176,15 @@
     "ghost": true
   },
   "info": {
-    "summary": "矩形截面上下为导电极板(上极板 $V$、下极板接地)，左右绝缘，内部在高度 $d$ 处由相对介电常数 $\\epsilon_1$、$\\epsilon_2$ 的两层介质相接。将边值问题离散为电导网络，随机游走从探针节点出发，按相连边的电导权重转移，到达上下电极被吸收，吸收电位的样本均值给出 Monte Carlo 电势估计；同时以解析分层解和同一离散网络直接求解作对照。",
-    "predict": "把上层介电常数从 2.3 提高到 8，界面处电势占比怎样变？两层的 $E$ 大小与 $D$ 大小的关系是什么？每个探针 2000 条游走改到 6000 条，标准差与截断游走数怎样变化？",
-    "pitfall": "随机游走估计的是离散电导网络的调和测度，它模拟的不是单个带电粒子的真实布朗运动轨迹；吸收电位样本均值才有物理意义。电场强度在介质界面不连续，法向电位移 $D_n$ 连续(无自由面电荷时)，所以 $\\epsilon_1E_1=\\epsilon_2E_2$。上下极板是固定电势的导体，左右才是绝缘反射边界，不能把全部外边界都当作吸收。",
+    "summary": "矩形截面上下为导电极板(上极板$V$、下极板接地)，左右绝缘，内部在高度$d$处由相对介电常数$\\epsilon_1$、$\\epsilon_2$的两层介质相接。将边值问题离散为电导网络，随机游走从探针节点出发，按相连边的电导权重转移，到达上下电极被吸收，吸收电位的样本均值给出 Monte Carlo 电势估计；同时以解析分层解和同一离散网络直接求解作对照。",
+    "predict": "把上层介电常数从 2.3 提高到 8，界面处电势占比怎样变？两层的$E$大小与$D$大小的关系是什么？每个探针 2000 条游走改到 6000 条，标准差与截断游走数怎样变化？",
+    "pitfall": "随机游走估计的是离散电导网络的调和测度，它模拟的不是单个带电粒子的真实布朗运动轨迹；吸收电位样本均值才有物理意义。电场强度在介质界面不连续，法向电位移$D_n$连续(无自由面电荷时)，所以$\\epsilon_1E_1=\\epsilon_2E_2$。上下极板是固定电势的导体，左右才是绝缘反射边界，不能把全部外边界都当作吸收。",
     "formulas": [
       {
         "id": "f_lap",
         "no": 1,
         "latex": "\\nabla\\cdot(\\epsilon\\nabla\\varphi)=0",
-        "condition": "介质内部无自由体电荷；界面两侧电势连续，法向 $D_n=\\epsilon\\partial\\varphi/\\partial n$ 连续",
+        "condition": "介质内部无自由体电荷；界面两侧电势连续，法向$D_n=\\epsilon\\partial\\varphi/\\partial n$连续",
         "symbols": [
           {
             "symbol": "\\varphi",
@@ -192,7 +202,7 @@
         "id": "f_interface",
         "no": 2,
         "latex": "\\varphi_i=V\\frac{f/\\epsilon_1}{f/\\epsilon_1+(1-f)/\\epsilon_2}",
-        "condition": "一维分层模型，界面在 $y=fL$；$f$ 为参数 interface_fraction，$L$ 为极板间距",
+        "condition": "一维分层模型，界面在$y=fL$；$f$为参数 interface_fraction，$L$为极板间距",
         "symbols": [
           {
             "symbol": "\\epsilon_1",
@@ -220,7 +230,7 @@
         "id": "f_cap",
         "no": 3,
         "latex": "\\frac{C}{A}=\\frac{\\epsilon_0}{fL/\\epsilon_1+(1-f)L/\\epsilon_2}",
-        "condition": "两层介质相当于串联面积电容；本软件默认 $L=20$ mm，$A$ 为单位面积",
+        "condition": "两层介质相当于串联面积电容；本软件默认$L=20$ mm，$A$为单位面积",
         "symbols": [
           {
             "symbol": "C/A",
@@ -237,8 +247,8 @@
       {
         "id": "f_estimator",
         "no": 4,
-        "latex": "\\hat\\varphi(\\vec r)=\\frac1N\\sum_{k=1}^N V_{\\rm absorb}^{(k)},\\qquad \\mathrm{SE}=\\frac{s}{\\sqrt N}",
-        "condition": "吸收边界取上极板电位 $V$ 或下极板 0；截断游走用其当前位置的线性电位作近似回退，该回退有偏不是严格无偏；标准误按样本标准差 $s/\\sqrt N$ 计算而不是二项式近似",
+        "latex": "\\hat\\varphi(\\vec r)=\\frac1N\\sum_{k=1}^N V_{\\rm absorb}^{(k)},\\qquad \\text{SE}=\\frac{s}{\\sqrt N}",
+        "condition": "吸收边界取上极板电位$V$或下极板 0；截断游走用其当前位置的线性电位作近似回退，该回退有偏不是严格无偏；标准误按样本标准差$s/\\sqrt N$计算而不是二项式近似",
         "symbols": [
           {
             "symbol": "N",
@@ -269,7 +279,7 @@
         "id": "rf_potential",
         "caption": "混合边界二维电势云图：上下导体、左右绝缘、介质界面",
         "kind": "software_recompute",
-        "source": "软件复算：phys-core 0.1.0，41×41 电导网络；虚线为介质界面"
+        "source": "软件复算：phys-core 0.1.0，41x41 电导网络；虚线为介质界面"
       },
       {
         "id": "rf_walk",
@@ -280,14 +290,14 @@
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院学生",
-        "role": "模型与结果图"
+        "class": "PhysSim",
+        "name": "PhysSim",
+        "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "原文自报 AI 工具(任课教师按原论文核对登记)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

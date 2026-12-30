@@ -60,8 +60,8 @@ fn validate(p: VariableForceParams) -> Result<(), String> {
     if !(-10.0..=10.0).contains(&p.v0) {
         return Err("初速度超出范围 -10 到 10 m/s".into());
     }
-    if !(0.2..=10.0).contains(&p.t_end) {
-        return Err("模拟时长超出范围 0.2-10 s".into());
+    if !(0.2..=20.0).contains(&p.t_end) {
+        return Err("模拟时长超出范围 0.2-20 s".into());
     }
     Ok(())
 }

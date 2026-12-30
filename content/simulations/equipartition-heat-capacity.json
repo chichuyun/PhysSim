@@ -31,6 +31,15 @@
       "step": 1
     },
     {
+      "key": "atoms",
+      "label": "分子原子数",
+      "unit": "个",
+      "min": 1,
+      "max": 5,
+      "default": 2,
+      "step": 1
+    },
+    {
       "key": "molecules",
       "label": "蒙特卡洛样本数 $N$",
       "unit": "个",
@@ -51,46 +60,71 @@
   ],
   "presets": [
     {
-      "id": "diatomic",
-      "label": "刚性双原子 $i=5$",
-      "params": {
-        "dof": 5,
-        "molecules": 4000,
-        "moles": 1
-      },
-      "description": "每个二次自由度平均能量 kBT/2"
-    },
-    {
-      "id": "monatomic",
-      "label": "单原子 $i=3$",
+      "id": "he",
+      "label": "He 氦（单原子）",
       "params": {
         "dof": 3,
-        "molecules": 5000
+        "atoms": 1,
+        "molecules": 4000
       },
-      "description": "C_V=3R/2，γ=5/3"
+      "description": "3 个平动自由度，C_V=3R/2，γ=5/3"
     },
     {
-      "id": "nonlinear",
-      "label": "刚性非线性分子 $i=6$",
+      "id": "o2",
+      "label": "O$_2$ 氧（双原子）",
       "params": {
-        "dof": 6
+        "dof": 5,
+        "atoms": 2,
+        "molecules": 4000
       },
-      "description": "三个平动+三个转动自由度"
+      "description": "3 平动+2 转动，i=5"
+    },
+    {
+      "id": "co2",
+      "label": "CO$_2$ 二氧化碳（直线三原子）",
+      "params": {
+        "dof": 5,
+        "atoms": 3,
+        "molecules": 4000
+      },
+      "description": "直线分子：3 平动+2 转动，i=5"
+    },
+    {
+      "id": "nh3",
+      "label": "NH$_3$ 氨（三角锥四原子）",
+      "params": {
+        "dof": 6,
+        "atoms": 4,
+        "molecules": 4000
+      },
+      "description": "非线性分子：3 平动+3 转动，i=6"
+    },
+    {
+      "id": "ch4",
+      "label": "CH$_4$ 甲烷（正四面体五原子）",
+      "params": {
+        "dof": 6,
+        "atoms": 5,
+        "molecules": 4000
+      },
+      "description": "非线性五原子分子：3 平动+3 转动，i=6"
     },
     {
       "id": "vibration",
-      "label": "含一个振动模 $i=7$",
+      "label": "含一个振动模 i=7",
       "params": {
-        "dof": 7
+        "dof": 7,
+        "atoms": 2
       },
-      "description": "经典振动模贡献两个二次自由度"
+      "description": "经典振动模再贡献两个二次自由度"
     },
     {
       "id": "precise",
       "label": "更多统计样本",
       "params": {
         "molecules": 16000,
-        "dof": 5
+        "dof": 5,
+        "atoms": 2
       },
       "description": "减小蒙特卡洛均值误差"
     }
@@ -132,14 +166,14 @@
     "ghost": true
   },
   "info": {
-    "summary": "经典能量均分定理给每个独立二次自由度平均能量 $\\frac12k_BT$。把分子内部能量视为 $i$ 个独立标准正态平方和，用蒙特卡洛分布验证 $\\langle E/(k_BT)\\rangle=i/2$、方差 $i/2$，并计算 $U$、$C_V$、$C_p$ 与 $\\gamma=C_p/C_V$。",
-    "predict": "单原子到刚性双原子，$i$ 从 3 变 5 时 $\\gamma$ 和 $C_V$ 怎样变？为什么一个经典振动模计入两个二次自由度而不是一个？$T$ 改变时 $U$ 和 $\\gamma$ 各怎样变？",
-    "pitfall": "$i$ 是哈密顿量中的二次项个数，不是“原子个数”：双原子 3 个平动+2 个转动 $i=5$，每个经典振动模再加动能与势能两个二次项。能量均分只在经典高温极限成立，真实双原子气体的振动在常温下常被量子冻结，不能把 $i=5$ 的经典结果当成所有温度下的实验热容。",
+    "summary": "经典能量均分定理给每个独立二次自由度平均能量$k_BT\\!/\\!2$。把分子内部能量视为$i$个独立标准正态平方和，用蒙特卡洛分布验证$\\langle E\\!/\\!(k_BT)\\rangle=i\\!/\\!2$、方差$i\\!/\\!2$，并计算$U$、$C_V$、$C_p$与$\\gamma=C_p\\!/\\!C_V$。",
+    "predict": "单原子到刚性双原子，$i$从 3 变 5 时$\\gamma$和$C_V$怎样变？为什么一个经典振动模计入两个二次自由度而不是一个？$T$改变时$U$和$\\gamma$各怎样变？",
+    "pitfall": "$i$是哈密顿量中的二次项个数，不是“原子个数”：双原子 3 个平动+2 个转动$i=5$，每个经典振动模再加动能与势能两个二次项。能量均分只在经典高温极限成立，真实双原子气体的振动在常温下常被量子冻结，不能把$i=5$的经典结果当成所有温度下的实验热容。",
     "formulas": [
       {
         "id": "f_equip",
         "no": 1,
-        "latex": "\\left\\langle E_{\\mathrm{dof}}\\right\\rangle=\\frac12k_BT",
+        "latex": "\\left\\langle E_{\\text{dof}}\\right\\rangle=\\frac12k_BT",
         "condition": "经典、平衡、每个独立二次自由度；无量子冻结",
         "symbols": [
           {
@@ -180,18 +214,18 @@
       {
         "id": "f_cv",
         "no": 3,
-        "latex": "C_V=\\frac{i}{2}R,\\qquad C_p=C_V+R,\\qquad \\gamma=\\frac{C_p}{C_V}=1+\\frac{2}{i}",
+        "latex": "\\begin{aligned}\n&C_V=\\frac{i}{2}R,\\qquad C_p=C_V+R,\\\\\\\\\n&\\qquad \\gamma=\\frac{C_p}{C_V}=1+\\frac{2}{i}\n\\end{aligned}",
         "condition": "1 mol 经典理想气体；$C_p-C_V=R$",
         "symbols": [
           {
             "symbol": "C_V",
             "meaning": "定容摩尔热容",
-            "unit": "J/(mol·K)"
+            "unit": "J/(mol K)"
           },
           {
             "symbol": "C_p",
             "meaning": "定压摩尔热容",
-            "unit": "J/(mol·K)"
+            "unit": "J/(mol K)"
           },
           {
             "symbol": "\\gamma",
@@ -204,7 +238,7 @@
         "id": "f_dist",
         "no": 4,
         "latex": "f(x)=\\frac{x^{i/2-1}e^{-x}}{\\Gamma(i/2)},\\qquad x=\\frac{E}{k_BT}",
-        "condition": "$i$ 个独立标准正态变量平方和的缩放分布；用蒙特卡洛直方图核验",
+        "condition": "$i$个独立标准正态变量平方和的缩放分布；用蒙特卡洛直方图核验",
         "symbols": [
           {
             "symbol": "x",
@@ -234,21 +268,21 @@
       },
       {
         "id": "rf_capacity",
-        "caption": "二次自由度 i=3–10 的定容、定压摩尔热容与比热比",
+        "caption": "二次自由度 i=3-10 的定容、定压摩尔热容与比热比",
         "kind": "sweep_or_validation",
         "source": "软件复算与解析关系：phys-core 0.1.0；C_V=iR/2，γ=1+2/i"
       }
     ],
     "credits": [
       {
-        "class": "西安航空学院",
-        "name": "西安航空学院任课教师",
+        "class": "PhysSim",
+        "name": "PhysSim",
         "role": "模型与验证"
       }
     ],
     "tools": {
       "student_reported": [
-        "任课教师题库题，无学生自报 AI 工具(任课教师自研)"
+        "不适用"
       ],
       "implementation": [
         "phys-core 0.1.0",

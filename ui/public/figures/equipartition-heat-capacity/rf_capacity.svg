@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-28T12:49:04.879376</dc:date>
+    <dc:date>2026-12-31T05:27:14.638485</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -1403,8 +1403,8 @@ L 434.52 28.68
 " style="fill: none; stroke: #000000; stroke-width: 1.5; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_15">
-    <!-- 每个经典二次自由度贡献 $k_B/2$，C_p 比 C_V 高 R -->
-    <g transform="translate(108.13 22.68) scale(0.12 -0.12)">
+    <!-- 每个经典二次自由度贡献 $k_B/2$，$C_p$ 比 $C_V$ 高 $R$ -->
+    <g transform="translate(117.07 22.68) scale(0.12 -0.12)">
      <defs>
       <path id="SourceHanSerifCN-Regular-3ff3" d="M 2477 1869 
 L 2426 1798 
@@ -1922,57 +1922,79 @@ L 506 -1088
 C 960 -826 1114 -429 1139 -141 
 z
 " transform="scale(0.015625)"/>
-      <path id="SourceHanSerifCN-Regular-24" d="M 2701 -102 
-C 3219 -102 3654 0 4083 256 
-L 4096 1274 
-L 3808 1274 
-L 3616 314 
-C 3347 173 3066 115 2758 115 
-C 1728 115 966 896 966 2330 
-C 966 3744 1728 4538 2784 4538 
-C 3078 4538 3322 4486 3565 4358 
-L 3757 3386 
-L 4045 3386 
-L 4026 4410 
-C 3616 4653 3226 4768 2701 4768 
-C 1363 4768 358 3821 358 2317 
-C 358 813 1325 -102 2701 -102 
+      <path id="BookmanOldStyle-Italic-26" d="M 4716 4341 
+L 4953 4341 
+L 5009 2894 
+L 4716 2856 
+Q 4581 3347 4407 3589 
+Q 4234 3831 3976 3959 
+Q 3719 4088 3394 4088 
+Q 2894 4088 2447 3795 
+Q 2000 3503 1708 2933 
+Q 1416 2363 1416 1734 
+Q 1416 1316 1591 986 
+Q 1766 656 2075 476 
+Q 2384 297 2759 297 
+Q 3034 297 3329 384 
+Q 3625 472 3867 623 
+Q 4109 775 4600 1219 
+L 4791 1041 
+Q 4300 481 3700 178 
+Q 3200 -75 2622 -75 
+Q 1988 -75 1625 156 
+Q 1263 388 1011 767 
+Q 759 1147 759 1747 
+Q 759 2459 1117 3084 
+Q 1475 3709 2079 4071 
+Q 2684 4434 3369 4434 
+Q 3641 4434 3906 4366 
+Q 4106 4316 4269 4222 
+Q 4381 4156 4528 4013 
+L 4716 4341 
 z
 " transform="scale(0.015625)"/>
-      <path id="SourceHanSerifCN-Regular-40" d="M -32 -448 
-L 3642 -448 
-L 3642 -141 
-L -32 -141 
-L -32 -448 
+      <path id="BookmanOldStyle-Italic-53" d="M 1847 3091 
+L 1616 2091 
+Q 1847 2456 2081 2668 
+Q 2316 2881 2564 2986 
+Q 2813 3091 3053 3091 
+Q 3463 3091 3723 2805 
+Q 3984 2519 3984 2019 
+Q 3984 1475 3720 973 
+Q 3456 472 3022 198 
+Q 2588 -75 2134 -75 
+Q 1609 -75 1247 263 
+L 1025 -659 
+Q 991 -809 991 -900 
+Q 991 -972 1030 -1023 
+Q 1069 -1075 1148 -1103 
+Q 1228 -1131 1388 -1131 
+L 1581 -1131 
+L 1525 -1394 
+L -225 -1394 
+L -166 -1131 
+Q 59 -1134 147 -1116 
+Q 266 -1094 333 -1039 
+Q 400 -984 450 -878 
+Q 488 -803 531 -613 
+L 1247 2572 
+L 675 2572 
+L 734 2834 
+Q 1178 2869 1616 3091 
+L 1847 3091 
 z
-" transform="scale(0.015625)"/>
-      <path id="SourceHanSerifCN-Regular-51" d="M 2349 -96 
-C 3174 -96 3770 589 3770 1683 
-C 3770 2733 3213 3398 2432 3398 
-C 2042 3398 1651 3238 1331 2854 
-L 1299 3328 
-L 1216 3379 
-L 230 3123 
-L 230 2957 
-L 800 2931 
-C 813 2611 819 2272 819 1837 
-L 819 -173 
-L 806 -1434 
-L 262 -1485 
-L 262 -1664 
-L 1971 -1664 
-L 1971 -1485 
-L 1350 -1434 
-L 1338 -173 
-L 1338 371 
-C 1645 19 2003 -96 2349 -96 
-z
-M 1350 2688 
-C 1670 3008 1946 3104 2227 3104 
-C 2810 3104 3206 2643 3206 1670 
-C 3206 608 2752 211 2195 211 
-C 1882 211 1626 294 1350 563 
-L 1350 2688 
+M 1303 553 
+Q 1475 394 1675 311 
+Q 1875 228 2053 228 
+Q 2353 228 2661 448 
+Q 2969 669 3189 1136 
+Q 3409 1603 3409 2069 
+Q 3409 2372 3262 2548 
+Q 3116 2725 2897 2725 
+Q 2700 2725 2492 2615 
+Q 2284 2506 2028 2207 
+Q 1772 1909 1590 1511 
+Q 1409 1113 1303 553 
 z
 " transform="scale(0.015625)"/>
       <path id="SourceHanSerifCN-Regular-3ff8" d="M 2624 3494 
@@ -2016,22 +2038,33 @@ L 3930 5030
 C 4090 5056 4147 5120 4160 5203 
 z
 " transform="scale(0.015625)"/>
-      <path id="SourceHanSerifCN-Regular-37" d="M 2950 4467 
-L 3654 4403 
-L 2438 640 
-L 1184 4410 
-L 1907 4467 
-L 1907 4659 
-L 32 4659 
-L 32 4467 
-L 582 4422 
-L 2144 -45 
-L 2445 -45 
-L 3936 4410 
-L 4518 4474 
-L 4518 4659 
-L 2950 4659 
-L 2950 4467 
+      <path id="BookmanOldStyle-Italic-39" d="M 997 4359 
+L 2591 4359 
+L 2534 4094 
+L 2378 4094 
+Q 2194 4094 2125 4067 
+Q 2056 4041 2014 3973 
+Q 1972 3906 1972 3806 
+Q 1972 3709 1991 3578 
+L 2434 503 
+L 4163 3616 
+Q 4278 3825 4278 3931 
+Q 4278 4022 4191 4066 
+Q 4131 4094 3953 4094 
+L 3797 4094 
+L 3856 4359 
+L 5328 4359 
+L 5266 4094 
+Q 5066 4094 4981 4064 
+Q 4897 4034 4822 3956 
+Q 4747 3878 4616 3653 
+L 2509 0 
+L 1991 0 
+L 1419 3578 
+Q 1375 3853 1331 3939 
+Q 1288 4025 1216 4059 
+Q 1144 4094 934 4094 
+L 997 4359 
 z
 " transform="scale(0.015625)"/>
       <path id="SourceHanSerifCN-Regular-6ec6" d="M 5478 5005 
@@ -2111,37 +2144,51 @@ L 870 -499
 C 1043 -499 1210 -403 1210 -358 
 z
 " transform="scale(0.015625)"/>
-      <path id="SourceHanSerifCN-Regular-33" d="M 339 4467 
-L 998 4416 
-C 1005 3782 1005 3142 1005 2502 
-L 1005 2157 
-C 1005 1510 1005 877 998 250 
-L 339 192 
-L 339 0 
-L 2253 0 
-L 2253 192 
-L 1581 250 
-C 1568 870 1568 1504 1568 2182 
-L 2054 2182 
-C 2624 2182 2790 1990 2938 1459 
-L 3258 365 
-C 3328 64 3501 -58 3930 -58 
-C 4166 -58 4333 -32 4480 0 
-L 4480 192 
-L 3859 237 
-L 3501 1427 
-C 3366 1920 3187 2170 2694 2266 
-C 3501 2400 3904 2880 3904 3456 
-C 3904 4230 3322 4659 2298 4659 
-L 339 4659 
-L 339 4467 
+      <path id="BookmanOldStyle-Italic-35" d="M 1247 4359 
+L 3409 4359 
+Q 3972 4359 4248 4246 
+Q 4525 4134 4679 3906 
+Q 4834 3678 4834 3375 
+Q 4834 3022 4629 2714 
+Q 4425 2406 4089 2254 
+Q 3753 2103 3044 2081 
+L 3856 650 
+Q 3925 531 4038 406 
+Q 4106 325 4209 292 
+Q 4313 259 4534 263 
+L 4478 0 
+L 3597 0 
+L 2475 2081 
+L 1869 2081 
+L 1553 700 
+Q 1525 584 1525 513 
+Q 1525 428 1575 361 
+Q 1625 294 1694 278 
+Q 1744 263 2041 263 
+L 1978 0 
+L 256 0 
+L 319 263 
+L 413 263 
+Q 650 263 742 302 
+Q 834 341 890 420 
+Q 947 500 997 738 
+L 1653 3591 
+Q 1694 3759 1694 3850 
+Q 1694 3988 1603 4041 
+Q 1513 4094 1300 4094 
+L 1184 4094 
+L 1247 4359 
 z
-M 1581 4448 
-L 2214 4448 
-C 2995 4448 3360 4070 3360 3450 
-C 3360 2854 2944 2387 2227 2387 
-L 1568 2387 
-C 1568 3174 1568 3821 1581 4448 
+M 2306 4013 
+L 1928 2378 
+L 2781 2378 
+Q 3388 2378 3636 2479 
+Q 3884 2581 4045 2820 
+Q 4206 3059 4206 3356 
+Q 4206 3578 4104 3725 
+Q 4003 3872 3814 3942 
+Q 3625 4013 3188 4013 
+L 2306 4013 
 z
 " transform="scale(0.015625)"/>
      </defs>
@@ -2162,19 +2209,17 @@ z
      <use xlink:href="#BookmanOldStyle-12" transform="translate(1238.438617 0.90625)"/>
      <use xlink:href="#BookmanOldStyle-15" transform="translate(1298.448383 0.90625)"/>
      <use xlink:href="#SourceHanSerifCN-Regular-7456" transform="translate(1360.460101 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-24" transform="translate(1460.46001 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-40" transform="translate(1529.55994 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-51" transform="translate(1585.859882 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(1649.659824 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-3ff8" transform="translate(1675.259799 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(1775.259708 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-24" transform="translate(1800.859683 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-40" transform="translate(1869.959613 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-37" transform="translate(1926.259555 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(1997.659488 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-6ec6" transform="translate(2023.259464 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(2123.259372 0.90625)"/>
-     <use xlink:href="#SourceHanSerifCN-Regular-33" transform="translate(2148.859348 0.90625)"/>
+     <use xlink:href="#BookmanOldStyle-Italic-26" transform="translate(1460.46001 0.90625)"/>
+     <use xlink:href="#BookmanOldStyle-Italic-53" transform="translate(1532.481494 -13.582813) scale(0.7)"/>
+     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(1576.903174 0.90625)"/>
+     <use xlink:href="#SourceHanSerifCN-Regular-3ff8" transform="translate(1602.503149 0.90625)"/>
+     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(1702.503058 0.90625)"/>
+     <use xlink:href="#BookmanOldStyle-Italic-26" transform="translate(1728.103033 0.90625)"/>
+     <use xlink:href="#BookmanOldStyle-Italic-39" transform="translate(1800.124518 -13.582813) scale(0.7)"/>
+     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(1850.151666 0.90625)"/>
+     <use xlink:href="#SourceHanSerifCN-Regular-6ec6" transform="translate(1875.751642 0.90625)"/>
+     <use xlink:href="#SourceHanSerifCN-Regular-1" transform="translate(1975.75155 0.90625)"/>
+     <use xlink:href="#BookmanOldStyle-Italic-35" transform="translate(2001.351526 0.90625)"/>
     </g>
    </g>
    <g id="legend_1">
@@ -2190,68 +2235,6 @@ L 78.71 43.695
     <g id="text_16">
      <!-- $C_V$ -->
      <g transform="translate(87.11 47.37) scale(0.105 -0.105)">
-      <defs>
-       <path id="BookmanOldStyle-Italic-26" d="M 4716 4341 
-L 4953 4341 
-L 5009 2894 
-L 4716 2856 
-Q 4581 3347 4407 3589 
-Q 4234 3831 3976 3959 
-Q 3719 4088 3394 4088 
-Q 2894 4088 2447 3795 
-Q 2000 3503 1708 2933 
-Q 1416 2363 1416 1734 
-Q 1416 1316 1591 986 
-Q 1766 656 2075 476 
-Q 2384 297 2759 297 
-Q 3034 297 3329 384 
-Q 3625 472 3867 623 
-Q 4109 775 4600 1219 
-L 4791 1041 
-Q 4300 481 3700 178 
-Q 3200 -75 2622 -75 
-Q 1988 -75 1625 156 
-Q 1263 388 1011 767 
-Q 759 1147 759 1747 
-Q 759 2459 1117 3084 
-Q 1475 3709 2079 4071 
-Q 2684 4434 3369 4434 
-Q 3641 4434 3906 4366 
-Q 4106 4316 4269 4222 
-Q 4381 4156 4528 4013 
-L 4716 4341 
-z
-" transform="scale(0.015625)"/>
-       <path id="BookmanOldStyle-Italic-39" d="M 997 4359 
-L 2591 4359 
-L 2534 4094 
-L 2378 4094 
-Q 2194 4094 2125 4067 
-Q 2056 4041 2014 3973 
-Q 1972 3906 1972 3806 
-Q 1972 3709 1991 3578 
-L 2434 503 
-L 4163 3616 
-Q 4278 3825 4278 3931 
-Q 4278 4022 4191 4066 
-Q 4131 4094 3953 4094 
-L 3797 4094 
-L 3856 4359 
-L 5328 4359 
-L 5266 4094 
-Q 5066 4094 4981 4064 
-Q 4897 4034 4822 3956 
-Q 4747 3878 4616 3653 
-L 2509 0 
-L 1991 0 
-L 1419 3578 
-Q 1375 3853 1331 3939 
-Q 1288 4025 1216 4059 
-Q 1144 4094 934 4094 
-L 997 4359 
-z
-" transform="scale(0.015625)"/>
-      </defs>
       <use xlink:href="#BookmanOldStyle-Italic-26" transform="translate(0 0.71875)"/>
       <use xlink:href="#BookmanOldStyle-Italic-39" transform="translate(72.021484 -13.770313) scale(0.7)"/>
      </g>
@@ -2268,52 +2251,6 @@ L 78.71 59.76
     <g id="text_17">
      <!-- $C_p$ -->
      <g transform="translate(87.11 63.435) scale(0.105 -0.105)">
-      <defs>
-       <path id="BookmanOldStyle-Italic-53" d="M 1847 3091 
-L 1616 2091 
-Q 1847 2456 2081 2668 
-Q 2316 2881 2564 2986 
-Q 2813 3091 3053 3091 
-Q 3463 3091 3723 2805 
-Q 3984 2519 3984 2019 
-Q 3984 1475 3720 973 
-Q 3456 472 3022 198 
-Q 2588 -75 2134 -75 
-Q 1609 -75 1247 263 
-L 1025 -659 
-Q 991 -809 991 -900 
-Q 991 -972 1030 -1023 
-Q 1069 -1075 1148 -1103 
-Q 1228 -1131 1388 -1131 
-L 1581 -1131 
-L 1525 -1394 
-L -225 -1394 
-L -166 -1131 
-Q 59 -1134 147 -1116 
-Q 266 -1094 333 -1039 
-Q 400 -984 450 -878 
-Q 488 -803 531 -613 
-L 1247 2572 
-L 675 2572 
-L 734 2834 
-Q 1178 2869 1616 3091 
-L 1847 3091 
-z
-M 1303 553 
-Q 1475 394 1675 311 
-Q 1875 228 2053 228 
-Q 2353 228 2661 448 
-Q 2969 669 3189 1136 
-Q 3409 1603 3409 2069 
-Q 3409 2372 3262 2548 
-Q 3116 2725 2897 2725 
-Q 2700 2725 2492 2615 
-Q 2284 2506 2028 2207 
-Q 1772 1909 1590 1511 
-Q 1409 1113 1303 553 
-z
-" transform="scale(0.015625)"/>
-      </defs>
       <use xlink:href="#BookmanOldStyle-Italic-26" transform="translate(0 0.71875)"/>
       <use xlink:href="#BookmanOldStyle-Italic-53" transform="translate(72.021484 -13.770313) scale(0.7)"/>
      </g>

@@ -70,6 +70,7 @@ fn main() {
             eta_mpa_s: 0.89,
             particles: 2000,
             time_s: 4.0,
+            seed: 2026,
         };
         let r = simulate_brownian(p).unwrap();
         let mut w = create(&format!("{out}/brownian_msd.csv"));
