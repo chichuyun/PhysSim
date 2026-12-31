@@ -79,7 +79,7 @@
         "v0": 4.0,
         "t_end": 20.0
       },
-      "description": "$W$与$E_k$交替换号,机械能守恒"
+      "description": "$W$ 与 $E_k$ 交替换号，机械能守恒"
     },
     {
       "id": "constant",
@@ -90,7 +90,7 @@
         "v0": 0.0,
         "t_end": 20.0
       },
-      "description": "匀加速直线运动"
+      "description": "恒力作用，质点做匀加速直线运动"
     },
     {
       "id": "opposing",
@@ -247,8 +247,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

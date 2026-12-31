@@ -108,10 +108,10 @@ export const frameBrakingAdapter: ViewAdapter<FrameResult> = {
     const tms = r.time_s.map((t) => t * 1e3);
     const pad = { l: 64, r: 14, t: 12, b: 52 };
     return [
-      { title: "导体框速度", hint: "曲线随当前时刻延伸", series: revealSeries([{ x: tms, y: r.velocity_m_s, color: T.speed, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "v\\,/\\,\\text{m/s}", legend: false, markerX: tms[idx], markerY: r.velocity_m_s[idx], pad } },
-      { title: "导体框位置", hint: "曲线随当前时刻延伸", series: revealSeries([{ x: tms, y: r.x_mm, color: T.external, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "x\\,/\\,\\text{mm}", legend: false, markerX: tms[idx], markerY: r.x_mm[idx], pad } },
-      { title: "感应电流", hint: "曲线随当前时刻延伸", series: revealSeries([{ x: tms, y: r.current_a, color: T.energy, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "i\\,/\\,\\text{A}", legend: false, markerX: tms[idx], markerY: r.current_a[idx], pad } },
-      { title: "导体框动能", hint: "曲线随当前时刻延伸", series: revealSeries([{ x: tms, y: ke, color: T.speed, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "K\\,/\\,\\text{J}", legend: false, markerX: tms[idx], markerY: ke[idx], pad } },
+      { title: "导体框速度", hint: "显示至当前时刻的演化曲线", series: revealSeries([{ x: tms, y: r.velocity_m_s, color: T.speed, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "v\\,/\\,\\text{m/s}", legend: false, markerX: tms[idx], markerY: r.velocity_m_s[idx], pad } },
+      { title: "导体框位置", hint: "显示至当前时刻的演化曲线", series: revealSeries([{ x: tms, y: r.x_mm, color: T.external, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "x\\,/\\,\\text{mm}", legend: false, markerX: tms[idx], markerY: r.x_mm[idx], pad } },
+      { title: "感应电流", hint: "显示至当前时刻的演化曲线", series: revealSeries([{ x: tms, y: r.current_a, color: T.energy, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "i\\,/\\,\\text{A}", legend: false, markerX: tms[idx], markerY: r.current_a[idx], pad } },
+      { title: "导体框动能", hint: "显示至当前时刻的演化曲线", series: revealSeries([{ x: tms, y: ke, color: T.speed, width: 1.7 }], upto), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "K\\,/\\,\\text{J}", legend: false, markerX: tms[idx], markerY: ke[idx], pad } },
     ];
   },
   readouts(r, state) {

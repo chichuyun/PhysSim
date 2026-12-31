@@ -75,7 +75,7 @@
         "n_cells": 16,
         "courant": 0.55
       },
-      "description": "基频约 110 Hz，音高偏低约 1.94 音分"
+      "description": "默认粗网格，基频约 $110\\ \\text{Hz}$，音高偏低约 $1.94$ 音分"
     },
     {
       "id": "coarse",
@@ -84,7 +84,7 @@
         "n_cells": 8,
         "courant": 0.5
       },
-      "description": "数值色散更强，音高偏差更明显"
+      "description": "很粗网格 $N=8$，数值色散增强，音高偏差增大"
     },
     {
       "id": "fine",
@@ -93,7 +93,7 @@
         "n_cells": 96,
         "courant": 0.9
       },
-      "description": "数值色散显著减小，逼近连续弦"
+      "description": "细网格工况，数值色散减小，逼近连续弦模型"
     },
     {
       "id": "near-limit",
@@ -102,7 +102,7 @@
         "n_cells": 32,
         "courant": 0.95
       },
-      "description": "与$r=0.55$比较 B 类误差"
+      "description": "近稳定性边界 $r=0.95$，与 $r=0.55$ 比较 B 类误差"
     },
     {
       "id": "lower-tension",
@@ -110,7 +110,7 @@
       "params": {
         "tension": 50
       },
-      "description": "波速、频率降低，但离散色散仍由$N,r$控制"
+      "description": "张力降低，波速与频率下降，离散色散仍由 $N$、$r$ 控制"
     }
   ],
   "views": [
@@ -282,8 +282,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

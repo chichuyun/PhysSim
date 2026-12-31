@@ -149,7 +149,7 @@ export const doublePendulumAdapter: ViewAdapter<DoublePendulumResult> = {
       const omegaAxis = symIntegerAxis(Math.max(0.1, ...res.omega1.map(Math.abs), ...res.omega2.map(Math.abs)));
       const omegaChart = {
         title: "角速度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries(omegaSeries, upto),
         opts: {
           xLabel: "t\\,/\\,\\text{s}",
@@ -167,7 +167,7 @@ export const doublePendulumAdapter: ViewAdapter<DoublePendulumResult> = {
           omegaChart,
           {
             title: "摆角 - 时间",
-            hint: "曲线随当前时刻延伸",
+            hint: "显示至当前时刻的演化曲线",
             series: revealSeries(angleSeries, upto),
             opts: angleOpts,
           },
@@ -179,13 +179,13 @@ export const doublePendulumAdapter: ViewAdapter<DoublePendulumResult> = {
         omegaChart,
         {
           title: "摆角 - 时间",
-          hint: "曲线随当前时刻延伸",
+          hint: "显示至当前时刻的演化曲线",
           series: revealSeries(angleSeries, upto),
           opts: angleOpts,
         },
         {
           title: "运行李雅普诺夫指数 $\\lambda(t)$",
-          hint: "曲线随当前时刻延伸",
+          hint: "显示至当前时刻的演化曲线",
           series: revealSeries([{ x: res.lambda_t, y: res.lambda_series, color: T.error, width: 1.8 }], lamUpto),
           opts: {
             xLabel: "t\\,/\\,\\text{s}",

@@ -22,7 +22,7 @@ export function variableForceCharts(res: VariableForceResult, frac: number, T: V
   return [
     {
       title: "瞬时功率 $P = Fv$ - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: res.t, y: res.power, color: T.external, width: 4, alpha: 0.2 },
         { x: res.t, y: res.force, color: T.muted, width: 2.8, dash: true, alpha: 0.2 },
@@ -44,7 +44,7 @@ export function variableForceCharts(res: VariableForceResult, frac: number, T: V
     },
     {
       title: "累计功 $W$ 与动能 $E_k$",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: res.t, y: res.work, color: T.speed, width: 4, alpha: 0.2 },
         { x: res.t, y: res.ke, color: T.success, width: 3.4, dash: true, alpha: 0.2 },

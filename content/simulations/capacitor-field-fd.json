@@ -86,7 +86,7 @@
       "params": {
         "plate_width_mm": 60
       },
-      "description": "边缘效应占比减小"
+      "description": "极板宽度增大，边缘效应占比减小"
     },
     {
       "id": "narrow",
@@ -94,7 +94,7 @@
       "params": {
         "plate_separation_mm": 2
       },
-      "description": "单位长度电容增大"
+      "description": "极板间距减小，单位长度电容增大"
     },
     {
       "id": "coax-thin",
@@ -103,7 +103,7 @@
         "r_inner_mm": 1.5,
         "r_outer_mm": 5
       },
-      "description": "保持 R2>R1+1 mm"
+      "description": "同轴内外半径接近，满足 $R_2 > R_1 + 1\\ \\text{mm}$"
     },
     {
       "id": "voltage",
@@ -111,7 +111,7 @@
       "params": {
         "voltage_v": 600
       },
-      "description": "场与电势同倍放大，电容不变"
+      "description": "电场与电势同倍放大，电容不变"
     },
     {
       "id": "long",
@@ -119,7 +119,7 @@
       "params": {
         "coax_length_mm": 200
       },
-      "description": "数值电荷积分统计更长"
+      "description": "轴向长度增大，数值电荷积分区间加长"
     }
   ],
   "views": [
@@ -276,8 +276,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

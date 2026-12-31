@@ -89,7 +89,7 @@
         "radius_um": 8,
         "charge_fc": 10
       },
-      "description": "出射偏转 1.48 mm，屏幕 3.70 mm"
+      "description": "默认工况：出射偏转 $1.48\\ \\text{mm}$，屏上落点 $3.70\\ \\text{mm}$"
     },
     {
       "id": "higher",
@@ -97,7 +97,7 @@
       "params": {
         "voltage_v": 60
       },
-      "description": "偏转更大但尚未撞板"
+      "description": "极板电压升高，偏转增大且未撞击极板"
     },
     {
       "id": "impact",
@@ -105,7 +105,7 @@
       "params": {
         "voltage_v": 300
       },
-      "description": "液滴撞击上极板"
+      "description": "强电场工况，液滴撞击上极板"
     },
     {
       "id": "heavy",
@@ -113,7 +113,7 @@
       "params": {
         "radius_um": 12
       },
-      "description": "质量大、重力相对更强"
+      "description": "液滴质量增大，重力相对增强"
     },
     {
       "id": "high-charge",
@@ -121,7 +121,7 @@
       "params": {
         "charge_fc": 20
       },
-      "description": "字段力更强，可能撞板"
+      "description": "液滴电荷增大，电场力增强并可能撞击极板"
     },
     {
       "id": "slow",
@@ -131,7 +131,7 @@
         "speed_m_s": 1,
         "plate_length_mm": 100
       },
-      "description": "重力使液滴撞击下极板"
+      "description": "入口速度降低，重力作用下撞击下极板"
     }
   ],
   "views": [
@@ -298,8 +298,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

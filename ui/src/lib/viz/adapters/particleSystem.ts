@@ -127,7 +127,7 @@ export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
     return [
       {
         title: "动能分解:$K_{\\text{cm}}$、$K_{\\text{rel}}$ 与总动能",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([
           { x: res.t, y: res.k_cm, color: T.muted, width: 1.4, label: "$K_{\\text{cm}}$" },
           { x: res.t, y: res.k_rel, color: T.external, width: 1.6, label: "$K_{\\text{rel}}$" },
@@ -137,7 +137,7 @@ export const particleSystemAdapter: ViewAdapter<ParticleSystemResult> = {
       },
       {
         title: "弹性势能与总机械能",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([
           { x: res.t, y: res.pe_spring, color: T.success, width: 1.6, label: "$V_{\\text{spring}}$" },
           { x: res.t, y: res.e_total, color: T.error, width: 1.8, dash: true, label: "$E_{\\text{total}}$" },

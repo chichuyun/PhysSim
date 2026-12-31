@@ -87,7 +87,7 @@ export function bounceCharts(res: BounceResult, frac: number, T: VizTheme): [Cha
   return [
     {
       title: "加速度 - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: res.t, y: accel, color: T.energy, width: 4, alpha: 0.2 },
         { x: res.t.slice(0, upto), y: accel.slice(0, upto), color: T.energy, width: 1.6 },
@@ -106,7 +106,7 @@ export function bounceCharts(res: BounceResult, frac: number, T: VizTheme): [Cha
     },
     {
       title: "速度 - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: res.t, y: speed, color: T.speed, width: 4, alpha: 0.2 },
         { x: res.t.slice(0, upto), y: speed.slice(0, upto), color: T.speed, width: 1.6 },
@@ -125,7 +125,7 @@ export function bounceCharts(res: BounceResult, frac: number, T: VizTheme): [Cha
     },
     {
       title: "每次弹起的最高点",
-      hint: "随弹起逐点出现",
+      hint: "按弹起时刻逐点显示",
       series: [
         {
           x: res.bounce_heights.map((_, i) => i + 1),

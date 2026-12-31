@@ -97,23 +97,23 @@
         "eps_lower": 4.2,
         "eps_upper": 2.3
       },
-      "description": "界面电势分布改变"
+      "description": "交换两层介质介电常数，界面电势分布改变"
     },
     {
       "id": "contrast",
-      "label": "高对比上层 ε=8",
+      "label": "高对比上层 $\\varepsilon=8$",
       "params": {
         "eps_upper": 8
       },
-      "description": "电容与位移场响应增强"
+      "description": "上层介电常数增大，电容与电位移响应增强"
     },
     {
       "id": "lower-eps",
-      "label": "低介电下层 ε=1",
+      "label": "低介电下层 $\\varepsilon=1$",
       "params": {
         "eps_lower": 1
       },
-      "description": "下层场强更大"
+      "description": "下层介电常数降低，下层电场强度增大"
     },
     {
       "id": "precise",
@@ -121,15 +121,15 @@
       "params": {
         "walkers": 6000
       },
-      "description": "降低统计误差"
+      "description": "蒙特卡洛游走次数增加，统计误差降低"
     },
     {
       "id": "interface-low",
-      "label": "界面靠下 f=0.3",
+      "label": "界面靠下 $f=0.3$",
       "params": {
         "interface_fraction": 0.3
       },
-      "description": "观察界面位置对电势分配"
+      "description": "界面位置下移，观察其对电势分配的影响"
     }
   ],
   "views": [
@@ -302,8 +302,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

@@ -254,7 +254,7 @@ export const dipoleAdapter: ViewAdapter<DipoleExt> = {
     const rNow = rs[idx - 1];
     return [fluxChart, ...dirs.map((d) => ({
       title: d.title,
-      hint: "沿极轴 r 从原点向外扫描",
+      hint: "沿极轴 $r$ 自原点向外扫描",
       series: revealSeries([{ x: rs, y: rs.map((r) => eAlong(res, d.u, r)), color: T.speed, width: 1.8 }], idx),
       opts: { xLabel: "r\\,/\\,\\text{mm}", yLabel: "|E|\\,/\\,(\\text{V/m})", textSize: 15, pad: { l: 70, r: 14, t: 10, b: 44 }, legend: false, logY: true, markerX: rNow },
     }))];

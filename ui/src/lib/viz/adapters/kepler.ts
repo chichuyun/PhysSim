@@ -116,25 +116,25 @@ export const keplerAdapter: ViewAdapter<KeplerResult> = {
     return [
       {
         title: "加速度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: accel, color: T.energy ?? T.external, width: 1.8 }], upto),
         opts: { xLabel: "t\\,/\\,\\text{yr}", yLabel: "a\\,/\\,(\\text{AU/yr}^2)", legend: false, markerX: res.t[idx], pad: { l: 78 } },
       },
       {
         title: "速度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: speed, color: T.speed, width: 1.8 }], upto),
         opts: { xLabel: "t\\,/\\,\\text{yr}", yLabel: "v\\,/\\,\\text{AU/yr}", legend: false, markerX: res.t[idx], pad: { l: 78 } },
       },
       {
         title: "轨道半径 $r(t)$",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: res.r, color: T.speed, width: 1.8 }], upto),
         opts: { xLabel: "t\\,/\\,\\text{yr}", yLabel: "r\\,/\\,\\text{AU}", legend: false, markerX: res.t[idx], pad: { l: 78 } },
       },
       {
         title: "能量相对漂移 $|\\Delta E/E_0|$",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: energyRel, color: T.error, width: 1.4 }], upto),
         opts: {
           xLabel: "t\\,/\\,\\text{yr}",

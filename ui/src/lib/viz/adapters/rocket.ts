@@ -39,7 +39,7 @@ export function rocketCharts(res: RocketResult, frac: number, T: VizTheme): [Cha
   return [
     {
       title: "加速度 - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: res.t, y: res.a, color: accelColor, width: 4, alpha: 0.2 },
         { x: xs, y: res.a.slice(0, upto), color: accelColor, width: 1.8 },
@@ -58,7 +58,7 @@ export function rocketCharts(res: RocketResult, frac: number, T: VizTheme): [Cha
     },
     {
       title: "速度 - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: res.t, y: res.v, color: T.speed, width: 4, alpha: 0.2 },
         { x: xs, y: res.v.slice(0, upto), color: T.speed, width: 1.8 },
@@ -77,7 +77,7 @@ export function rocketCharts(res: RocketResult, frac: number, T: VizTheme): [Cha
     },
     {
       title: "高度 - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: res.t, y: hKm, color: T.external, width: 4, alpha: 0.2 },
         { x: xs, y: hKm.slice(0, upto), color: T.external, width: 1.8 },

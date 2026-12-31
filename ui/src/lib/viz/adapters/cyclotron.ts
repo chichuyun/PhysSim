@@ -107,7 +107,7 @@ export const cyclotronAdapter: ViewAdapter<CyclotronResult> = {
     const half = Math.max(xhi - xlo, yhi - ylo, 1e-6) * 0.54;
     return [
       {
-        title: "x-y 平面回旋轨迹", hint: "",
+        title: "$x$-$y$ 平面回旋轨迹", hint: "",
         series: revealScan([{ x: xs, y: ys, color: T.speed, width: 2.0 }], frac),
         opts: { xLabel: "x\\,/\\,\\text{mm}", yLabel: "y\\,/\\,\\text{mm}", legend: false, equalAxis: true, xMin: xc - half, xMax: xc + half, yMin: yc - half, yMax: yc + half, pad, textSize: 15, tickCount: 3, xFormat: (v: number) => sparse(v, xStep), yFormat: (v: number) => sparse(v, yStep) },
       },

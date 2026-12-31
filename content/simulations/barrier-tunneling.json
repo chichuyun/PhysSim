@@ -66,7 +66,7 @@
       "params": {
         "width_nm": 0.4
       },
-      "description": "隧穿概率显著增大"
+      "description": "势垒厚度减小，透射系数显著增大"
     },
     {
       "id": "high-barrier",
@@ -74,7 +74,7 @@
       "params": {
         "v0_ev": 1.2
       },
-      "description": "隧穿概率指数衰减"
+      "description": "势垒高度增大，透射系数按指数衰减"
     },
     {
       "id": "above-barrier",
@@ -82,7 +82,7 @@
       "params": {
         "energy_ev": 0.95
       },
-      "description": "$E>V_0$出现量子反射与干涉振荡"
+      "description": "$E > V_0$，出现量子反射与干涉振荡"
     }
   ],
   "views": [
@@ -227,8 +227,10 @@
       ],
       "implementation": [
         "phys-core 0.1.0",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Tauri 2.13.1",
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

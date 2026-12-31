@@ -3,7 +3,7 @@
   const SPEEDS = [0.1, 0.25, 0.5, 1, 1.5, 2, 4];
 </script>
 
-<label class="speed-row" title="播放时间尺度(1x 为基准速度)">
+<label class="speed-row">
   <span>{label}</span>
   <select value={value} onchange={(e) => onchange(Number(e.currentTarget.value))}>
     {#each SPEEDS as s (s)}

@@ -32,7 +32,7 @@ export const lorentzAdapter=makeAdapter("lorentz",["beta","proper_lifetime_us","
  r=>[ro("洛伦兹因子 γ",r.gamma.toFixed(5),"",true),ro("实验室寿命",r.dilated_lifetime_us.toFixed(4),"μs"),ro("平均衰变长度",r.mean_decay_length_m.toFixed(1),"m"),ro("给定距离存活率",(r.survival_probability*100).toFixed(3),"%"),ro("收缩后长度",r.contracted_length_m.toFixed(4),"m"),ro("β",r.beta.toFixed(5))]);
 export const reldynAdapter=makeAdapter("reldyn",["rest_energy_mev","potential_kv","initial_kinetic_mev","length_m","steps"],[["trajectory","能量轨迹"],["beta","速度 β"]],
  (r,m,T)=>m==="trajectory"?[{x:r.x_m,y:r.kinetic_mev,color:T.speed}]:[{x:r.x_m,y:r.beta,color:T.energy}],
- ["动能随位置增加","相对论速度随位置"],["x\\,/\\,\\text m","K\\,/\\,\\text{MeV}","x\\,/\\,\\text m","\\beta"],
+ ["动能 $K$ 随位置 $x$ 的变化","相对论速度 $\\beta$ 随位置 $x$ 的变化"],["x\\,/\\,\\text m","K\\,/\\,\\text{MeV}","x\\,/\\,\\text m","\\beta"],
  r=>[ro("末动能",r.final_kinetic_mev.toFixed(6),"MeV",true),ro("解析末动能",r.analytic_final_kinetic_mev.toFixed(6),"MeV"),ro("末速度 β",r.beta_final.toFixed(6)),ro("末γ",r.gamma_final.toFixed(5)),ro("末动量",r.final_momentum_mev_c.toFixed(5),"MeV/c"),ro("能量闭合相对误差",r.energy_balance_rel_error.toExponential(2))]);
 export const blackbodyAdapter=makeAdapter("blackbody",["temperature_k","wavelength_max_nm","samples"],[["spectrum","普朗克谱"],["temperatures","经典对照"]],
  (r,m,T)=>m==="spectrum"?[{x:r.wavelength_nm,y:r.spectral_exitance_w_m2_per_nm,color:T.speed},{x:r.wavelength_nm,y:r.rayleigh_jeans_w_m2_per_nm,color:T.external}]:[{x:r.wavelength_nm,y:r.spectral_exitance_w_m2_per_nm,color:T.speed},{x:r.wavelength_nm,y:r.rayleigh_jeans_w_m2_per_nm,color:T.external}],
@@ -48,9 +48,9 @@ const comptonBaseAdapter=makeAdapter("compton",["energy_kev","angle_deg"],[["shi
  r=>[ro("波长差 Δλ",r.lambda_shift_pm.toFixed(5),"pm",true),ro("散射光子能量",r.scattered_energy_kev.toFixed(4),"keV"),ro("电子反冲动能",r.electron_kinetic_kev.toFixed(4),"keV"),ro("电子反冲角",r.electron_recoil_angle_deg.toFixed(3),"°"),ro("散射波长",r.lambda_scattered_pm.toFixed(5),"pm"),ro("反冲动量",r.electron_momentum_kev_c.toFixed(4),"keV/c")]);
 export const comptonAdapter={...comptonBaseAdapter,charts(r:any,_s:any,T:any){
  const theta:number[]=r.angle_scan_deg;
- const shift={title:"康普顿波长差 Δλ",hint:"仅由 θ 决定，与 E 无关",series:[{x:theta,y:r.shift_scan_pm,color:T.energy,width:2.0,label:"$\\Delta\\lambda$"}],opts:{xLabel:"\\theta°",yLabel:"\\Delta\\lambda\\,/\\,\\text{pm}",legend:false,markerX:r.angle_deg,markerY:r.lambda_shift_pm}};
+ const shift={title:"康普顿波长差 $\\Delta\\lambda$",hint:"仅由 $\\theta$ 决定，与 $E$ 无关",series:[{x:theta,y:r.shift_scan_pm,color:T.energy,width:2.0,label:"$\\Delta\\lambda$"}],opts:{xLabel:"\\theta°",yLabel:"\\Delta\\lambda\\,/\\,\\text{pm}",legend:false,markerX:r.angle_deg,markerY:r.lambda_shift_pm}};
  const energy={title:"散射光子能量 $E^\\prime$",series:[{x:theta,y:r.scattered_energy_scan_kev,color:T.speed,width:2.0,label:"$E^\\prime$"}],opts:{xLabel:"\\theta°",yLabel:"E^\\prime\\,/\\,\\text{keV}",legend:false,markerX:r.angle_deg,markerY:r.scattered_energy_kev}};
- const recoil={title:"电子反冲角 φ",series:[{x:theta,y:r.recoil_angle_scan_deg,color:T.external,width:2.0,label:"$\\varphi$"}],opts:{xLabel:"\\theta°",yLabel:"\\phi°",legend:false,markerX:r.angle_deg,markerY:r.electron_recoil_angle_deg}};
+ const recoil={title:"电子反冲角 $\\varphi$",series:[{x:theta,y:r.recoil_angle_scan_deg,color:T.external,width:2.0,label:"$\\varphi$"}],opts:{xLabel:"\\theta°",yLabel:"\\phi°",legend:false,markerX:r.angle_deg,markerY:r.electron_recoil_angle_deg}};
  return [shift,energy,recoil] as any;
 }};
 export const bohrAdapter=makeAdapter("bohr",["n_low","n_max"],[["levels","能级图"],["spectrum","发射谱线"]],

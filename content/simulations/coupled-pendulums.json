@@ -93,7 +93,7 @@
         "theta1_deg": 15,
         "theta2_deg": 15
       },
-      "description": "两摆始终同相，频率为$\\omega_s$"
+      "description": "同相简正模，两摆同相，角频率 $\\omega_s$"
     },
     {
       "id": "anti-phase",
@@ -102,7 +102,7 @@
         "theta1_deg": 15,
         "theta2_deg": -15
       },
-      "description": "两摆始终反相，频率为$\\omega_a$"
+      "description": "反相简正模，两摆反相，角频率 $\\omega_a$"
     },
     {
       "id": "strong",
@@ -111,7 +111,7 @@
         "k": 6.0,
         "t_end": 10.0
       },
-      "description": "拍周期显著缩短"
+      "description": "耦合增强，拍周期显著缩短"
     },
     {
       "id": "damped",
@@ -120,7 +120,7 @@
         "damping": 0.05,
         "t_end": 16.0
       },
-      "description": "总能量与耗散能之和守恒"
+      "description": "含阻尼工况，总能量与耗散能之和守恒"
     },
     {
       "id": "moderate",
@@ -131,7 +131,7 @@
         "theta2_deg": 0,
         "t_end": 20.0
       },
-      "description": "在水平投影近似的有效范围内观察非线性失谐"
+      "description": "中等摆角，水平投影近似下观察非线性失谐"
     }
   ],
   "views": [
@@ -315,8 +315,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

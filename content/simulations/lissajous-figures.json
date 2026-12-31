@@ -87,7 +87,7 @@
         "phase_deg": 90,
         "amp_ratio": 1.0
       },
-      "description": "等幅正交时退化为圆"
+      "description": "等幅正交工况，轨迹退化为圆"
     },
     {
       "id": "one-two",
@@ -115,7 +115,7 @@
       "params": {
         "noise": 0.2
       },
-      "description": "检验频谱峰值识别是否仍给出 2:3"
+      "description": "强噪声工况，检验频谱峰值识别是否给出 $2:3$"
     }
   ],
   "views": [
@@ -260,8 +260,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

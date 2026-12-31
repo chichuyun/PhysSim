@@ -219,7 +219,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       return [
         {
           title: "转盘系加速度 $a^\\prime(t)$",
-          hint: "曲线随当前时刻延伸",
+          hint: "显示至当前时刻的演化曲线",
           series: revealSeries([{ x: res.t, y: aRot, color: "#9467bd", width: 1.7 }], upto),
           opts: {
             xLabel: "t\\,/\\,\\text{s}",
@@ -237,7 +237,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
         },
         {
           title: "转盘系速度 $v^\\prime(t)$",
-          hint: "曲线随当前时刻延伸",
+          hint: "显示至当前时刻的演化曲线",
           series: revealSeries([{ x: res.t, y: vRot, color: T.speed, width: 1.7 }], upto),
           opts: {
             xLabel: "t\\,/\\,\\text{s}",
@@ -255,7 +255,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
         },
         {
           title: "转盘系轨迹 $(x^\\prime,\\ y^\\prime)$",
-          hint: "轨迹随当前时刻延伸",
+          hint: "显示至当前时刻的轨迹",
           series: [
             ...rotReveal,
             { x: res.turntable_ax, y: res.turntable_ay, color: T.muted, width: 1.3, dash: true, label: "惯性系直线" },
@@ -295,7 +295,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
     return [
       {
         title: "车厢摆角 $\\theta(t)$",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: thetaDeg, color: T.speed, width: 1.7 }], upto),
         opts: {
           xLabel: "t\\,/\\,\\text{s}",
@@ -313,7 +313,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       },
       {
         title: "摆球加速度 $a(t)$",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: bobAccel, color: "#9467bd", width: 1.7 }], upto),
         opts: {
           xLabel: "t\\,/\\,\\text{s}",
@@ -328,7 +328,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       },
       {
         title: "车厢速度 $v(t)$",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: vCart, color: T.external, width: 1.7 }], upto),
         opts: {
           xLabel: "t\\,/\\,\\text{s}",
@@ -346,7 +346,7 @@ export const inertialAdapter: ViewAdapter<InertialResult> = {
       },
       {
         title: "车厢位移 $x(t)$",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: res.cart_x, color: "#2ca02c", width: 1.7 }], upto),
         opts: {
           xLabel: "t\\,/\\,\\text{s}",

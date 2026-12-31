@@ -43,7 +43,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "b=10 M",
+      "label": "$b=10\\,M$",
       "params": {
         "impact_b": 10,
         "max_phi_deg": 720,
@@ -52,14 +52,14 @@
     },
     {
       "id": "weak",
-      "label": "弱场 b=30 M",
+      "label": "弱场 $b=30\\,M$",
       "params": {
         "impact_b": 30
       }
     },
     {
       "id": "strong",
-      "label": "强场 b=5.21 M",
+      "label": "强场 $b=5.21\\,M$",
       "params": {
         "impact_b": 5.21,
         "max_phi_deg": 1080,
@@ -68,14 +68,14 @@
     },
     {
       "id": "capture",
-      "label": "低于临界 b=5.19 M 被捕获",
+      "label": "低于临界 $b=5.19\\,M$ 被捕获",
       "params": {
         "impact_b": 5.19
       }
     },
     {
       "id": "photon",
-      "label": "近临界多圈 b=5.201 M",
+      "label": "近临界多圈 $b=5.201\\,M$",
       "params": {
         "impact_b": 5.201,
         "max_phi_deg": 1440,
@@ -216,8 +216,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

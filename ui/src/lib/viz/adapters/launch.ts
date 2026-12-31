@@ -62,7 +62,7 @@ export function launchCharts(res: AirdropResult, frac: number, T: VizTheme): [Ch
   return [
     {
       title: "高度 - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: t, y, color: T.speed, width: 4, alpha: 0.2 },
         { x: xs, y: y.slice(0, upto), color: T.speed, width: 1.8 },
@@ -81,7 +81,7 @@ export function launchCharts(res: AirdropResult, frac: number, T: VizTheme): [Ch
     },
     {
       title: "速率 - 时间",
-      hint: "曲线随当前时刻延伸",
+      hint: "显示至当前时刻的演化曲线",
       series: [
         { x: t, y: v, color: T.external, width: 4, alpha: 0.2 },
         { x: xs, y: v.slice(0, upto), color: T.external, width: 1.8 },

@@ -122,13 +122,13 @@ export const dampedAdapter: ViewAdapter<DampedResult> = {
     return [
       {
         title: "位移-时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: res.x, color: T.speed, width: 1.7 }], idx + 1),
         opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "x\\,/\\,\\text{m}", legend: false, markerX: res.t[idx], pad: { l: 78 } },
       },
       {
         title: "能量演化 $E/E_0$ 与耗散",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([
           { x: res.t, y: res.energy.map((v) => v / e0), color: T.speed, width: 1.6, label: "$E/E_0$" },
           { x: res.t, y: res.ediss.map((v) => v / e0), color: T.external, width: 1.6, label: "$E_{\\text{diss}}/E_0$" },

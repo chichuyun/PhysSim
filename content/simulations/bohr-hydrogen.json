@@ -52,7 +52,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "巴尔末系 n=2，到8",
+      "label": "巴尔末系 $n=2$，至 $n=8$",
       "params": {
         "n_low": 2,
         "n_max": 8,
@@ -62,7 +62,7 @@
     },
     {
       "id": "lyman",
-      "label": "赖曼系 n=1",
+      "label": "赖曼系 $n=1$",
       "params": {
         "n_low": 1,
         "n_max": 8
@@ -70,7 +70,7 @@
     },
     {
       "id": "paschen",
-      "label": "帕邢系 n=3",
+      "label": "帕邢系 $n=3$",
       "params": {
         "n_low": 3,
         "n_max": 10
@@ -78,7 +78,7 @@
     },
     {
       "id": "balmer-more",
-      "label": "巴尔末到12",
+      "label": "巴尔末系至 $n=12$",
       "params": {
         "n_low": 2,
         "n_max": 12,
@@ -87,7 +87,7 @@
     },
     {
       "id": "bracket",
-      "label": "布拉开系 n=4",
+      "label": "布拉开系 $n=4$",
       "params": {
         "n_low": 4,
         "n_max": 12
@@ -95,7 +95,7 @@
     },
     {
       "id": "high",
-      "label": "高激发到15",
+      "label": "高激发至 $n=15$",
       "params": {
         "n_low": 2,
         "n_max": 15
@@ -238,8 +238,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

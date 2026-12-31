@@ -52,7 +52,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "空气劈尖 α=30″，n=1.00",
+      "label": "空气劈尖 $\\alpha=30^{\\prime\\prime}$，$n=1.00$",
       "params": {
         "wavelength_nm": 589.3,
         "wedge_angle_arcsec": 30,
@@ -62,35 +62,35 @@
     },
     {
       "id": "water",
-      "label": "水膜 n=1.33",
+      "label": "水膜 $n=1.33$",
       "params": {
         "medium_n": 1.33
       }
     },
     {
       "id": "oil",
-      "label": "油膜 n=1.50",
+      "label": "油膜 $n=1.50$",
       "params": {
         "medium_n": 1.5
       }
     },
     {
       "id": "steep",
-      "label": "更大劈尖角 90″",
+      "label": "更大劈尖角 $90^{\\prime\\prime}$",
       "params": {
         "wedge_angle_arcsec": 90
       }
     },
     {
       "id": "shallower",
-      "label": "更小劈尖角 15″",
+      "label": "更小劈尖角 $15^{\\prime\\prime}$",
       "params": {
         "wedge_angle_arcsec": 15
       }
     },
     {
       "id": "green",
-      "label": "绿光546 nm",
+      "label": "绿光 $546\\ \\text{nm}$",
       "params": {
         "wavelength_nm": 546
       }
@@ -219,9 +219,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Three.js / WebGL",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

@@ -61,36 +61,36 @@
   "presets": [
     {
       "id": "transitional",
-      "label": "过渡区 Kn=0.3",
+      "label": "过渡区 $\\text{Kn}=0.3$",
       "params": {
         "kn": 0.3,
         "mach": 0.6
       },
-      "description": "默认算例，碰撞与壁面效应并存"
+      "description": "过渡区工况，分子碰撞与壁面效应并存"
     },
     {
       "id": "dense",
-      "label": "较密 Kn=0.1",
+      "label": "较密 $\\text{Kn}=0.1$",
       "params": {
         "kn": 0.1
       },
-      "description": "碰撞频率高，绕流减速更明显"
+      "description": "分子数密度提高，碰撞频率升高，绕流减速增强"
     },
     {
       "id": "free",
-      "label": "近自由分子流 Kn=2",
+      "label": "近自由分子流 $\\text{Kn}=2$",
       "params": {
         "kn": 2.0
       },
-      "description": "碰撞稀少，分子近似直线绕行"
+      "description": "近自由分子流工况，碰撞稀少，分子近似直线绕行"
     },
     {
       "id": "fast",
-      "label": "较高马赫数 M=1.2",
+      "label": "较高马赫数 $M=1.2$",
       "params": {
         "mach": 1.2
       },
-      "description": "来流惯性增强，尾流拉长"
+      "description": "来流马赫数升高，惯性增强，尾流长度增大"
     },
     {
       "id": "hot",
@@ -98,7 +98,7 @@
       "params": {
         "temp_inf_k": 600
       },
-      "description": "分子热运动与声速增大"
+      "description": "温度升高，分子热运动速率与声速增大"
     }
   ],
   "views": [
@@ -246,8 +246,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

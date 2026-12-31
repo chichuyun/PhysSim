@@ -72,7 +72,7 @@
       "params": {
         "zeta": 0.0
       },
-      "description": "机械能守恒，周期为$T_0$"
+      "description": "无阻尼工况，机械能守恒，周期 $T_0$"
     },
     {
       "id": "critical",
@@ -80,7 +80,7 @@
       "params": {
         "zeta": 1.0
       },
-      "description": "不振荡且回到平衡最快"
+      "description": "临界阻尼工况，不振荡并最快返回平衡位置"
     },
     {
       "id": "over",
@@ -88,7 +88,7 @@
       "params": {
         "zeta": 2.0
       },
-      "description": "缓慢的非振荡衰减"
+      "description": "过阻尼工况，非振荡缓慢衰减"
     },
     {
       "id": "light",
@@ -97,7 +97,7 @@
         "zeta": 0.05,
         "t_end": 20.0
       },
-      "description": "振幅包络按指数衰减"
+      "description": "弱阻尼工况，振幅包络按指数衰减"
     }
   ],
   "views": [
@@ -254,8 +254,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

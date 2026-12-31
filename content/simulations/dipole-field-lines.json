@@ -148,7 +148,7 @@
       "params": {
         "separation_mm": 8
       },
-      "description": "偶极矩增大，场线更长"
+      "description": "电荷间距增大，偶极矩增大，场线范围扩展"
     },
     {
       "id": "more-lines",
@@ -156,7 +156,7 @@
       "params": {
         "n_lines": 36
       },
-      "description": "采样更密"
+      "description": "场线数量增加，采样更密"
     },
     {
       "id": "precise-gauss",
@@ -164,7 +164,7 @@
       "params": {
         "gauss_samples": 8000
       },
-      "description": "更密球面积分"
+      "description": "高斯球面积分点数增加，通量统计更密"
     },
     {
       "id": "hot-charge",
@@ -172,7 +172,7 @@
       "params": {
         "charge_nc": 12
       },
-      "description": "电通量同倍放大，归一化结论不变"
+      "description": "电荷量增大，电通量同倍放大，归一化结论不变"
     }
   ],
   "views": [
@@ -302,8 +302,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

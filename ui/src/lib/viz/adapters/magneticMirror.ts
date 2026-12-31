@@ -144,9 +144,9 @@ export const magneticMirrorAdapter: ViewAdapter<MirrorResult> = {
     const orbit = [{ x: r.x_mm, y: r.y_mm, color: T.speed, width: 1.7 }];
     const pad = { l: 50, r: 12, t: 12, b: 50 };
     return [
-      { title: "磁场中质子 z 方向反弹", hint: "曲线随当前时刻延伸", series: revealSeries(z, upto), opts: { xLabel: "t\\,/\\,\\text{\\mu s}", yLabel: "z\\,/\\,\\text{mm}", legend: false, markerX: r.time_us[idx], xMin: 0, xMax: 30, tickCount: 4, pad } },
-      { title: "横向回旋坐标", hint: "曲线随当前时刻延伸", series: revealSeries(xy, upto), opts: { xLabel: "t\\,/\\,\\text{\\mu s}", yLabel: "x,\\,y\\,/\\,\\text{mm}", legend: true, markerX: r.time_us[idx], xMin: 0, xMax: 30, tickCount: 4, legendPos: "tl", pad: { l: 50, r: 12, t: 34, b: 50 } } },
-      { title: "x-y 回旋轨迹", hint: "曲线随当前时刻延伸", series: revealSeries(orbit, upto), opts: { xLabel: "x\\,/\\,\\text{mm}", yLabel: "y\\,/\\,\\text{mm}", legend: false, markerX: r.x_mm[idx], markerY: r.y_mm[idx], equalAxis: true, tickCount: 4, pad: { l: 56, r: 12, t: 12, b: 50 } } },
+      { title: "磁场中质子 z 方向反弹", hint: "显示至当前时刻的演化曲线", series: revealSeries(z, upto), opts: { xLabel: "t\\,/\\,\\text{\\mu s}", yLabel: "z\\,/\\,\\text{mm}", legend: false, markerX: r.time_us[idx], xMin: 0, xMax: 30, tickCount: 4, pad } },
+      { title: "横向回旋坐标", hint: "显示至当前时刻的演化曲线", series: revealSeries(xy, upto), opts: { xLabel: "t\\,/\\,\\text{\\mu s}", yLabel: "x,\\,y\\,/\\,\\text{mm}", legend: true, markerX: r.time_us[idx], xMin: 0, xMax: 30, tickCount: 4, legendPos: "tl", pad: { l: 50, r: 12, t: 34, b: 50 } } },
+      { title: "$x$-$y$ 回旋轨迹", hint: "显示至当前时刻的演化曲线", series: revealSeries(orbit, upto), opts: { xLabel: "x\\,/\\,\\text{mm}", yLabel: "y\\,/\\,\\text{mm}", legend: false, markerX: r.x_mm[idx], markerY: r.y_mm[idx], equalAxis: true, tickCount: 4, pad: { l: 56, r: 12, t: 12, b: 50 } } },
     ];
   },
   readouts(r) {

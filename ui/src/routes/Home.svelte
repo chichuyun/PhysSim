@@ -40,9 +40,6 @@
     <div class="intro">
       <div class="eyebrow">课程物理仿真 | 共 {catalog.chapters.length} 章 | {catalog.total} 个</div>
       <h2>选择章节</h2>
-      <p class="muted">
-        每个章节包含一组同主题的互动实验。进入章节后点击实验卡片即可开始；已接入 {integrated} / {catalog.total} 个。
-      </p>
     </div>
     <div class="stats">
       <div class="stat">
@@ -121,13 +118,6 @@
     line-height: 1.2;
     font-weight: var(--font-weight-h1);
     margin-bottom: 6px;
-  }
-
-  .intro p {
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.6;
-    max-width: 780px;
   }
 
   .stats {
@@ -325,7 +315,6 @@
   }
 
   @media (max-height: 760px) {
-    .intro p,
     .kp {
       display: none;
     }

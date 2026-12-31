@@ -67,56 +67,56 @@
         "atoms": 1,
         "molecules": 4000
       },
-      "description": "3 个平动自由度，C_V=3R/2，γ=5/3"
+      "description": "单原子分子，$3$ 个平动自由度，$C_V=3R\\!/\\!2$，$\\gamma=5\\!/\\!3$"
     },
     {
       "id": "o2",
-      "label": "O$_2$ 氧（双原子）",
+      "label": "$\\text{O}_2$ 氧（双原子）",
       "params": {
         "dof": 5,
         "atoms": 2,
         "molecules": 4000
       },
-      "description": "3 平动+2 转动，i=5"
+      "description": "直线分子，$3$ 个平动自由度与 $2$ 个转动自由度，$i=5$"
     },
     {
       "id": "co2",
-      "label": "CO$_2$ 二氧化碳（直线三原子）",
+      "label": "$\\text{CO}_2$ 二氧化碳（直线三原子）",
       "params": {
         "dof": 5,
         "atoms": 3,
         "molecules": 4000
       },
-      "description": "直线分子：3 平动+2 转动，i=5"
+      "description": "直线三原子分子，$3$ 个平动自由度与 $2$ 个转动自由度，$i=5$"
     },
     {
       "id": "nh3",
-      "label": "NH$_3$ 氨（三角锥四原子）",
+      "label": "$\\text{NH}_3$ 氨（三角锥四原子）",
       "params": {
         "dof": 6,
         "atoms": 4,
         "molecules": 4000
       },
-      "description": "非线性分子：3 平动+3 转动，i=6"
+      "description": "非线性四原子分子，$3$ 个平动自由度与 $3$ 个转动自由度，$i=6$"
     },
     {
       "id": "ch4",
-      "label": "CH$_4$ 甲烷（正四面体五原子）",
+      "label": "$\\text{CH}_4$ 甲烷（正四面体五原子）",
       "params": {
         "dof": 6,
         "atoms": 5,
         "molecules": 4000
       },
-      "description": "非线性五原子分子：3 平动+3 转动，i=6"
+      "description": "正四面体五原子分子，$3$ 个平动自由度与 $3$ 个转动自由度，$i=6$"
     },
     {
       "id": "vibration",
-      "label": "含一个振动模 i=7",
+      "label": "含一个振动模 $i=7$",
       "params": {
         "dof": 7,
         "atoms": 2
       },
-      "description": "经典振动模再贡献两个二次自由度"
+      "description": "含一个经典振动模，增加 $2$ 个二次自由度"
     },
     {
       "id": "precise",
@@ -126,7 +126,7 @@
         "dof": 5,
         "atoms": 2
       },
-      "description": "减小蒙特卡洛均值误差"
+      "description": "统计样本增加，蒙特卡洛均值误差减小"
     }
   ],
   "views": [
@@ -287,8 +287,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

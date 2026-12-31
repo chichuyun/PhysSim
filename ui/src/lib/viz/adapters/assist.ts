@@ -101,25 +101,25 @@ export const assistAdapter: ViewAdapter<AssistResult> = {
     return [
       {
         title: "探测器速度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: speed, color: T.speed, width: 1.8 }], upto),
         opts: { ...axis, yLabel: "v\\,/\\,\\text{km/s}", markerX: res.t[idx] },
       },
       {
         title: "探测器相对日心的 $\\Delta v$ - 时间",
-        hint: "按木星轨道半径折算的日心速度增量",
+        hint: "按木星轨道半径 $r_{\\text{J}}$ 折算的日心速度增量 $\\Delta v$",
         series: revealSeries([{ x: res.t, y: dvHelio, color: T.energy ?? T.external, width: 1.8 }], upto),
         opts: { ...axis, yLabel: "\\Delta v\\,/\\,\\text{km/s}", markerX: res.t[idx] },
       },
       {
         title: "探测器日心距离 $r(t)$",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: rHelio, color: T.speed, width: 1.8 }], upto),
         opts: { ...axis, yLabel: "r\\,/\\,\\text{AU}", markerX: res.t[idx] },
       },
       {
         title: "探测器与木星的距离(对数)",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: dPlanet, color: T.external, width: 1.8 }], upto),
         opts: { ...axis, yLabel: "d\\,/\\,\\text{AU}", logY: true, markerX: res.t[idx] },
       },

@@ -56,7 +56,7 @@
       "params": {
         "a_cart": 0.0
       },
-      "description": "摆线竖直,惯性定律的直接体现"
+      "description": "无加速度工况，摆线竖直，符合惯性定律"
     },
     {
       "id": "fast-turn",
@@ -64,7 +64,7 @@
       "params": {
         "omega": 3.0
       },
-      "description": "转盘系轨迹卷绕更紧"
+      "description": "转盘转速升高，转盘系轨迹卷绕更紧"
     },
     {
       "id": "strong-cart",
@@ -72,7 +72,7 @@
       "params": {
         "a_cart": 8.0
       },
-      "description": "平衡偏角约$-39^\\circ$"
+      "description": "车厢急加速，平衡偏角约 $-39°$"
     }
   ],
   "views": [
@@ -208,8 +208,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

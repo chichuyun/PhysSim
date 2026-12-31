@@ -73,19 +73,19 @@ export const rotationAdapter: ViewAdapter<RotationResult> = {
     return [
       {
         title: "角加速度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: t, y: res.alpha, color: T.energy ?? T.external, width: 1.8 }], upto),
         opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "\\alpha\\,/\\,(\\text{rad/s}^2)", legend: false, markerX: t[idx], pad: { l: 78 } },
       },
       {
         title: "角速度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: t, y: res.omega, color: T.speed, width: 1.8 }], upto),
         opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "\\omega\\,/\\,(\\text{rad/s})", legend: false, markerX: t[idx], pad: { l: 78 } },
       },
       {
         title: "转动动能 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: t, y: res.ek, color: T.external, width: 1.8 }], upto),
         opts: { xLabel: "t\\,/\\,\\text{s}", yLabel: "E_k\\,/\\,\\text{J}", legend: false, markerX: t[idx], pad: { l: 78 } },
       },

@@ -529,7 +529,7 @@ export const hardSphereAdapter: ViewAdapter<HardSphereResult> = {
     return [
       {
         title: `速度分布演化（${name} 理论）`,
-        hint: "直方图随当前时刻更新",
+        hint: "当前时刻的速率直方图",
         series: [
           { x: r.bins, y: hist, color: T.speed, width: 1.8, label: "碰撞模拟" },
           { x: r.bins, y: theory, color: T.external, width: 1.7, dash: true, label: `理论 ${name}` },
@@ -537,7 +537,7 @@ export const hardSphereAdapter: ViewAdapter<HardSphereResult> = {
         opts: { xLabel: "v\\,/\\,(\\text{m/s})", yLabel: "\\text{pdf}", legend: true, legendScale: 0.9, legendPos: "tr", yMin: 0 },
       },
       {
-        title: "平均速率随碰撞趋向 Maxwell 理论值",
+        title: "平均速率 $\\bar{v}$ 随碰撞趋于 Maxwell 理论值",
         series: [
           { x: r.times_us, y: r.mean_speed, color: T.speed, width: 1.8, label: "$\\text{模拟}\\ \\langle v\\rangle$" },
           { x: r.times_us, y: r.times_us.map(() => r.theory_mean), color: T.external, width: 1.5, dash: true, label: "三维 Maxwell" },

@@ -955,8 +955,8 @@ export const reldynAdapter: ViewAdapter<any> = {
     const upto = Math.max(2, idx + 1);
     const pad = { l: 72, r: 16, t: 14, b: 54 };
     return [
-      { title: "动能随位置增加", hint: "曲线随粒子前进延伸", series: revealSeries([{ x: r.x_m, y: r.kinetic_mev, color: T.speed, width: 1.7 }], upto), opts: { xLabel: "x\\,/\\,\\text m", yLabel: "K\\,/\\,\\text{MeV}", legend: false, markerX: r.x_m[idx], markerY: r.kinetic_mev[idx], xMin: 0, xMax: r.length_m, pad } },
-      { title: "相对论速度随位置", hint: "曲线随粒子前进延伸", series: revealSeries([{ x: r.x_m, y: r.beta, color: T.energy, width: 1.7 }], upto), opts: { xLabel: "x\\,/\\,\\text m", yLabel: "\\beta", legend: false, markerX: r.x_m[idx], markerY: r.beta[idx], xMin: 0, xMax: r.length_m, pad } },
+      { title: "动能 $K$ 随位置 $x$ 的变化", hint: "显示至粒子当前位置的曲线", series: revealSeries([{ x: r.x_m, y: r.kinetic_mev, color: T.speed, width: 1.7 }], upto), opts: { xLabel: "x\\,/\\,\\text m", yLabel: "K\\,/\\,\\text{MeV}", legend: false, markerX: r.x_m[idx], markerY: r.kinetic_mev[idx], xMin: 0, xMax: r.length_m, pad } },
+      { title: "相对论速度 $\\beta$ 随位置 $x$ 的变化", hint: "显示至粒子当前位置的曲线", series: revealSeries([{ x: r.x_m, y: r.beta, color: T.energy, width: 1.7 }], upto), opts: { xLabel: "x\\,/\\,\\text m", yLabel: "\\beta", legend: false, markerX: r.x_m[idx], markerY: r.beta[idx], xMin: 0, xMax: r.length_m, pad } },
     ] as any;
   },
 };
@@ -1107,7 +1107,7 @@ export const lensingAdapter: ViewAdapter<any> = {
     ctx.restore();
 
     // ---- Right-top: interactive drawing pad with clear/confirm buttons.
-    drawStageMath(ctx, "\\text{① 在框内按住鼠标绘制源图形}", rx + 14, ty + 21, { size: 12.5, color: "#fde68a", baseline: "middle" });
+    drawStageMath(ctx, "\\text{① 源图形}", rx + 14, ty + 21, { size: 12.5, color: "#fde68a", baseline: "middle" });
     const btnClear = { x: rx + rw - 134, y: ty + 8, w: 54, h: 24 };
     const btnConfirm = { x: rx + rw - 72, y: ty + 8, w: 60, h: 24 };
     st.btnClear = btnClear; st.btnConfirm = btnConfirm;
@@ -1163,9 +1163,6 @@ export const lensingAdapter: ViewAdapter<any> = {
       ctx.beginPath(); ctx.moveTo(hp[0] - 9, hp[1]); ctx.lineTo(hp[0] + 9, hp[1]); ctx.moveTo(hp[0], hp[1] - 9); ctx.lineTo(hp[0], hp[1] + 9); ctx.stroke();
       ctx.restore();
     }
-    if (showDefault) drawStageMath(ctx, "\\text{默认源图形：五角星（可多次绘制，逐笔保留）}", pad.x + 10, pad.y + pad.h - 10, { size: 10.5, color: "#94a3b8", align: "left", baseline: "bottom" });
-    if (st.committedStrokes && st.committedStrokes.length === 0 && st.strokes.length === 0) drawStageMath(ctx, "\\text{已清除图形，请重新绘制后点击确认}", pad.x + pad.w - 10, pad.y + pad.h - 10, { size: 10.5, color: "#94a3b8", align: "right", baseline: "bottom" });
-
     // ---- Right-bottom: lensed image computed with point-mass lens equation.
     drawStageMath(ctx, "\\text{② 引力透镜成像结果}", rx + 14, by + 21, { size: 12.5, color: "#bae6fd", baseline: "middle" });
     const ipad: LensPad = { x: rx + 20, y: by + 38, w: rw - 40, h: bh - 52 };
@@ -1192,7 +1189,6 @@ export const lensingAdapter: ViewAdapter<any> = {
     const resultStrokes: Array<Array<[number, number]>> = st.committedStrokes !== null
       ? st.committedStrokes
       : [defaultLensShape()];
-    if (resultStrokes.length === 0) drawStageMath(ctx, "\\text{请在上方画图并点击确认}", icx, icy, { size: 12, color: "#64748b", align: "center", baseline: "middle" });
     for (const sign of [1, -1]) {
       for (const stroke of resultStrokes) {
         if (stroke.length < 2) continue;
@@ -1227,8 +1223,8 @@ export const lensingAdapter: ViewAdapter<any> = {
     const defl = [{ x: r.scan_b, y: r.scan_deflection_deg, color: T.energy, width: 1.7 }];
     const ib = Math.max(0, Math.min(r.scan_b.length - 1, Math.floor(f * (r.scan_b.length - 1))));
     return [
-      { title: "史瓦西光线轨迹", hint: "光线轨迹随积分推进", series: revealSeries(ray, upto), opts: { xLabel: "x\\,/\\,M", yLabel: "y\\,/\\,M", legend: false, markerX: r.trace_x[upto - 1], markerY: r.trace_y[upto - 1] } },
-      { title: "偏折角随碰撞参数", hint: "曲线随碰撞参数扫描延伸", series: revealScan(defl, f), opts: { xLabel: "b\\,/\\,M", yLabel: "\\alpha°", legend: false, markerX: r.scan_b[ib], markerY: r.scan_deflection_deg[ib] } },
+      { title: "史瓦西光线轨迹", hint: "显示至当前积分步的光线轨迹", series: revealSeries(ray, upto), opts: { xLabel: "x\\,/\\,M", yLabel: "y\\,/\\,M", legend: false, markerX: r.trace_x[upto - 1], markerY: r.trace_y[upto - 1] } },
+      { title: "偏折角随碰撞参数", hint: "显示至当前碰撞参数 $b$ 的曲线", series: revealScan(defl, f), opts: { xLabel: "b\\,/\\,M", yLabel: "\\alpha°", legend: false, markerX: r.scan_b[ib], markerY: r.scan_deflection_deg[ib] } },
     ] as any;
   },
 };

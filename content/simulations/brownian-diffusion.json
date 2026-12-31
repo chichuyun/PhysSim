@@ -83,7 +83,7 @@
       "params": {
         "temp_k": 330
       },
-      "description": "$D$随$T$线性增大"
+      "description": "扩散系数 $D$ 随温度 $T$ 线性增大"
     },
     {
       "id": "larger-particle",
@@ -91,7 +91,7 @@
       "params": {
         "radius_um": 1.0
       },
-      "description": "$D$约减半"
+      "description": "扩散系数 $D$ 约减半"
     },
     {
       "id": "viscous",
@@ -99,7 +99,7 @@
       "params": {
         "eta_mpa_s": 1.8
       },
-      "description": "$D$约减半"
+      "description": "扩散系数 $D$ 约减半"
     }
   ],
   "views": [
@@ -247,8 +247,10 @@
       ],
       "implementation": [
         "phys-core 0.1.0",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Tauri 2.13.1",
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

@@ -92,7 +92,7 @@
       "params": {
         "f_ext": 0.0
       },
-      "description": "动量守恒,总能量守恒,弹簧做内力功"
+      "description": "自由系统，动量与总能量守恒，弹簧力为内力"
     },
     {
       "id": "external",
@@ -100,7 +100,7 @@
       "params": {
         "f_ext": 3.0
       },
-      "description": "质心匀加速;$W_{\\text{ext}}$等于机械能增量"
+      "description": "受恒定外力，质心匀加速，$W_{\\text{ext}}$ 等于机械能增量"
     },
     {
       "id": "no-stretch",
@@ -108,7 +108,7 @@
       "params": {
         "v2_0": 0.0
       },
-      "description": "两质点同速,弹簧保持原长"
+      "description": "两质点相对静止，速度相同，弹簧保持原长"
     },
     {
       "id": "light-m1",
@@ -116,7 +116,7 @@
       "params": {
         "m1": 0.5
       },
-      "description": "质心更靠近$m_2$"
+      "description": "质点 $m_1$ 质量较小，质心更靠近 $m_2$"
     }
   ],
   "views": [
@@ -281,8 +281,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

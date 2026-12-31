@@ -127,7 +127,7 @@ export const dropletAdapter: ViewAdapter<DropletResult> = {
       { x: xs.slice(0, i1 + 1), y: scaled.slice(0, i1 + 1), color: T.speed, width: 1.8 },
     ];
     return [{
-      title: "液滴偏转轨迹", hint: "电压实时扫描",
+      title: "液滴偏转轨迹", hint: "按电压扫描的偏转轨迹",
       series,
       opts: { xLabel: "x\\,/\\,\\text{mm}", yLabel: "y\\,/\\,\\text{mm}", legend: false, xMin: 0, xMax: xTot, yMin: -yMax, yMax, markerX: xs[i1], textSize: 15, pad: { l: 58, r: 16, t: 10, b: 42 } },
     }] as any;

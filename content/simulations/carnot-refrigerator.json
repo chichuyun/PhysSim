@@ -79,7 +79,7 @@
         "loss_fraction": 0,
         "samples": 600
       },
-      "description": "η=50%，COP_c=1，COP_h=2"
+      "description": "热效率 $\\eta=50\\%$，制冷系数 $\\text{COP}_c=1$，热泵系数 $\\text{COP}_h=2$"
     },
     {
       "id": "hot",
@@ -88,7 +88,7 @@
         "t_hot_k": 900,
         "t_cold_k": 300
       },
-      "description": "效率提高到 66.7%"
+      "description": "高温热源升温，效率升至 $66.7\\%$"
     },
     {
       "id": "deep",
@@ -97,7 +97,7 @@
         "t_hot_k": 600,
         "t_cold_k": 250
       },
-      "description": "制冷系数与热泵收益提高"
+      "description": "热汇温度降低，制冷系数与热泵收益提高"
     },
     {
       "id": "irrev",
@@ -105,7 +105,7 @@
       "params": {
         "loss_fraction": 0.3
       },
-      "description": "效率降为 35%，熵产生大于零"
+      "description": "存在不可逆损失，效率降至 $35\\%$，熵产生大于零"
     },
     {
       "id": "fridge",
@@ -115,7 +115,7 @@
         "t_cold_k": 300,
         "loss_fraction": 0.1
       },
-      "description": "COP_c≈1.35，注意泵功方向"
+      "description": "$\\text{COP}_c\\approx 1.35$，泵功方向与热流方向相反"
     }
   ],
   "views": [
@@ -276,8 +276,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

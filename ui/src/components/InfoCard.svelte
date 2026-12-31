@@ -357,12 +357,10 @@
       <button
         class="export-pdf"
         type="button"
-        title="按 A4 单页打印信息卡(在打印对话框中选择“另存为 PDF”)"
         onclick={() => window.print()}
       >
         导出信息卡 PDF
       </button>
-      <span class="export-hint">A4 单页 | 含公式与结果图</span>
   </div>
 </aside>
 
@@ -858,11 +856,6 @@
 
   .export-pdf:hover {
     background: var(--color-surface-soft);
-  }
-
-  .export-hint {
-    font-size: var(--font-size-meta);
-    color: var(--color-muted);
   }
 
   .modal {

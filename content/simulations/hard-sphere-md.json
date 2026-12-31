@@ -85,7 +85,7 @@
         "particles": 200,
         "collisions": 1200
       },
-      "description": "压强接近理想值；默认 200 个硬球"
+      "description": "稀薄三维气体工况，压强接近理想气体值；默认 $200$ 个硬球"
     },
     {
       "id": "moderate",
@@ -93,7 +93,7 @@
       "params": {
         "packing_fraction": 0.1
       },
-      "description": "有限尺度关联使压强高于理想气体"
+      "description": "中等密度工况，有限尺度关联使压强高于理想气体值"
     },
     {
       "id": "dense",
@@ -102,7 +102,7 @@
         "packing_fraction": 0.2,
         "collisions": 2000
       },
-      "description": "分子排斥关联更强"
+      "description": "高填充率工况，分子排斥关联增强"
     },
     {
       "id": "hot",
@@ -110,7 +110,7 @@
       "params": {
         "temperature_k": 600
       },
-      "description": "速率增大，碰撞更频繁但状态方程不变"
+      "description": "温度升高，速率增大，碰撞频率升高，状态方程不变"
     },
     {
       "id": "small",
@@ -119,7 +119,7 @@
         "particles": 16,
         "collisions": 800
       },
-      "description": "统计涨落更大"
+      "description": "粒子数减少，统计涨落增大"
     }
   ],
   "views": [
@@ -331,8 +331,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Three.js WebGL"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

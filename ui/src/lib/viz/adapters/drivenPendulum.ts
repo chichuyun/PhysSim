@@ -174,7 +174,7 @@ export const drivenPendulumAdapter: ViewAdapter<DrivenPendulumResult> = {
       const angleAxis = symIntegerAxis(Math.max(0.1, ...res.theta.map(Math.abs)));
       const omegaChart = {
         title: "角速度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: kin.omega, color: T.speed, width: 1.5 }], upTo),
         opts: {
           xLabel: "t\\,/\\,\\text{s}",
@@ -190,7 +190,7 @@ export const drivenPendulumAdapter: ViewAdapter<DrivenPendulumResult> = {
       };
       const angleChart = {
         title: "角度 - 时间",
-        hint: "曲线随当前时刻延伸",
+        hint: "显示至当前时刻的演化曲线",
         series: revealSeries([{ x: res.t, y: res.theta, color: T.speed, width: 1.5 }], upTo),
         opts: {
           xLabel: "t\\,/\\,\\text{s}",

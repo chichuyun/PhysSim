@@ -114,8 +114,8 @@ export const imageChargeAdapter: ViewAdapter<ImageChargeResult> = {
     const seq = [{ x, y: s, color: T.speed, width: 1.8 }];
     const seq2 = [{ x: hx, y: ff, color: "#9467bd", width: 1.8 }];
     return [
-      { title: "接地平面感应面电荷密度", hint: "曲线随扫描推进", series: revealScan(seq, state.frac), opts: { xLabel: "x\\,/\\,\\text{mm}", yLabel: "\\sigma\\,/\\,(\\text{nC/m}^{2})", legend: false, markerX: x[ix] } },
-      { title: "镜像吸引力随高度的平方反比", hint: "曲线随高度扫描延伸", series: revealScan(seq2, state.frac), opts: { xLabel: "d\\,/\\,\\text{mm}", yLabel: "F\\,/\\,\\text{N}", legend: false, markerX: hx[Math.min(hx.length - 1, Math.floor(state.frac * (hx.length - 1)))], markerY: res.image_force_n } },
+      { title: "接地平面感应面电荷密度", hint: "显示至当前扫描点的曲线", series: revealScan(seq, state.frac), opts: { xLabel: "x\\,/\\,\\text{mm}", yLabel: "\\sigma\\,/\\,(\\text{nC/m}^{2})", legend: false, markerX: x[ix] } },
+      { title: "镜像吸引力 $F$ 随高度 $d$ 的变化", hint: "显示至当前高度的曲线", series: revealScan(seq2, state.frac), opts: { xLabel: "d\\,/\\,\\text{mm}", yLabel: "F\\,/\\,\\text{N}", legend: false, markerX: hx[Math.min(hx.length - 1, Math.floor(state.frac * (hx.length - 1)))], markerY: res.image_force_n } },
     ];
   },
   readouts(res) {

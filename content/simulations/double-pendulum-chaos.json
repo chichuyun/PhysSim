@@ -92,7 +92,7 @@
         "theta1_deg": 4,
         "theta2_deg": 4
       },
-      "description": "$\\lambda<0.35$,规则运动"
+      "description": "小振幅工况，最大 Lyapunov 指数 $\\lambda<0.35$，运动规则"
     },
     {
       "id": "swing-150",
@@ -116,7 +116,7 @@
         "theta1_deg": 120,
         "theta2_deg": 120
       },
-      "description": "对称起摆,感受对称破缺"
+      "description": "对称初始摆角 $120°$，用于观察对称破缺"
     }
   ],
   "views": [
@@ -270,8 +270,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

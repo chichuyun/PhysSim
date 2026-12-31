@@ -66,7 +66,7 @@
         "order": 2.0,
         "z_ld": 3.0
       },
-      "description": "观察周期压缩与恢复"
+      "description": "二阶孤子工况，观察脉冲周期压缩与恢复"
     },
     {
       "id": "fundamental",
@@ -75,7 +75,7 @@
         "order": 1.0,
         "z_ld": 4.0
       },
-      "description": "波形保持不变"
+      "description": "基孤子工况，波形保持不变"
     },
     {
       "id": "diffracting",
@@ -83,7 +83,7 @@
       "params": {
         "order": 0.5
       },
-      "description": "色散占优,峰值下降展宽"
+      "description": "弱脉冲工况，色散占优，峰值下降并展宽"
     },
     {
       "id": "long-distance",
@@ -239,8 +239,10 @@
       ],
       "implementation": [
         "phys-core 0.1.0",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Tauri 2.13.1",
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

@@ -87,7 +87,7 @@
         "height_mm": 5,
         "domain_mm": 60
       },
-      "description": "镜像力按 1/d² 增强"
+      "description": "点电荷靠近导体平面，镜像力按 $1\\!/\\!d^2$ 增强"
     },
     {
       "id": "far",
@@ -96,7 +96,7 @@
         "height_mm": 20,
         "domain_mm": 100
       },
-      "description": "感应强弱与力均减小"
+      "description": "点电荷高度增大，感应强度与镜像力均减小"
     },
     {
       "id": "wide",
@@ -104,7 +104,7 @@
       "params": {
         "domain_mm": 100
       },
-      "description": "有限圆盘覆盖更多感应电荷"
+      "description": "导体平面宽度增大，有限圆盘覆盖的感应电荷增加"
     },
     {
       "id": "dense-lines",
@@ -112,7 +112,7 @@
       "params": {
         "n_lines": 36
       },
-      "description": "场线更密"
+      "description": "场线数量增加，采样更密"
     }
   ],
   "views": [
@@ -251,8 +251,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

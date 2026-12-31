@@ -70,7 +70,7 @@
   "presets": [
     {
       "id": "default",
-      "label": "钠黄光589.3 nm，R=1 m",
+      "label": "钠黄光 $589.3\\ \\text{nm}$，$R=1\\ \\text{m}$",
       "params": {
         "wavelength_nm": 589.3,
         "curvature_radius_mm": 1000,
@@ -81,28 +81,28 @@
     },
     {
       "id": "longer-r",
-      "label": "更大曲率半径2 m",
+      "label": "更大曲率半径 $2\\ \\text{m}$",
       "params": {
         "curvature_radius_mm": 2000
       }
     },
     {
       "id": "green",
-      "label": "绿光546 nm",
+      "label": "绿光 $546\\ \\text{nm}$",
       "params": {
         "wavelength_nm": 546
       }
     },
     {
       "id": "more-rings",
-      "label": "更多环20",
+      "label": "更多环 20",
       "params": {
         "max_order": 20
       }
     },
     {
       "id": "larger",
-      "label": "更大观察孔径15 mm",
+      "label": "更大观察孔径 $15\\ \\text{mm}$",
       "params": {
         "aperture_radius_mm": 15
       }
@@ -224,8 +224,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

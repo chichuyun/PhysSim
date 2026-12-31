@@ -78,7 +78,7 @@
         "k": 0,
         "tangential_loss": 0
       },
-      "description": "接近无耗散,对照解析反弹"
+      "description": "近无耗散极限，恢复系数对照解析反弹"
     },
     {
       "id": "table-tennis",
@@ -96,7 +96,7 @@
       "params": {
         "restitution": 0.6
       },
-      "description": "很快停止弹跳"
+      "description": "恢复系数较低，弹跳迅速衰减"
     }
   ],
   "views": [
@@ -253,8 +253,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

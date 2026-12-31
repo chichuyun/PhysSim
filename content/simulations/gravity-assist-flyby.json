@@ -39,7 +39,7 @@
         "v_inf_kms": 8.0,
         "b_au": -0.12
       },
-      "description": "日心速度 17.03->18.32 km/s"
+      "description": "加速飞越工况，日心速度 $17.03\\to 18.32\\ \\text{km/s}$"
     },
     {
       "id": "decelerate",
@@ -48,7 +48,7 @@
         "v_inf_kms": 8.0,
         "b_au": 0.12
       },
-      "description": "日心速度 17.02->15.44 km/s"
+      "description": "减速飞越工况，日心速度 $17.02\\to 15.44\\ \\text{km/s}$"
     },
     {
       "id": "close-flyby",
@@ -199,8 +199,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

@@ -47,7 +47,7 @@
       "params": {
         "k": 0
       },
-      "description": "退化为抛物线,对照解析解"
+      "description": "无阻力极限，轨迹为解析抛物线"
     },
     {
       "id": "small-drag",
@@ -55,7 +55,7 @@
       "params": {
         "k": 0.004
       },
-      "description": "默认工况,射程缩短约47%"
+      "description": "默认阻力工况，射程较无阻力缩短约 $47\\%$"
     },
     {
       "id": "large-drag",
@@ -63,7 +63,7 @@
       "params": {
         "k": 0.015
       },
-      "description": "射程明显缩短,速度更快趋于终端速度"
+      "description": "强阻力工况，射程显著缩短并趋于终端速度"
     }
   ],
   "views": [
@@ -214,8 +214,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

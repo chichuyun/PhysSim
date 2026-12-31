@@ -83,7 +83,7 @@
       "params": {
         "ins_mm": 20
       },
-      "description": "冷面升温明显变慢"
+      "description": "隔热层厚度增大，冷面升温速率降低"
     },
     {
       "id": "low-k",
@@ -91,7 +91,7 @@
       "params": {
         "k_ins": 0.01
       },
-      "description": "气凝胶隔热性能提升"
+      "description": "导热系数降低，隔热性能提高"
     },
     {
       "id": "high-flux",
@@ -99,7 +99,7 @@
       "params": {
         "h_hot": 500
       },
-      "description": "热面更接近热气温度"
+      "description": "外壁换热增强，热面温度接近热气温度"
     },
     {
       "id": "thin",
@@ -107,7 +107,7 @@
       "params": {
         "ins_mm": 4
       },
-      "description": "冷面更快升温"
+      "description": "隔热层厚度减小，冷面升温加快"
     }
   ],
   "views": [
@@ -259,8 +259,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

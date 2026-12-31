@@ -133,7 +133,7 @@ function drawStageOrbitOverlay(ctx: CanvasRenderingContext2D, W: number, H: numb
   ctx.font = '12px "PhysSim Song", "PhysSim Kai", serif';
   ctx.fillText(`方位角 ${az.toFixed(1)}° · 俯仰角 ${el.toFixed(1)}°`, tx, b.y + 10);
   ctx.fillStyle = "rgba(71,85,105,0.82)";
-  ctx.fillText(`拖动旋转 · 滚轮缩放 · 缩放 ${Math.round(st.zoom * 100)}%`, tx, b.y + 25);
+  ctx.fillText(`缩放 ${Math.round(st.zoom * 100)}%`, tx, b.y + 25);
   ctx.restore();
 }
 

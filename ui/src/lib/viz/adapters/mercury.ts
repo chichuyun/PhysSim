@@ -59,13 +59,13 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
     return [
       {
         title: "近日点角累积偏移(角秒)",
-        hint: "随轨道推进逐步绘出",
+        hint: "显示至当前轨道相位",
         series: revealSeries([{ x: orbits, y: shift, color: T.speed, width: 1.4, points: true }], upto),
         opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(^{\\prime\\prime})", legend: false, markerX },
       },
       {
         title: "实测累积 vs 解析线性(角秒)",
-        hint: "随轨道推进逐步绘出",
+        hint: "显示至当前轨道相位",
         series: revealSeries([
           { x: orbits, y: shift, color: T.speed, width: 1.5, label: "$\\text{实测}$" },
           { x: orbits, y: expect, color: T.error, width: 1.2, dash: true, label: "$\\text{解析斜率}$" },

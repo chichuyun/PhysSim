@@ -47,7 +47,7 @@
       "params": {
         "k": 0
       },
-      "description": "退化为抛物线,与解析射程对照"
+      "description": "无阻力极限，轨迹为抛物线，与解析射程对照"
     },
     {
       "id": "baseball-paper",
@@ -57,7 +57,7 @@
         "angle_deg": 45,
         "k": 0.006359
       },
-      "description": "参考参数$k=0.006359$:复算射程 122.497 m,与参考值 122.497 m 一致"
+      "description": "参考棒球阻力系数 $k=0.006359$，复算射程 $122.497\\ \\text{m}$，与参考值一致"
     },
     {
       "id": "default-drag",
@@ -230,8 +230,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

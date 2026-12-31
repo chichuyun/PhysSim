@@ -76,7 +76,7 @@
       "params": {
         "m_fric": 1.2
       },
-      "description": "制动更快,峰值角速度略低"
+      "description": "摩擦矩增大，制动时间缩短，峰值角速度略降"
     },
     {
       "id": "long-drive",
@@ -91,7 +91,7 @@
       "params": {
         "inertia": 0.08
       },
-      "description": "惯量小,加速与制动都更快"
+      "description": "转动惯量减小，加速与制动过程均加快"
     }
   ],
   "views": [
@@ -237,8 +237,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

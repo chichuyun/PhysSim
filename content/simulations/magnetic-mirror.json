@@ -96,7 +96,7 @@
       "params": {
         "pitch_angle_deg": 15
       },
-      "description": "粒子可能穿出磁镜"
+      "description": "粒子处于损失锥内，可能穿出磁镜"
     },
     {
       "id": "strong-mirror",
@@ -274,8 +274,10 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Three.js 0.188.0 WebGL",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

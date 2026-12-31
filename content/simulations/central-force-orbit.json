@@ -67,7 +67,7 @@
         "e": 0.3,
         "power": 2.0
       },
-      "description": "闭合椭圆,进动$\\approx 0$"
+      "description": "平方反比势，轨道闭合，进动 $\\approx 0$"
     },
     {
       "id": "p15",
@@ -76,7 +76,7 @@
         "e": 0.1,
         "power": 1.5
       },
-      "description": "反向进动约$-66^\\circ/\\text{orbit}$"
+      "description": "反向进动约 $-66°\\ \\text{orbit}^{-1}$"
     },
     {
       "id": "p25",
@@ -85,7 +85,7 @@
         "e": 0.1,
         "power": 2.5
       },
-      "description": "正向进动约$+151^\\circ/\\text{orbit}$"
+      "description": "正向进动约 $+151°\\ \\text{orbit}^{-1}$"
     },
     {
       "id": "p30",
@@ -94,7 +94,7 @@
         "e": 0.1,
         "power": 3.0
       },
-      "description": "近圆轨道失稳,近点强烈进动"
+      "description": "临界指数，近圆轨道失稳，近点进动增强"
     }
   ],
   "views": [
@@ -239,8 +239,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

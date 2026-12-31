@@ -139,8 +139,8 @@ export const mixedBoundaryAdapter: ViewAdapter<MixedBoundaryResult> = {
     ];
     const err = [{ x: res.probe_y_mm, y: diff, color: T.energy, width: 1.6 }];
     return [
-      { title: "分层介质电势剖面", hint: "随探测深度 y 扫描实时延伸", series: revealScan(pot, state.frac), opts: { xLabel: "y\\,/\\,\\text{mm}", yLabel: "\\varphi\\,/\\,\\text{V}", legend: true, markerX: res.probe_y_mm[idx], pad: { l: 86, r: 16, t: 14, b: 58 } } },
-      { title: "Monte Carlo 逐点绝对误差", hint: "随探测深度 y 扫描实时延伸", series: revealScan(err, state.frac), opts: { xLabel: "y\\,/\\,\\text{mm}", yLabel: "|\\Delta\\varphi|\\,/\\,\\text{V}", legend: false, yMin: 0, markerX: res.probe_y_mm[idx], pad: { l: 86, r: 16, t: 14, b: 58 } } },
+      { title: "分层介质电势剖面", hint: "随探测深度 $y$ 扫描同步显示", series: revealScan(pot, state.frac), opts: { xLabel: "y\\,/\\,\\text{mm}", yLabel: "\\varphi\\,/\\,\\text{V}", legend: true, markerX: res.probe_y_mm[idx], pad: { l: 86, r: 16, t: 14, b: 58 } } },
+      { title: "Monte Carlo 逐点绝对误差", hint: "随探测深度 $y$ 扫描同步显示", series: revealScan(err, state.frac), opts: { xLabel: "y\\,/\\,\\text{mm}", yLabel: "|\\Delta\\varphi|\\,/\\,\\text{V}", legend: false, yMin: 0, markerX: res.probe_y_mm[idx], pad: { l: 86, r: 16, t: 14, b: 58 } } },
     ];
   },
   readouts(res) {

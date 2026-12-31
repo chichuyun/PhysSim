@@ -78,7 +78,7 @@ function drawOrbitOverlay(ctx: CanvasRenderingContext2D, W: number, H: number): 
   ctx.fillText(`方位角 ${azDeg.toFixed(1)}° · 俯仰角 ${elDeg.toFixed(1)}°`, 12, H - 30);
   ctx.fillStyle = "rgba(71,85,105,0.78)";
   ctx.font = '12px "PhysSim Song", "PhysSim Kai", serif';
-  ctx.fillText(`拖动旋转 · 滚轮缩放 · 缩放 ${zoomPct}%`, 12, H - 10);
+  ctx.fillText(`缩放 ${zoomPct}%`, 12, H - 10);
   ctx.restore();
 }
 

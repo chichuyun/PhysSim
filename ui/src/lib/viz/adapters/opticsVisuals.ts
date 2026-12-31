@@ -1077,7 +1077,7 @@ export const diffractionAdapter: ViewAdapter<any> = {
       const Nhere = (Rm * Rm) / (lamM * sc.z);
       const Ihere = 4 * Math.sin((Math.PI * Nhere) / 2) ** 2;
       const kindName = sc.cfg === "airy" ? "圆孔" : sc.cfg === "polygon" ? `正${sc.sides}边形孔` : "单缝";
-      const hint = `${kindName}菲涅尔轴上分布 · 随${sc.scan === "wavelength" ? "波长" : sc.scan === "size" ? "孔径" : "观察距离"}变化`;
+      const hint = `${kindName}菲涅尔轴上分布（随${sc.scan === "wavelength" ? "波长" : sc.scan === "size" ? "孔径" : "观察距离"}变化）`;
       return [
         {
           title: "轴上强度随距离",
@@ -1096,7 +1096,7 @@ export const diffractionAdapter: ViewAdapter<any> = {
     return [
       {
         title,
-        hint: `完整分布随${scanName}实时变化`,
+        hint: `完整分布随${scanName}同步变化`,
         series: [{ x: sc.theta, y: sc.I, color: col, width: 1.7 }],
         opts: { xLabel: "\\theta°", yLabel: "I/I_0", legend: false, yMin: 0, yMax: 1.05, pad: INSET_CHART_PAD },
       },
@@ -1214,7 +1214,7 @@ export const gratingAdapter: ViewAdapter<any> = {
     const axis = isWhite ? (raw.split(":")[1] || "period") : raw;
     const sc = gratingScan(r, s.frac, axis);
     const { theta, I, env } = gratingCurves(r, sc);
-    const hint = isWhite ? "白光多波长叠加，完整分布" : axis === "wavelength" ? "完整分布随波长实时变化" : axis === "slit" ? "完整分布随缝宽实时变化" : axis === "screen" ? "完整分布随屏距实时变化" : "完整分布随光栅常数实时变化";
+    const hint = isWhite ? "白光多波长叠加分布" : axis === "wavelength" ? "完整分布随波长同步变化" : axis === "slit" ? "完整分布随缝宽同步变化" : axis === "screen" ? "完整分布随屏距同步变化" : "完整分布随光栅常数同步变化";
     return [
       { title: "光栅衍射强度与单缝包络", hint, series: [{ x: theta, y: I, color: T.speed, width: 1.2, label: "多缝衍射" }, { x: theta, y: env, color: T.external, width: 1.7, label: "单缝包络" }], opts: { xLabel: "\\theta°", yLabel: "I/I_0", legend: true, legendScale: 0.6, yMin: 0, yMax: 1.08, pad: INSET_CHART_PAD } },
     ] as any;
@@ -1378,7 +1378,7 @@ export const newtonAdapter: ViewAdapter<any> = {
     return [
       {
         title: "牛顿环反射强度",
-        hint: "随介质折射率 / 波长 / 曲率半径实时变化",
+        hint: "随介质折射率、波长与曲率半径同步变化",
         series: [{ x: xs, y: I, color: T.speed, width: 1.6, fill: "rgba(59,130,246,0.12)" }],
         opts: { xLabel: "r\\,/\\,\\text{mm}", yLabel: "I/I_0", legend: false, yMin: 0, yMax: 1.05, pad: { l: 62, r: 16, t: 14, b: 52 } },
       },
@@ -1782,8 +1782,8 @@ export const fdtdAdapter: ViewAdapter<any> = {
     const wave = r.snapshots.slice(fi * n, (fi + 1) * n);
     const cut = Math.max(2, Math.min(n, Math.floor(f * (n - 1)) + 1));
     return [
-      { title: "FDTD 时间采样：反射与透射", hint: "曲线随当前时刻延伸", series: revealSeries([{ x: r.time_steps, y: r.left_total.map((v: number, i: number) => v - r.left_reference[i]), color: T.speed, width: 1.5, label: "反射场" }, { x: r.time_steps, y: r.right_total, color: T.external, width: 1.3, label: "透射场" }], Math.max(2, it + 1)), opts: { xLabel: "step", yLabel: "E_z", legend: true, markerX: r.time_steps[it] } },
-      { title: "当前时刻介质界面两侧场快照", hint: "快照随计算步刷新", series: revealSeries([{ x: r.x_cells, y: wave, color: T.energy, width: 1.2 }], cut), opts: { xLabel: "x / cell", yLabel: "E_z", legend: false, markerX: r.x_cells[cut - 1] } },
+      { title: "FDTD 时间采样：反射与透射", hint: "显示至当前时刻的演化曲线", series: revealSeries([{ x: r.time_steps, y: r.left_total.map((v: number, i: number) => v - r.left_reference[i]), color: T.speed, width: 1.5, label: "反射场" }, { x: r.time_steps, y: r.right_total, color: T.external, width: 1.3, label: "透射场" }], Math.max(2, it + 1)), opts: { xLabel: "step", yLabel: "E_z", legend: true, markerX: r.time_steps[it] } },
+      { title: "当前时刻介质界面两侧场快照", hint: "按当前计算步更新的场快照", series: revealSeries([{ x: r.x_cells, y: wave, color: T.energy, width: 1.2 }], cut), opts: { xLabel: "x / cell", yLabel: "E_z", legend: false, markerX: r.x_cells[cut - 1] } },
     ] as any;
   },
   readouts(r) {
@@ -1837,7 +1837,7 @@ export const fresnelAdapter: ViewAdapter<any> = {
     });
     const Nhere = (Rm * Rm) / (lamM * sc.z);
     const Ihere = 4 * Math.sin((Math.PI * Nhere) / 2) ** 2;
-    const hint = md === "wavelength" ? "完整轴上分布随波长实时变化" : md === "radius" ? "完整轴上分布随孔径实时变化" : "完整轴上分布，圆点随观察距离移动";
+    const hint = md === "wavelength" ? "完整轴上分布随波长同步变化" : md === "radius" ? "完整轴上分布随孔径同步变化" : "完整轴上分布，圆点位置对应观察距离";
     return [
       { title: "轴上强度随距离", hint, series: [{ x: zs, y: Is, color: T.speed, width: 1.5 }], opts: { xLabel: "z\\,/\\,\\text{m}", yLabel: "I/I_{\\text{free}}", yLabelScale: 0.8, legend: false, yMin: 0, yMax: 4.2, markerX: sc.z, markerY: Ihere, pad: INSET_CHART_PAD } },
     ] as any;
@@ -1936,8 +1936,8 @@ export const whiteAdapter: ViewAdapter<any> = {
       return { ...o, x: o.x.slice(0, cnt), y: o.y.slice(0, cnt) };
     });
     return [
-      { title: "白光薄膜反射谱", hint: "曲线随波长扫描延伸", series: revealScan([{ x: r.wavelength_nm, y: r.reflectance, color: T.energy, width: 1.5 }], f), opts: { xLabel: "\\lambda\\,/\\,\\text{nm}", yLabel: "R", legend: false, markerX: r.wavelength_nm[iw] } },
-      { title: "光栅角色散", hint: "各级次随波长扫描延伸", series: [...ghostSeries(fullOrder as any), ...liveOrder] as any, opts: { xLabel: "\\lambda\\,/\\,\\text{nm}", yLabel: "\\theta°", legend: false, markerX: lamCut } },
+      { title: "白光薄膜反射谱", hint: "显示至当前扫描波长的曲线", series: revealScan([{ x: r.wavelength_nm, y: r.reflectance, color: T.energy, width: 1.5 }], f), opts: { xLabel: "\\lambda\\,/\\,\\text{nm}", yLabel: "R", legend: false, markerX: r.wavelength_nm[iw] } },
+      { title: "光栅角色散", hint: "显示至当前扫描波长的各级次", series: [...ghostSeries(fullOrder as any), ...liveOrder] as any, opts: { xLabel: "\\lambda\\,/\\,\\text{nm}", yLabel: "\\theta°", legend: false, markerX: lamCut } },
     ] as any;
   },
   readouts(r) {
@@ -2073,7 +2073,7 @@ export const wedgeAdapter: ViewAdapter<any> = {
     return [
       {
         title: "楔面反射光强沿楔长分布",
-        hint: `完整分布随${name}实时变化`,
+        hint: `完整分布随${name}同步变化`,
         series: [{ x: xs, y: I, color: T.speed, width: 1.5, fill: "rgba(245,158,11,0.14)" }],
         opts: { xLabel: "x\\,/\\,\\text{mm}", yLabel: "I/I_0", legend: false, yMin: 0, yMax: 1.06, pad: INSET_CHART_PAD },
       },

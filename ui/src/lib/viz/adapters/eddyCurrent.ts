@@ -179,9 +179,9 @@ export const eddyCurrentAdapter: ViewAdapter<EddyResult> = {
     const jmax = Math.max(1e-30, ...r.current_density_amp_a_m2);
     const lossProfile = [{ x: r.z_mm, y: r.current_density_amp_a_m2.map((j) => (j / jmax) ** 2), color: T.energy, width: 1.8 }];
     return [
-      { title: "RL 励磁电流", hint: "曲线随当前时刻延伸", series: revealSeries(rl, Math.max(2, idx + 1)), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "i\\,/\\,\\text{A}", legend: false, markerX: r.rl_time_ms[idx], markerY: r.current_a[idx], textSize: 15, pad: { l: 74, r: 18, t: 14, b: 50 } } },
-      { title: "铝板内磁场扩散", hint: "曲线随扫描推进", series: revealScan(diff, s.frac), opts: { xLabel: "z\\,/\\,\\text{mm}", yLabel: "B/B_s", legend: false, yMin: 0, markerX: r.z_mm[ix], textSize: 15, pad: { l: 74, r: 18, t: 14, b: 50 } } },
-      { title: "涡流损耗密度分布", hint: "曲线随扫描推进", series: revealScan(lossProfile, s.frac), opts: { xLabel: "z\\,/\\,\\text{mm}", yLabel: "p/p_{\\max}", legend: false, yMin: 0, markerX: r.z_mm[ix], textSize: 15, pad: { l: 74, r: 18, t: 14, b: 50 } } },
+      { title: "RL 励磁电流", hint: "显示至当前时刻的演化曲线", series: revealSeries(rl, Math.max(2, idx + 1)), opts: { xLabel: "t\\,/\\,\\text{ms}", yLabel: "i\\,/\\,\\text{A}", legend: false, markerX: r.rl_time_ms[idx], markerY: r.current_a[idx], textSize: 15, pad: { l: 74, r: 18, t: 14, b: 50 } } },
+      { title: "铝板内磁场扩散", hint: "显示至当前扫描点的曲线", series: revealScan(diff, s.frac), opts: { xLabel: "z\\,/\\,\\text{mm}", yLabel: "B/B_s", legend: false, yMin: 0, markerX: r.z_mm[ix], textSize: 15, pad: { l: 74, r: 18, t: 14, b: 50 } } },
+      { title: "涡流损耗密度分布", hint: "显示至当前扫描点的曲线", series: revealScan(lossProfile, s.frac), opts: { xLabel: "z\\,/\\,\\text{mm}", yLabel: "p/p_{\\max}", legend: false, yMin: 0, markerX: r.z_mm[ix], textSize: 15, pad: { l: 74, r: 18, t: 14, b: 50 } } },
     ];
   },
   readouts(r, state) {

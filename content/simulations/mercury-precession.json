@@ -76,7 +76,7 @@
       "params": {
         "gr_on": 0
       },
-      "description": "进动读数$0.0000^{\\prime\\prime}$"
+      "description": "关闭广义相对论项，牛顿轨道闭合，进动读数 $0.0000^{\\prime\\prime}$"
     },
     {
       "id": "amplified",
@@ -86,7 +86,7 @@
         "gr_boost": 1800,
         "orbits": 6
       },
-      "description": "玫瑰花结,仅用于视觉演示"
+      "description": "进动放大 $1800$ 倍，玫瑰花结仅用于视觉演示"
     },
     {
       "id": "high-e",
@@ -94,7 +94,7 @@
       "params": {
         "e": 0.28
       },
-      "description": "每世纪进动增大"
+      "description": "高偏心情景，每世纪进动增大"
     }
   ],
   "views": [
@@ -228,8 +228,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

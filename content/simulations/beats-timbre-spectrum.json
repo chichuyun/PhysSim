@@ -76,7 +76,7 @@
         "beat_hz": 4,
         "harmonics": 1
       },
-      "description": "时域包络周期$1/\\Delta f=0.25\\ \\text{s}$"
+      "description": "时域包络周期 $1\\!/\\!\\Delta f=0.25\\ \\text{s}$"
     },
     {
       "id": "flute",
@@ -85,7 +85,7 @@
         "harmonics": 4,
         "rolloff": 2.0
       },
-      "description": "高次谐波快速衰减"
+      "description": "高次谐波幅度快速衰减"
     },
     {
       "id": "guitar",
@@ -94,7 +94,7 @@
         "harmonics": 8,
         "rolloff": 0.8
       },
-      "description": "高次谐波丰富，频谱质心升高"
+      "description": "高次谐波丰富，谱质心升高"
     },
     {
       "id": "clarinet",
@@ -113,7 +113,7 @@
         "beat_hz": 2.0,
         "duration": 2.0
       },
-      "description": "拍周期变为 0.5 s"
+      "description": "拍频降低，拍周期增至 $0.5\\ \\text{s}$"
     }
   ],
   "views": [
@@ -274,8 +274,9 @@
       "implementation": [
         "phys-core 0.1.0",
         "Tauri 2.13.1",
-        "Svelte 5.45",
-        "Canvas 2D"
+        "Svelte 5.63.0",
+        "Canvas 2D",
+        "KaTeX 0.16.22"
       ]
     }
   },

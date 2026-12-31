@@ -238,7 +238,7 @@ export const dsmcAdapter: ViewAdapter<DsmcResult> = {
     return [
       {
         title: "采样区热运动温度",
-        hint: "曲线从 t = 0 随当前时刻延伸",
+        hint: "$t=0$ 至当前时刻的演化曲线",
         series: tempSeries,
         opts: {
           xLabel: "t\\,/\\,\\text{ms}", yLabel: "T\\,/\\,\\text{K}", legend: false,
@@ -251,7 +251,7 @@ export const dsmcAdapter: ViewAdapter<DsmcResult> = {
       },
       {
         title: "采样速率分布",
-        hint: "分布随当前时刻变化",
+        hint: "当前时刻的分布",
         series: [{ x: res.speed_bins_m_s, y: currentPdf, color: T.speed, width: 1.7 }],
         opts: {
           xLabel: "v\\,/\\,(\\text{m/s})", yLabel: "\\text{pdf}", legend: false,
