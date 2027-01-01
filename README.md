@@ -1,6 +1,6 @@
 # PhysSim 大学物理交互式仿真软件
 
-PhysSim 是一款面向大学物理课程的 Windows 桌面交互式仿真软件。它将课程中的力学、振动与波动、热学、电磁学、波动光学、相对论和量子理论基础做成可调参数、可暂停、可复算的数值实验：拖动参数或切换预设，动画、图表、读数和公式会同步响应。
+PhysSim 是一款面向大学物理课程的跨平台桌面交互式仿真软件，提供 Windows 与 Linux 版本。它将课程中的力学、振动与波动、热学、电磁学、波动光学、相对论和量子理论基础做成可调参数、可暂停、可复算的数值实验：拖动参数或切换预设，动画、图表、读数和公式会同步响应。
 
 > 项目主页：<https://github.com/chichuyun/PhysSim>  
 > 作者与版权持有人：[chichuyun](https://github.com/chichuyun)  
@@ -161,6 +161,7 @@ PhysSim 采用“Rust 数值内核 + Svelte Web 前端 + Tauri 桌面外壳”�
 
 - **Tauri 2**：Rust 桌面壳负责窗口、图标、应用生命周期与原生命令；前端通过 `@tauri-apps/api` 调用 Rust 命令。
 - **Windows WebView2**：Windows 10/11 自带的 WebView2 Runtime 负责渲染 Svelte 界面；发布版为单个 `PhysSimTeaching.exe`，不随包附带额外 DLL 或 Python 运行时。
+- **Linux WebKitGTK**：Ubuntu 24.04+（amd64）使用 WebKitGTK 4.1 渲染界面，发布版为 Debian 安装包 `PhysSim_0.2.0_amd64.deb`。
 - **MSVC release 构建**：Rust 目标为 `stable-x86_64-pc-windows-msvc`，Cargo release profile 开启 `opt-level=3`、thin LTO、single codegen unit、strip 与 panic=abort。
 
 ### 5.2 Rust 物理内核
@@ -200,7 +201,7 @@ PhysSim 采用“Rust 数值内核 + Svelte Web 前端 + Tauri 桌面外壳”�
 | ------------------------------------------------------ | ---------------------------------------------- |
 | `crates/phys-core/`                                    | 不依赖外部数值库的 Rust 物理内核、各实验模型与单元测试                 |
 | `crates/phys-schema/`                                  | 实验清单结构、JSON Schema 与校验                         |
-| `crates/phys-app/`                                     | Tauri 2 桌面壳、Rust 命令、窗口配置与 WebView2 打包          |
+| `crates/phys-app/`                                     | Tauri 2 桌面壳、Rust 命令、窗口配置与 Windows/Linux 打包配置          |
 | `ui/src/`                                              | Svelte 5 + TypeScript 页面、Canvas 动画适配器、公式与信息卡组件 |
 | `ui/public/`                                           | 结果图、品牌图、离线字体、第三方许可文本                           |
 | `ui/index.html`、`ui/package*.json`、`ui/vite.config.ts` | 前端入口、依赖锁定与 Vite 构建配置                           |
@@ -215,11 +216,17 @@ PhysSim 采用“Rust 数值内核 + Svelte Web 前端 + Tauri 桌面外壳”�
 
 ## 7. 构建与运行
 
-运行环境：Windows 10/11，已安装 WebView2 Runtime；源码构建另需 Rust stable、Node.js 22+、npm 与 Git。
+运行环境：Windows 10/11（已安装 WebView2 Runtime）或 Ubuntu 24.04+（amd64，已安装 WebKitGTK 4.1）；源码构建另需 Rust stable、Node.js 22+、npm 与 Git。
 
-运行 Release 版本时，直接下载并双击 `PhysSimTeaching.exe`，无需安装 Python、Node 或 Rust，也不需要联网。
+运行 Release 版本时，Windows 直接下载并双击 `PhysSimTeaching.exe`，无需安装 Python、Node 或 Rust，也不需要联网。Linux 下载 `.deb` 后执行：
 
-源码构建：
+```bash
+sudo apt install ./PhysSim_0.2.0_amd64.deb
+```
+
+安装完成后可在应用菜单中找到 PhysSim，或在终端运行 `phys-app`。
+
+源码构建（Windows）：
 
 ```powershell
 cd ui
@@ -230,7 +237,19 @@ cd ..
 cargo build -p phys-app --release
 ```
 
-前端构建产物位于 `ui/dist/`，Rust/Tauri 可执行文件位于 Cargo target 的 `release/phys-app.exe`。仓库已包含字体 CSS、结果图、目录、公式预渲染数据，构建前无需重新运行数据生成脚本。发布用的单文件 exe 可在 GitHub Releases 中获取。
+源码构建（Ubuntu 24.04，生成 `.deb`）：
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev patchelf
+cd ui
+npm ci
+npm run build
+cd ..
+cd crates/phys-app
+npx @tauri-apps/cli@2 build --bundles deb
+```
+
+前端构建产物位于 `ui/dist/`，Rust/Tauri 可执行文件位于 Cargo target 的 `release/phys-app`（Windows 为 `release/phys-app.exe`），Linux 安装包位于 `target/release/bundle/deb/PhysSim_0.2.0_amd64.deb`。仓库已包含字体 CSS、结果图、目录、公式预渲染数据，构建前无需重新运行数据生成脚本。`crates/phys-app/tauri.linux.conf.json` 为 Linux 平台打包配置，构建时由 Tauri CLI 自动合并。发布用的 Windows 单文件 exe 与 Linux 安装包可在 GitHub Releases 中获取。
 
 ## 8. 许可、版权与联系方式
 

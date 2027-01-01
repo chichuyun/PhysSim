@@ -1,0 +1,18 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "bundle": {
+    "active": true,
+    "targets": ["deb"],
+    "publisher": "chichuyun <442307054@qq.com>",
+    "copyright": "Copyright (C) 2026 chichuyun",
+    "category": "Education",
+    "shortDescription": "PhysSim 大学物理交互式仿真",
+    "longDescription": "PhysSim 是一个面向大学物理课程的离线交互式仿真教学软件，涵盖力学、热学、电磁学、光学、相对论与量子理论等模块。",
+    "linux": {
+      "deb": {
+        "section": "education",
+        "priority": "optional"
+      }
+    }
+  }
+}
