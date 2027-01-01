@@ -1941,7 +1941,7 @@ export const whiteAdapter: ViewAdapter<any> = {
     ] as any;
   },
   readouts(r) {
-    return [{ label: "当前膜厚", value: r.film_thickness_nm.toFixed(1), unit: "nm", accent: true }, { label: "膜折射率", value: r.refractive_index.toFixed(2), unit: "" }, { label: "光谱采样点", value: String(r.samples), unit: "点" }, { label: "光栅常数", value: r.grating_spacing_um.toFixed(2), unit: "μm" }, { label: "最大衍射角", value: r.max_grating_angle_deg.toFixed(2), unit: "°" }, { label: "光栅采样点数", value: String(r.orders), unit: "个" }];
+    return [{ label: "当前膜厚", value: r.film_thickness_nm.toFixed(1), unit: "nm", accent: true }, { label: "膜折射率", value: r.refractive_index.toFixed(2), unit: "" }, { label: "光谱采样点", value: String(r.samples), unit: "点" }, { label: "光栅常数", value: r.grating_spacing_um.toFixed(2), unit: "μm" }, { label: "最大衍射角", value: r.max_grating_angle_deg.toFixed(2), unit: "°" }, { label: "光栅采样点数", value: String(r.grating_samples), unit: "个" }];
   },
 };
 

@@ -78,19 +78,20 @@ function dataFor(res: DipoleExt) {
   d = { lines, charges }; cache.set(res, d); return d;
 }
 function eAlong(res: DipoleExt, u: [number, number, number], rmm: number): number {
-  const p = res.__p ?? {};
+  const qe = 1.602176634e-19;
   let charges: Array<{ x: number; y: number; z: number; q: number }>;
-  if (res.__multi) charges = dataFor(res).charges;
-  else {
-    const a = res.separation_mm / 2;
-    charges = [{ x: 0, y: a, z: 0, q: res.charge_nc * 1.602176634e-10 }, { x: 0, y: -a, z: 0, q: -res.charge_nc * 1.602176634e-10 }];
+  if (res.__multi) {
+    charges = dataFor(res).charges.map((c) => ({ x: c.x * 1e-3, y: c.y * 1e-3, z: c.z * 1e-3, q: c.q * res.charge_nc * qe }));
+  } else {
+    const a = res.separation_mm * 0.5e-3;
+    charges = [{ x: 0, y: a, z: 0, q: res.charge_nc * qe }, { x: 0, y: -a, z: 0, q: -res.charge_nc * qe }];
   }
-  const k = 8.9875517923e9 * 1e-9;
-  const x = rmm * u[0], y = rmm * u[1], z = rmm * u[2];
+  const k = 8.9875517923e9;
+  const x = rmm * u[0] * 1e-3, y = rmm * u[1] * 1e-3, z = rmm * u[2] * 1e-3;
   let ex = 0, ey = 0, ez = 0;
   for (const c of charges) {
     const dx = x - c.x, dy = y - c.y, dz = z - c.z;
-    const rr = Math.max(1e-6, Math.hypot(dx, dy, dz));
+    const rr = Math.max(1e-9, Math.hypot(dx, dy, dz));
     const f = k * c.q / (rr * rr * rr);
     ex += dx * f; ey += dy * f; ez += dz * f;
   }

@@ -53,14 +53,20 @@ export function prepareBlackbodyCharts(res: BlackbodySpectrumResult): BlackbodyC
   const xMin = wl[0];
   const xMax = wl[n - 1];
 
-  // The cumulative integral lets us sample photons by inverse-CDF from the
-  // exact wavelength range currently selected in the controls.
+  // Photon number per wavelength interval is proportional to
+  // M_lambda * lambda / (h c), so sample from that weighted spectrum by
+  // inverse-CDF over the exact wavelength range selected in the controls.
   const cdf = new Float64Array(n);
   let area = 0;
   let maxPlanck = planck[0];
   let planckPeak = 0;
+  let photonWeightPrev = planck[0] * wl[0];
   for (let i = 0; i < n; i++) {
-    if (i > 0) area += 0.5 * (planck[i] + planck[i - 1]) * (wl[i] - wl[i - 1]);
+    if (i > 0) {
+      const photonWeight = planck[i] * wl[i];
+      area += 0.5 * (photonWeight + photonWeightPrev) * (wl[i] - wl[i - 1]);
+      photonWeightPrev = photonWeight;
+    }
     cdf[i] = area;
     if (planck[i] > maxPlanck) {
       maxPlanck = planck[i];

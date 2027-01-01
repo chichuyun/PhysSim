@@ -15,10 +15,10 @@ fn run_fdtd(n:usize,steps:usize,eps_r:f64,sigma:f64)->(Vec<f64>,Vec<f64>,Vec<f64
     let bc=(s-1.0)/(s+1.0);
     for step in 1..=steps{
         for i in 0..n-1{h[i]+=s*(e[i+1]-e[i]);}
-        let e0_old=e[0];let en_old=e[n-1];
+        let e0_old=e[0];let e1_old=e[1];let en2_old=e[n-2];let en_old=e[n-1];
         for i in 1..n-1{e[i]+=s/eps[i]*(h[i]-h[i-1]);}
-        e[0]=e[1]+bc*(e[1]-e0_old);
-        e[n-1]=e[n-2]+bc*(e[n-2]-en_old);
+        e[0]=e1_old+bc*(e[1]-e0_old);
+        e[n-1]=en2_old+bc*(e[n-2]-en_old);
         lt[step]=e[left];lr[step]=e[left];rt[step]=e[right];rr[step]=e[right];
         if step%snap_stride==0&&snaps.len()<snap_frames{snaps.push(e.clone());}
     }

@@ -116,9 +116,9 @@ fn lyapunov_for(p: &DrivenPendulumParams, f: f64) -> f64 {
             let dth = th2 - th;
             let dom = om2 - om;
             let dist = (dth * dth + dom * dom).sqrt().max(1e-300);
-            if per >= transient_periods {
+            if per + 1 >= transient_periods + renorm_periods {
                 sum += (dist / 1e-8).ln();
-                t_measure += period;
+                t_measure += renorm_periods as f64 * period;
             }
             let scale = 1e-8 / dist;
             th2 = th + dth * scale;
@@ -362,6 +362,16 @@ mod tests {
         assert!(low < 0.1, "low-F lambda={low}");
         assert!(high > 0.1, "max lambda={high}");
         assert!(r.spec_freq.len() == 512 && r.spec_db.iter().all(|v| v.is_finite()));
+    }
+
+    #[test]
+    fn lyapunov_scan_uses_actual_renormalization_time() {
+        let p = DrivenPendulumParams::default();
+        let direct = lyapunov_for(&p, p.f);
+        let r = simulate_driven_pendulum(p).unwrap();
+        let ratio = direct / r.lambda;
+        assert!(direct > 0.02 && direct.is_finite(), "direct={direct} main={}", r.lambda);
+        assert!((ratio - 1.0).abs() < 0.4, "scan/direct ratio={ratio}, direct={direct}, main={}", r.lambda);
     }
 
     #[test]

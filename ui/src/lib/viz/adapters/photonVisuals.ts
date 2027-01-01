@@ -112,7 +112,7 @@ export function blackbodyCavityAdapter(raw: AnyAdapter): AnyAdapter {
         const frac = Math.max(0, Math.min(1, Number(state?.frac ?? 1)));
         const data = blackbodyChartData(res);
         const { hist } = data.histogramFor(frac);
-        const mk = (title: string, curve: { x: number[]; y: number[] }, lab: string): any => ({ title, series: [{ x: curve.x, y: curve.y, color: T.external, width: 1.8, label: lab, dash: true }, { x: data.bins, y: hist, color: T.speed, width: 1.25, points: true, label: "光子采样分布" }], opts: { xLabel: "\\lambda\\,/\\,\\text{nm}", yLabel: "\\text{归一化到普朗克峰值}", legend: true, xMin: data.xMin, xMax: data.xMax, yMin: 0, yMax: 1.4 } });
+        const mk = (title: string, curve: { x: number[]; y: number[] }, lab: string): any => ({ title, series: [{ x: curve.x, y: curve.y, color: T.external, width: 1.8, label: lab, dash: true }, { x: data.bins, y: hist, color: T.speed, width: 1.25, points: true, label: "光子数采样分布" }], opts: { xLabel: "\\lambda\\,/\\,\\text{nm}", yLabel: "\\text{归一化分布}", legend: true, xMin: data.xMin, xMax: data.xMax, yMin: 0, yMax: 1.4 } });
         // All three comparisons share the same linear axes and the same
         // intensity reference, so RJ visibly changes with temperature instead
         // of being re-normalised to an almost T-independent shape.

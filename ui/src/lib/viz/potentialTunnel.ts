@@ -35,7 +35,7 @@ export function potentialAt(mode: TunnelMode, x: number, p: TunnelParams): numbe
 function transmissionEstimate(mode: TunnelMode, E: number, p: TunnelParams, xs: number[], vs: number[]): number {
   const w = Math.max(0.2, p.width);
   if (mode === "square") {
-    if (Math.abs(E - p.v0) < 1e-9) return 1 / (1 + (p.v0 * w) ** 2 * 0.25 / A);
+    if (Math.abs(E - p.v0) < 1e-9) return 1 / (1 + p.v0 * w * w * 0.25 / A);
     if (E < p.v0) {
       const kap = Math.sqrt((p.v0 - E) / A);
       const s = Math.sinh(Math.min(40, kap * w));

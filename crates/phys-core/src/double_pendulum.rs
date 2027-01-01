@@ -192,15 +192,17 @@ pub fn simulate_double_pendulum(p: DoublePendulumParams) -> Result<DoublePendulu
                 let lam = sum_log / t;
                 lambda_t.push(t);
                 lambda_series.push(lam);
+                if i % (renorm_every * 4) == 0 {
+                    div_t.push(t);
+                    // log10 of the continued separation scale, accumulated across
+                    // renormalisation intervals so the curve grows as exp(lambda t).
+                    div_log10.push(d_renorm.log10() + sum_log / std::f64::consts::LN_10);
+                }
             }
             // rescale the separation back to d_renorm along the same direction
             let d2 = dist(&s, &sp).max(1e-300);
             for j in 0..4 {
                 sp[j] = s[j] + (sp[j] - s[j]) * (d_renorm / d2);
-            }
-            if i % (renorm_every * 4) == 0 {
-                div_t.push(t);
-                div_log10.push((dist(&s, &sp).max(1e-300)).log10());
             }
         }
         if !s.iter().all(|v| v.is_finite()) {
@@ -250,6 +252,16 @@ mod tests {
         assert!(r.lambda > 0.3, "lambda={}", r.lambda);
         assert!(r.lambda.is_finite());
         assert!(r.theta1.len() > 500);
+    }
+
+    #[test]
+    fn divergence_series_tracks_real_separation_growth() {
+        let r = simulate_double_pendulum(DoublePendulumParams::default()).unwrap();
+        assert!(r.divergence_log10.len() > 2);
+        let first = *r.divergence_log10.first().unwrap();
+        let last = *r.divergence_log10.last().unwrap();
+        assert!(last > first + 0.5, "divergence did not grow: first={first}, last={last}");
+        assert!(r.divergence_log10.iter().any(|v| (*v + 8.0).abs() > 0.1));
     }
 
     #[test]

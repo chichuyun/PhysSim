@@ -115,19 +115,15 @@ pub fn simulate_rotation(p: RotationParams) -> Result<RotationResult, String> {
     pw.push(0.0);
 
     while t < t_max {
-        // RK4 on (theta, omega)
-        let (k1o, k1a) = deriv(&p, t, omega);
-        let (k2o, k2a) = deriv(&p, t + 0.5 * dt_int, theta + 0.0);
-        let _ = (k1o, k2o);
-        // state y = [theta, omega]
-        let a1 = k1o;
-        let t1 = k1a;
-        let (a2, t2) = deriv(&p, t + 0.5 * dt_int, omega + 0.5 * dt_int * a1);
-        let (a3, t3) = deriv(&p, t + 0.5 * dt_int, omega + 0.5 * dt_int * a2);
-        let (a4, t4) = deriv(&p, t + dt_int, omega + dt_int * a3);
-        let dtheta = (a1 + 2.0 * a2 + 2.0 * a3 + a4) / 6.0;
-        let domega = (t1 + 2.0 * t2 + 2.0 * t3 + t4) / 6.0;
-        let omega_mid = omega + 0.5 * dt_int * a1;
+        // Standard RK4 on state y = [theta, omega], with
+        // d(theta)/dt = omega and d(omega)/dt = alpha(t, omega).
+        let (k1theta, k1omega) = deriv(&p, t, omega);
+        let (k2theta, k2omega) = deriv(&p, t + 0.5 * dt_int, omega + 0.5 * dt_int * k1omega);
+        let (k3theta, k3omega) = deriv(&p, t + 0.5 * dt_int, omega + 0.5 * dt_int * k2omega);
+        let (k4theta, k4omega) = deriv(&p, t + dt_int, omega + dt_int * k3omega);
+        let dtheta = (k1theta + 2.0 * k2theta + 2.0 * k3theta + k4theta) / 6.0;
+        let domega = (k1omega + 2.0 * k2omega + 2.0 * k3omega + k4omega) / 6.0;
+        let omega_mid = omega + 0.5 * dt_int * k1omega;
 
         // energy bookkeeping (trapezoid on power)
         let m_drive_now = if t < p.t_drive && t + dt_int <= p.t_drive {
@@ -235,6 +231,26 @@ mod tests {
         assert!((r.energy_final + r.work_friction - r.work_drive).abs() / r.work_drive < 0.01,
             "W_drive={} loss={} Ek={}", r.work_drive, r.work_friction, r.energy_final);
         assert!(r.omega_max > 0.0);
+    }
+
+    #[test]
+    fn damped_constant_torque_matches_analytic_solution() {
+        let p = RotationParams {
+            inertia: 0.01,
+            m_drive: 3.0,
+            m_fric: 0.0,
+            t_drive: 0.1,
+            drag_b: 2.0,
+        };
+        let r = simulate_rotation(p).unwrap();
+        let t_check = 0.05;
+        let k = p.drag_b / p.inertia;
+        let decay = (-k * t_check).exp();
+        let w_exact = p.m_drive / p.drag_b * (1.0 - decay);
+        let th_exact = p.m_drive / p.drag_b * (t_check - (1.0 - decay) / k);
+        let idx = r.t.iter().position(|&t| t >= t_check - 1e-9).unwrap();
+        assert!((r.omega[idx] - w_exact).abs() / w_exact < 1e-4, "omega {} vs {}", r.omega[idx], w_exact);
+        assert!((r.theta[idx] - th_exact).abs() / th_exact < 1e-4, "theta {} vs {}", r.theta[idx], th_exact);
     }
 
     #[test]

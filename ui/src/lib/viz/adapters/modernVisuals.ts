@@ -122,7 +122,7 @@ export const bohrAdapter: ViewAdapter<any> = {
     const nmax = Math.max(1, r.level_n.length ? r.level_n[r.level_n.length - 1] : (p.n_max || 8));
     const nLow = Math.max(1, Math.min(nmax - 1, Math.round(p.n_low || 2)));
     const nFrom = Math.max(nLow + 1, Math.min(nmax, Math.round(p.transition_n || 4)));
-    const Ei = (n: number) => -13.605693 / (n * n);
+    const Ei = (n: number) => -13.598287263939 / (n * n);
     // sorted stick spectrum
     const pairs = r.wavelength_nm.map((w: number, i: number) => ({ w, from: r.transition_from[i], to: r.transition_to[i] })).filter((q: any) => Number.isFinite(q.w)).sort((a: any, b: any) => a.w - b.w);
     const sx: number[] = [], sy: number[] = [];
@@ -131,7 +131,7 @@ export const bohrAdapter: ViewAdapter<any> = {
       const hit = pairs.find((q: any) => q.from === nFrom && q.to === nLow);
       if (hit) return hit.w;
       const e = Math.abs(Ei(nFrom) - Ei(nLow));
-      return 1239.84198 / Math.max(1e-9, e);
+      return 1239.8419842 / Math.max(1e-9, e);
     })();
     const selStick = [{ x: [wlSel, wlSel], y: [0, 1.05], color: T.speed, width: 2.6 }];
     const hl = [
@@ -148,8 +148,8 @@ export const bohrAdapter: ViewAdapter<any> = {
     const nLow = Math.max(1, Math.min(nmax - 1, Math.round(p.n_low || 2)));
     const nFrom = Math.max(nLow + 1, Math.min(nmax, Math.round(p.transition_n || 4)));
     const hitIdx = r.transition_from.findIndex((n: number, i: number) => n === nFrom && r.transition_to[i] === nLow);
-    const wl = hitIdx >= 0 ? r.wavelength_nm[hitIdx] : 1239.84198 / Math.max(1e-9, Math.abs(-13.605693 / (nFrom * nFrom) + 13.605693 / (nLow * nLow)));
-    const dE = Math.abs(-13.605693 / (nFrom * nFrom) + 13.605693 / (nLow * nLow));
+    const dE = hitIdx >= 0 ? r.photon_energy_ev[hitIdx] : Math.abs(-13.598287263939 / (nFrom * nFrom) + 13.598287263939 / (nLow * nLow));
+    const wl = hitIdx >= 0 ? r.wavelength_nm[hitIdx] : 1239.8419842 / Math.max(1e-9, dE);
     return [
       { label: "跃迁初态 $n_i$", value: String(nFrom), unit: "", accent: true },
       { label: "跃迁末态 $n_f$", value: String(nLow), unit: "" },
