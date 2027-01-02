@@ -8,7 +8,7 @@ import { axisStep } from "../axisTicks";
 const ticks = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 export const cyclotronAdapter: ViewAdapter<CyclotronResult> = {
   duration: 4, defaultMode: "helix",
-  modes: [{ id: "helix", label: "螺旋轨迹" }, { id: "circle", label: "回旋截面" }, { id: "scan", label: "速度扫描" }],
+  modes: [],
   run: (p) => runModel("cyclotron", { field_t: p.field_t, v_perp_1e6: p.v_perp_1e6, v_parallel_1e6: p.v_parallel_1e6, turns: p.turns, steps_per_turn: p.steps_per_turn }),
   draw(ctx, W, H, r, s, T) {
     ctx.fillStyle = T.paper; ctx.fillRect(0, 0, W, H);

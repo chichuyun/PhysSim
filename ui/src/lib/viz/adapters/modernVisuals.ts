@@ -965,13 +965,13 @@ type LensPad = { x: number; y: number; w: number; h: number };
 type LensState = { pts: Array<[number, number]>; strokes: Array<Array<[number, number]>>; committedStrokes: Array<Array<[number, number]>> | null; hover: [number, number] | null; drawing: boolean; pad: LensPad | null; btnClear: { x: number; y: number; w: number; h: number } | null; btnConfirm: { x: number; y: number; w: number; h: number } | null; W: number; H: number };
 const lensStates = new WeakMap<HTMLCanvasElement, LensState>();
 
-function defaultLensShape(): Array<[number, number]> {
+function defaultLensShape(scale = 1): Array<[number, number]> {
   const out: Array<[number, number]> = [];
   const cx = 0.12, cy = -0.04;
   for (let i = 0; i <= 10; i++) {
     const a = -Math.PI / 2 + (i / 10) * Math.PI * 2;
     const rr = i % 2 === 0 ? 0.82 : 0.36;
-    out.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]);
+    out.push([(cx + rr * Math.cos(a)) * scale, (cy + rr * Math.sin(a)) * scale]);
   }
   return out;
 }
@@ -1056,17 +1056,20 @@ export const lensingAdapter: ViewAdapter<any> = {
     const st = ensureLensState(ctx.canvas as HTMLCanvasElement);
     st.W = W; st.H = H;
     const gap = 12;
-    // Three regions: left original Schwarzschild ray animation, right-top user drawing pad, right-bottom lensed image.
+    // Three regions: left original Schwarzschild ray animation; right side-by-side
+    // source drawing pad (left) and lensed image result (right).
     const lw = Math.max(230, W * 0.43) - gap;
     const lx = gap, ly = gap, lh = H - gap * 2;
     const rx = lx + lw + gap, rw = W - rx - gap;
-    const topH = Math.max(120, (H - gap * 3) * 0.47);
-    const ty = gap;
-    const by = ty + topH + gap;
-    const bh = H - by - gap;
+    const panelGap = gap;
+    const panelW = Math.max(150, (rw - panelGap) / 2);
+    const srcX = rx;
+    const imgX = rx + panelW + panelGap;
+    const panelTop = gap;
+    const panelH = H - gap * 2;
     drawLensPanel(ctx, lx, ly, lw, lh, "#0a1322", "rgba(96,165,250,0.32)");
-    drawLensPanel(ctx, rx, ty, rw, topH, "#0c1729", "rgba(251,191,36,0.38)");
-    drawLensPanel(ctx, rx, by, rw, bh, "#071120", "rgba(56,189,248,0.40)");
+    drawLensPanel(ctx, srcX, panelTop, panelW, panelH, "#0c1729", "rgba(251,191,36,0.38)");
+    drawLensPanel(ctx, imgX, panelTop, panelW, panelH, "#071120", "rgba(56,189,248,0.40)");
 
     // ---- Left: original gravitational-lensing ray tracing (clipped inside its panel).
     ctx.save();
@@ -1106,10 +1109,10 @@ export const lensingAdapter: ViewAdapter<any> = {
     drawStageMath(ctx, "\\text{黑洞}", cx + shadowR + 8, cy - shadowR * 0.6, { size: 13, color: "#ffd08a" });
     ctx.restore();
 
-    // ---- Right-top: interactive drawing pad with clear/confirm buttons.
-    drawStageMath(ctx, "\\text{① 源图形}", rx + 14, ty + 21, { size: 12.5, color: "#fde68a", baseline: "middle" });
-    const btnClear = { x: rx + rw - 134, y: ty + 8, w: 54, h: 24 };
-    const btnConfirm = { x: rx + rw - 72, y: ty + 8, w: 60, h: 24 };
+    // ---- Right-left panel: interactive drawing pad with clear/confirm buttons.
+    drawStageMath(ctx, "\\text{① 源图形}", srcX + 14, panelTop + 21, { size: 12.5, color: "#fde68a", baseline: "middle" });
+    const btnClear = { x: srcX + panelW - 134, y: panelTop + 8, w: 54, h: 24 };
+    const btnConfirm = { x: srcX + panelW - 72, y: panelTop + 8, w: 60, h: 24 };
     st.btnClear = btnClear; st.btnConfirm = btnConfirm;
     for (const [b, label, hot] of [[btnClear, "清除", false], [btnConfirm, "确认", true]] as Array<[typeof btnClear, string, boolean]>) {
       ctx.save();
@@ -1123,8 +1126,10 @@ export const lensingAdapter: ViewAdapter<any> = {
       ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2 + 0.5);
       ctx.restore();
     }
-    const pad: LensPad = { x: rx + 20, y: ty + 42, w: rw - 40, h: topH - 58 };
+    const pad: LensPad = { x: srcX + 16, y: panelTop + 46, w: panelW - 32, h: panelH - 62 };
     st.pad = pad;
+    const defaultFit = Math.min(1, (pad.w / Math.max(1, pad.h)) / 1.1);
+    const defaultShape = defaultLensShape(defaultFit);
     ctx.save();
     ctx.fillStyle = "#08101d"; ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(pad.x, pad.y, pad.w, pad.h, 7); ctx.fill(); ctx.stroke();
@@ -1133,7 +1138,7 @@ export const lensingAdapter: ViewAdapter<any> = {
     ctx.restore();
     const srcPts = st.pts;
     const showDefault = st.strokes.length === 0 && srcPts.length < 2 && !(st.committedStrokes && st.committedStrokes.length === 0) && st.committedStrokes === null;
-    const committedForPad = st.strokes.length ? st.strokes : (st.committedStrokes ?? (showDefault ? [defaultLensShape()] : []));
+    const committedForPad = st.strokes.length ? st.strokes : (st.committedStrokes ?? (showDefault ? [defaultShape] : []));
     const pcx = pad.x + pad.w / 2, pcy = pad.y + pad.h / 2;
     const srcHalf = pad.h * 0.5;
     const toPad = (p: [number, number]): [number, number] => [pcx + p[0] * srcHalf, pcy - p[1] * srcHalf];
@@ -1163,9 +1168,9 @@ export const lensingAdapter: ViewAdapter<any> = {
       ctx.beginPath(); ctx.moveTo(hp[0] - 9, hp[1]); ctx.lineTo(hp[0] + 9, hp[1]); ctx.moveTo(hp[0], hp[1] - 9); ctx.lineTo(hp[0], hp[1] + 9); ctx.stroke();
       ctx.restore();
     }
-    // ---- Right-bottom: lensed image computed with point-mass lens equation.
-    drawStageMath(ctx, "\\text{② 引力透镜成像结果}", rx + 14, by + 21, { size: 12.5, color: "#bae6fd", baseline: "middle" });
-    const ipad: LensPad = { x: rx + 20, y: by + 38, w: rw - 40, h: bh - 52 };
+    // ---- Right-right panel: lensed image computed with point-mass lens equation.
+    drawStageMath(ctx, "\\text{② 引力透镜成像结果}", imgX + 14, panelTop + 21, { size: 12.5, color: "#bae6fd", baseline: "middle" });
+    const ipad: LensPad = { x: imgX + 16, y: panelTop + 42, w: panelW - 32, h: panelH - 58 };
     ctx.save();
     ctx.fillStyle = "#040a13"; ctx.strokeStyle = "rgba(148,163,184,0.30)"; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.roundRect(ipad.x, ipad.y, ipad.w, ipad.h, 7); ctx.fill(); ctx.stroke();
@@ -1175,7 +1180,7 @@ export const lensingAdapter: ViewAdapter<any> = {
       ctx.save(); ctx.globalAlpha = 0.12 + (i % 3) * 0.09; dot(ctx, sx, sy, i % 4 === 0 ? 1.1 : 0.7, "#cfe4ff"); ctx.restore();
     }
     const icx = ipad.x + ipad.w / 2, icy = ipad.y + ipad.h / 2;
-    const resScale = Math.min(ipad.w, ipad.h) * 0.34;
+    const resScale = Math.min(ipad.w * 0.40, ipad.h * 0.34);
     const thetaE = 0.34;
     ctx.save();
     ctx.beginPath(); ctx.rect(ipad.x, ipad.y, ipad.w, ipad.h); ctx.clip();
@@ -1188,7 +1193,7 @@ export const lensingAdapter: ViewAdapter<any> = {
     // Results update only after the user presses 确认, never live while drawing.
     const resultStrokes: Array<Array<[number, number]>> = st.committedStrokes !== null
       ? st.committedStrokes
-      : [defaultLensShape()];
+      : [defaultShape];
     for (const sign of [1, -1]) {
       for (const stroke of resultStrokes) {
         if (stroke.length < 2) continue;

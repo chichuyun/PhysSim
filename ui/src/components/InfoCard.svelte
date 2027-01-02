@@ -30,7 +30,7 @@
     "particle-mc": "粒子 / 蒙特卡洛",
     "matrix-linear": "矩阵与线性系统",
   };
-  const TOP_MODE_IDS = new Set(["newton-inertial-frame", "central-force-orbit", "carnot-refrigerator", "hard-sphere-md", "dipole-field-lines", "barrier-tunneling", "multi-slit-interference", "grating-diffraction", "debroglie-electron", "carrying-loop-solenoid", "capacitor-field-fd"]);
+  const TOP_MODE_IDS = new Set(["newton-inertial-frame", "central-force-orbit", "carnot-refrigerator", "hard-sphere-md", "dipole-field-lines", "barrier-tunneling", "multi-slit-interference", "grating-diffraction", "debroglie-electron", "carrying-loop-solenoid", "capacitor-field-fd", "magnetic-mirror"]);
   // For these pages the illumination toggle stays above the presets;
   // all parameter-scan buttons are shown below the playback controls.
   const TOP_SPECIAL_MODES: Record<string, string[]> = {

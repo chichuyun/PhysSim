@@ -27,11 +27,7 @@ function rrect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h
 export const dampedAdapter: ViewAdapter<DampedResult> = {
   duration: 4.0,
   defaultMode: "motion",
-  modes: [
-    { id: "motion", label: "振子" },
-    { id: "phase", label: "相平面" },
-    { id: "energy", label: "能量耗散" },
-  ],
+  modes: [],
   run: (p) => runModel("damped", { omega0: p.omega0, zeta: p.zeta, x0: p.x0, v0: p.v0, t_end: p.t_end }),
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;

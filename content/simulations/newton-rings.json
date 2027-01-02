@@ -36,7 +36,7 @@
       "unit": "mm",
       "min": 200,
       "max": 5000,
-      "default": 1000,
+      "default": 5000,
       "step": 50
     },
     {
@@ -45,7 +45,7 @@
       "unit": "级",
       "min": 5,
       "max": 40,
-      "default": 15,
+      "default": 10,
       "step": 1
     },
     {
@@ -63,25 +63,26 @@
       "unit": "点",
       "min": 500,
       "max": 1500,
-      "default": 1000,
+      "default": 1500,
       "step": 50
     }
   ],
   "presets": [
     {
       "id": "default",
-      "label": "钠黄光 $589.3\\ \\text{nm}$，$R=1\\ \\text{m}$",
+      "label": "钠黄光 $589.3\\ \\text{nm}$，$n=1.0$，$R=5\\ \\text{m}$",
       "params": {
         "wavelength_nm": 589.3,
-        "curvature_radius_mm": 1000,
-        "max_order": 15,
+        "medium_n": 1.0,
+        "curvature_radius_mm": 5000,
+        "max_order": 10,
         "aperture_radius_mm": 10,
-        "samples": 1000
+        "samples": 1500
       }
     },
     {
       "id": "longer-r",
-      "label": "更大曲率半径 $2\\ \\text{m}$",
+      "label": "更小曲率半径 $2\\ \\text{m}$",
       "params": {
         "curvature_radius_mm": 2000
       }

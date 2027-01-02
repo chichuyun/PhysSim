@@ -7,7 +7,7 @@ import { axisLabels, dot, grid, indexAt, niceTick, plotBox, polyline, type ViewA
 const ticks = (lo: number, hi: number, n: number) => Array.from({ length: n + 1 }, (_, i) => niceTick(lo + ((hi - lo) * i) / n));
 export const magneticMirrorAdapter: ViewAdapter<MirrorResult> = {
   duration: 12, defaultMode: "orbit",
-  modes: [{ id: "orbit", label: "回旋-反弹" }, { id: "focus", label: "磁聚焦" }, { id: "axis", label: "磁镜轴场" }, { id: "loss_cone", label: "损失锥" }],
+  modes: [{ id: "orbit", label: "回旋-反弹" }, { id: "focus", label: "磁聚焦" }],
   run: (p) => runModel("mirror", { b0_t: p.b0_t, mirror_ratio: p.mirror_ratio, length_mm: p.length_mm, pitch_angle_deg: p.pitch_angle_deg, speed_1e5_m_s: p.speed_1e5_m_s, duration_us: p.duration_us, steps_per_gyro: p.steps_per_gyro }),
   draw(ctx, W, H, r, s, T) {
     ctx.fillStyle = T.paper; ctx.fillRect(0, 0, W, H);

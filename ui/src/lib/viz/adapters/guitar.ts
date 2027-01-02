@@ -17,11 +17,7 @@ function profileAt(res: GuitarResult, fi: number): number[] {
 export const guitarAdapter: ViewAdapter<GuitarResult> = {
   duration: 4.0,
   defaultMode: "string",
-  modes: [
-    { id: "string", label: "拨弦波形" },
-    { id: "pitch", label: "音高偏差" },
-    { id: "energy", label: "能量守恒" },
-  ],
+  modes: [],
   run: (p) => runModel("guitar", { tension: p.tension, mu: p.mu, length: p.length, pluck: p.pluck, courant: p.courant, n_cells: p.n_cells }),
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;

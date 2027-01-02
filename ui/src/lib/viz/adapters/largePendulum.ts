@@ -17,10 +17,7 @@ function relEnergyError(res: LargePendulumResult, i: number): number {
 export const largePendulumAdapter: ViewAdapter<LargePendulumResult> = {
   duration: 6.0,
   defaultMode: "motion",
-  modes: [
-    { id: "motion", label: "摆动与相轨迹" },
-    { id: "energy", label: "能量守恒" },
-  ],
+  modes: [],
   run: (p) => runModel("large_pendulum", { length: p.length, theta0_deg: p.theta0_deg, t_end: p.t_end }),
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;

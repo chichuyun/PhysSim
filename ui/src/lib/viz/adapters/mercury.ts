@@ -44,10 +44,10 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
     const perOrbit = res.orbits_per_century > 0 ? res.analytic_arcsec_per_century_gr1 / res.orbits_per_century : 0;
     const k = res.gr_on ? res.boost : 0;
     for (let i = 0; i < theta.length; i++) {
-      const sec = (theta[i] - i * 2 * Math.PI) * 206264.806247;
+      const sec = ((theta[i] - i * 2 * Math.PI) * 206264.806247) / 1e5;
       orbits.push(i);
       shift.push(sec);
-      expect.push(i * perOrbit * k);
+      expect.push((i * perOrbit * k) / 1e5);
     }
     const progress = Math.max(0, Math.min(1, state.frac)) * res.orbit_count;
     let reached = 0;
@@ -61,7 +61,7 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
         title: "近日点角累积偏移(角秒)",
         hint: "显示至当前轨道相位",
         series: revealSeries([{ x: orbits, y: shift, color: T.speed, width: 1.4, points: true }], upto),
-        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(^{\\prime\\prime})", legend: false, markerX },
+        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(\\times 10^5\\,^{\\prime\\prime})", legend: false, markerX, pad: { l: 62 } },
       },
       {
         title: "实测累积 vs 解析线性(角秒)",
@@ -70,7 +70,7 @@ export const mercuryAdapter: ViewAdapter<MercuryResult> = {
           { x: orbits, y: shift, color: T.speed, width: 1.5, label: "$\\text{实测}$" },
           { x: orbits, y: expect, color: T.error, width: 1.2, dash: true, label: "$\\text{解析斜率}$" },
         ], upto),
-        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(^{\\prime\\prime})", legend: true, markerX },
+        opts: { xLabel: "n", yLabel: "\\Delta\\varpi\\,/\\,(\\times 10^5\\,^{\\prime\\prime})", legend: true, markerX, pad: { l: 62 } },
       },
     ];
   },

@@ -67,7 +67,7 @@ function yLabel(ctx: CanvasRenderingContext2D, box: { l: number; t: number; r: n
 export const lissajousAdapter: ViewAdapter<LissajousResult> = {
   duration: 4.0,
   defaultMode: "curve",
-  modes: [{ id: "curve", label: "利萨如图形" }],
+  modes: [],
   run: (p) => {
     curFx = p.fx;
     curFy = p.fy;

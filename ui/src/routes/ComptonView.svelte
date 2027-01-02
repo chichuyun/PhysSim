@@ -137,7 +137,7 @@
     for (const v of ey) { if (v < eMin) eMin = v; if (v > eMax) eMax = v; }
     const eSpan = Number.isFinite(eMin) ? Math.max(1e-12, eMax - eMin) : 1;
     const eDec = eSpan < 0.002 ? 5 : eSpan < 0.02 ? 4 : eSpan < 0.2 ? 3 : eSpan < 2 ? 2 : 1;
-    drawLineChart(chartEnergy, energy.series, { ...energy.opts, pad: { ...pad, l: eDec >= 4 ? 98 : pad.l }, yFormat: (v: number) => v.toFixed(eDec) });
+    drawLineChart(chartEnergy, energy.series, { ...energy.opts, pad: { ...pad, l: eDec >= 4 ? 98 : eDec >= 3 ? 92 : eDec >= 2 ? 86 : 82 }, yFormat: (v: number) => v.toFixed(eDec) });
     if (recoil) drawLineChart(chartRecoil, recoil.series, { ...recoil.opts, yMin: 0, yMax: 90, yStep: 30, pad });
   }
 

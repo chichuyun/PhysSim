@@ -13,10 +13,7 @@ export const doublePendulumAdapter: ViewAdapter<DoublePendulumResult> = {
     { label: "主轨道", color: "var(--color-muted)" },
     { label: "微扰 $\\delta\\theta_1=10^{-5}\\,\\text{rad}$", color: "#9467bd", dash: true },
   ],
-    modes: [
-      { id: "chaos", label: "混沌 / $\\lambda(t)$" },
-      { id: "conservation", label: "相图 / 守恒" },
-    ],
+  modes: [],
     run: async (p) => {
       const base = await runModel("double_pendulum", {
         m1: p.m1,

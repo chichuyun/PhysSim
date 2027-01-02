@@ -37,11 +37,7 @@ function harmonicAmplitudes(res: BeatsResult): number[] {
 export const beatsAdapter: ViewAdapter<BeatsResult> = {
   duration: 1.5,
   defaultMode: "waveform",
-  modes: [
-    { id: "waveform", label: "时域波形" },
-    { id: "spectrum", label: "幅度谱" },
-    { id: "timbre", label: "谐波音色" },
-  ],
+  modes: [],
   run: (p) => runModel("beats", { f1: p.f1, beat_hz: p.beat_hz, harmonics: p.harmonics, rolloff: p.rolloff, even_gain: p.even_gain, duration: p.duration }),
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;

@@ -22,11 +22,7 @@ function scanCurve(res: CoupledResult): Array<[number, number]> {
 export const coupledAdapter: ViewAdapter<CoupledResult> = {
   duration: 6.0,
   defaultMode: "motion",
-  modes: [
-    { id: "motion", label: "摆动 / 弹簧" },
-    { id: "exchange", label: "能量交换" },
-    { id: "scan", label: "耦合扫描" },
-  ],
+  modes: [],
   run: (p) => runModel("coupled", { m: p.m, l: p.l, k: p.k, theta1_deg: p.theta1_deg, theta2_deg: p.theta2_deg, damping: p.damping, t_end: p.t_end }),
   draw(ctx, W, H, res, state, T) {
     ctx.fillStyle = T.paper;

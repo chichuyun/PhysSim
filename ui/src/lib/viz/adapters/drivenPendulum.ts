@@ -36,9 +36,7 @@ function kinematics(res: DrivenPendulumResult): { omega: number[]; alpha: number
 export const drivenPendulumAdapter: ViewAdapter<DrivenPendulumResult> = {
     duration: 5.0,
     defaultMode: "pendulum",
-    modes: [
-      { id: "pendulum", label: "摆动与相空间" },
-    ],
+    modes: [],
     run: async (p) => {
       forceF = p.f;
       forceGamma = p.gamma;
